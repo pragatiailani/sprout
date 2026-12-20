@@ -60,6 +60,34 @@ button{cursor:pointer}
 #habits .habit b{font-size:15px;color:var(--ink)!important}#habits .habit small{color:var(--mute)!important}
 .pot{background:radial-gradient(circle at 50% 35%,light-dark(#e6f7ff,#2c3560),light-dark(#c9ecff,#1f2747))!important;border-radius:40px 40px 120px 120px!important}
 .hplant.jump svg{animation:jump .5s cubic-bezier(.3,1.6,.5,1)}
+
+.mh{font-size:24px;margin:8px 0 -6px}
+.rewards{display:grid;gap:16px}.rewards .card{padding:18px}
+details.fold{padding:0!important}
+details.fold>summary{list-style:none;cursor:pointer;padding:18px;display:flex;justify-content:space-between;align-items:center}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h3{margin:0!important}
+details.fold>summary::after{content:"+";font:700 26px Fredoka;color:var(--mute);transition:transform .25s}
+details.fold[open]>summary::after{transform:rotate(45deg)}
+details.fold>*:not(summary){margin-inline:18px}details.fold>*:last-child{margin-bottom:18px}
+.jtabs{margin-bottom:6px}
+.jtabs button{min-height:42px;padding:0 14px;border-radius:21px;border:0;background:var(--card);box-shadow:0 4px 0 var(--edge);font:700 14px Fredoka;color:var(--ink);white-space:nowrap}
+.jtabs button.on{background:var(--ink);color:var(--bg);box-shadow:0 4px 0 #000}
+.qs .jpane{display:none}.qs .jpane.show{display:block}
+.qs{display:block!important}
+.qs .note,.qs .note.rv.in{transform:none!important}
+.notes .dice{margin-bottom:0}
+#launch{display:grid;gap:26px}
+.lgroup h3{font-size:22px;margin:0 0 12px}.lgroup h3 small{font:600 14px Nunito;color:var(--mute);margin-left:6px}
+.lrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:14px}
+.ltile{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--ink);text-align:center}
+.ltile .ic{width:76px;height:76px;border-radius:26px;background:var(--c);display:grid;place-items:center;box-shadow:0 7px 0 color-mix(in srgb,var(--c) 55%,#1d1a2f);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.ltile .ic svg{width:38px;height:38px}
+.ltile:hover .ic{transform:translateY(-4px) rotate(-5deg)}.ltile:active .ic{transform:translateY(6px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 55%,#1d1a2f)}
+.ltile b{font:700 15px Fredoka}.ltile small{font-size:12px;color:var(--mute);line-height:1.2}
+#vT .tgrid{display:block}#vT .tgrid>.tool{display:none}#vT .tgrid>.tool.open{display:block;animation:rise .35s cubic-bezier(.3,1.3,.5,1)}
+.tback{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--card);box-shadow:0 4px 0 var(--edge);font:700 16px Fredoka;color:var(--ink);margin-bottom:14px}
+#vI .goalsec h2{font-size:26px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -673,8 +701,8 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;bor
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
 .fx{position:fixed;pointer-events:none;z-index:51;font:700 18px Fredoka;color:var(--tom);-webkit-text-stroke:.5px #1d1a2f;animation:up 1s ease-out forwards}
 @keyframes up{to{transform:translateY(-50px);opacity:0}}
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);z-index:60;background:#1d1a2f;color:var(--sun);border:3px solid var(--sun);border-radius:18px;padding:12px 20px;font:700 18px Fredoka;transition:transform .35s cubic-bezier(.3,1.5,.5,1);text-align:center;max-width:90vw}
-#toast.show{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:60;background:#1d1a2f;color:var(--sun);border:3px solid var(--sun);border-radius:18px;padding:12px 20px;font:700 18px Fredoka;transition:transform .35s cubic-bezier(.3,1.5,.5,1);text-align:center;max-width:90vw}
+#toast.show{transform:translate(-50%,0);opacity:1}
 </style>
 <div id="toast" role="status"></div>
 <style>
@@ -922,7 +950,7 @@ async function flush(k){
 const go=k=>{cur=k;lastN=-1;renderAll(true)};
 $('prev').onclick=()=>go(shift(cur,-1));
 $('next').onclick=()=>{if(cur<today())go(shift(cur,1))};
-$('days').onclick=e=>{const b=e.target.closest('.day');if(b){go(b.dataset.d);scrollTo({top:0,behavior:'smooth'})}};
+$('days').onclick=e=>{const b=e.target.closest('.day');if(b){go(b.dataset.d);location.hash='#today';scrollTo({top:0,behavior:'smooth'})}};
 $('habits').onclick=e=>{const b=e.target.closest('.habit');if(!b)return;const d=get(cur),id=b.dataset.h;d.habits[id]=!d.habits[id];
   const[x,y]=at(b);b.animate?.([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-2deg)'},{transform:'scale(1)'}],{duration:300});sfx(d.habits[id]?'pop':'down');if(d.habits[id]){burst(x,y,18);fx(x-20,y-30,'+10 XP');if(count(d)===HABITS.length){toast('Every quest done! Full bloom');sfx('win');setTimeout(()=>burst(innerWidth/2,innerHeight/3,90),200)}}
   renderHabits();renderHist();renderGoals();renderXp(true);save(cur)};
@@ -1031,8 +1059,8 @@ function renderGoals(){
     return `<button class="goal" data-tool="${tool}"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="23" fill="none" stroke="var(--bg)" stroke-width="9"/><circle class="ga" cx="29" cy="29" r="23" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" transform="rotate(-90 29 29)" stroke-dasharray="144.5" stroke-dashoffset="${144.5*(1-p/100)}"/><circle cx="29" cy="29" r="23" fill="none" stroke="var(--edge)" stroke-width="1.5" opacity=".25"/><text x="29" y="34" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="15" fill="currentColor">${v==null?'–':p}</text></svg><span><b>${n}</b><small>${sub}</small></span></button>`}).join('');
 }
 $('goals').onclick=e=>{const b=e.target.closest('.goal');if(!b)return;sfx('pop');const t=b.dataset.tool;
-  if(t==='habits'){$('habits').scrollIntoView({behavior:'smooth',block:'center'});return}
-  location.hash='#tools';setTimeout(()=>$(t)?.scrollIntoView({behavior:'smooth',block:'start'}),80)};
+  if(t==='habits'){location.hash='#today';return}
+  openTool(t)};
 function autoTick(id,msg){if(!HABITS.some(h=>h[0]===id))return;const d=get(today());if(d.habits[id])return;d.habits[id]=true;toast(msg);burst(innerWidth/2,innerHeight/2,40);if(cur===today())renderHabits();renderHist();renderGoals()}
 function tdy(){return get(today())}
 function bump(){renderXp(true);renderGoals();save(today())}
@@ -1239,11 +1267,11 @@ $('crClear').onclick=()=>{sizePad();sfx('down')};
 function renderTools(){drawTimer();if(!$('game').innerHTML)gameIntro();renderWorkout();renderBody();renderWater();renderGut();renderSkin();if(!cp)newPrompt();else renderCreations();const d=tdy();$('bToday').textContent=d.breaths?d.breaths+' breathing round'+(d.breaths>1?'s':'')+' today':'Calms nerves before a call or a talk.'}
 
 /* ===== settings, home, dreams ===== */
-const DEF_S={name:'Pragati',theme:'auto',sound:true,vib:true,water:8,rem:[{on:true,t:'09:00'},{on:true,t:'14:00'},{on:true,t:'22:00'}],dream:{on:true,t:'08:00'},vis:{}};
-function S(){const m=meta.settings||{};return {...DEF_S,...m,rem:m.rem||DEF_S.rem,dream:m.dream||DEF_S.dream,vis:m.vis||{}}}
+const DEF_S={name:'Pragati',theme:'auto',sound:true,vib:true,water:8,rem:[{on:true,t:'09:00'},{on:true,t:'14:00'},{on:true,t:'22:00'}],dream:{on:true,t:'08:00'},vis:{'home:mood':false,'home:water':false,'home:spark':false,'home:focus':false,'home:goals':false,'home:fact':false,'home:week':false,'today:boost':false}};
+function S(){const m=meta.settings||{};return {...DEF_S,...m,rem:m.rem||DEF_S.rem,dream:m.dream||DEF_S.dream,vis:{...DEF_S.vis,...(m.vis||{})}}}
 function setS(patch){meta.settings={...S(),...patch};saveMeta()}
 const WID=[['home:stats','Progress bubbles'],['home:dreams','Dream board'],['home:next','Up next quests'],['home:mood','Mood check'],['home:water','Water bottle'],['home:challenge','Mini challenge'],['home:spark','Creative spark'],['home:focus','Quick focus'],['home:goals','Goal rings'],['home:quote','Quote'],['home:fact','Fun fact'],['home:week','This week']];
-const SECT=[['today:plant','Plant pet'],['today:goals','Goals'],['today:boost','Daily boost'],['today:vibe','Vibe check'],['today:todo','Side quests'],['today:dice','Dice question'],['today:notes','Journal stickies'],['today:wins','Wins wall'],['today:shop','Reward shop'],['today:history','Last 3 weeks']];
+const SECT=[['today:plant','Plant pet'],['today:vibe','Check-in'],['today:todo','To-do'],['today:notes','Journal'],['today:boost','Quote, fact and challenge']];
 const TLS=[['tools:creaCard','Creativity studio'],['tools:focusCard','Focus timer'],['tools:breathCard','Breathe'],['tools:gameCard','Brain games'],['tools:woCard','Workout'],['tools:bodyCard','Body log'],['tools:waterCard','Water'],['tools:gutCard','Food and gut'],['tools:skinCard','Skin']];
 const DCOL=['#ff5d47','#4d8bff','#2ec4a0','#a35cff','#ff8f3f','#e0498f'];
 let themeForced=false;
@@ -1322,10 +1350,58 @@ $('hMood').onclick=e=>{const b=e.target.closest('.face');if(!b)return;const d=td
 $('hBottle').onclick=()=>{$('gPlus').onclick();$('hBottle').animate?.([{transform:'rotate(0)'},{transform:'rotate(-8deg)'},{transform:'rotate(6deg)'},{transform:'none'}],{duration:400});renderHome()};
 $('hChDone').onclick=e=>{const d=tdy();d.challenge=!d.challenge;if(d.challenge){const[x,y]=at(e.currentTarget);burst(x,y,30);fx(x,y-30,'+15 XP');sfx('win')}renderHome();if(cur===today())renderBoost();renderXp(true);save(today())};
 $('hSparkNew').onclick=()=>{homeSpark=genPrompt('any');sfx('pop');$('hSpark').animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300});$('hSpark').textContent=homeSpark.text};
-$('hSparkGo').onclick=()=>{cp=homeSpark;crType='any';homeSpark=null;location.hash='#tools';setTimeout(()=>{renderCrea();$('creaCard').scrollIntoView({behavior:'smooth'})},120)};
-$('hFocus').onclick=()=>{location.hash='#tools';setTimeout(()=>{if(!tm.run){tm.len=25;tm.mode='focus';tm.left=1500;$('tStart').onclick()}$('focusCard').scrollIntoView({behavior:'smooth'})},120)};
-$('hGoals').onclick=e=>{const b=e.target.closest('.gmini');if(!b)return;const t=b.dataset.tool;if(t==='habits'){location.hash='#today';return}location.hash='#tools';setTimeout(()=>$(t)?.scrollIntoView({behavior:'smooth'}),120)};
+$('hSparkGo').onclick=()=>{cp=homeSpark;crType='any';homeSpark=null;openTool('creaCard');setTimeout(renderCrea,60)};
+$('hFocus').onclick=()=>{openTool('focusCard');setTimeout(()=>{if(!tm.run){tm.len=25;tm.mode='focus';tm.left=1500;$('tStart').onclick()}},80)};
+$('hGoals').onclick=e=>{const b=e.target.closest('.gmini');if(!b)return;const t=b.dataset.tool;if(t==='habits'){location.hash='#today';return}openTool(t)};
 $('hWeek').onclick=e=>{const b=e.target.closest('.wd');if(!b)return;location.hash='#today';setTimeout(()=>go(b.dataset.d),60)};
+
+/* ===== organise layout ===== */
+const TGROUPS=[['Mind','Think, focus, create',[['creaCard','Create','#ff8fc7','brush'],['focusCard','Focus','#9fbfff','moon'],['breathCard','Breathe','#8fe3cc','leaf'],['gameCard','Brain games','#ffe17a','bulb']]],
+  ['Body','Move and measure',[['woCard','Workout','#ff9f8f','dumb'],['bodyCard','Body log','#ffd9a8','heart'],['waterCard','Water','#9fd0ff','drop']]],
+  ['Care','Gut and skin',[['gutCard','Food and gut','#cfe9a8','egg'],['skinCard','Skin','#ffc2e0','spark']]]];
+let toolOpen=null;
+(function organise(){
+  // Insights gets goals + history at the top
+  const vI=document.querySelector('#vI .wrap');const top=vI.querySelector('.kpis');
+  const gs=document.querySelector('.goalsec');gs.classList.remove('wrap');gs.style.padding='0';vI.insertBefore(gs,top);
+  const hi=document.querySelector('.hist');hi.style.borderRadius='28px';hi.style.margin='0 0 20px';vI.insertBefore(hi,top.nextSibling);
+  // Me gets rewards (wins + shop)
+  const me=document.querySelector('#vM .me'),dreams=$('setDreams');
+  const rw=document.createElement('div');rw.className='rewards';rw.innerHTML='<h3 class="mh">Rewards</h3>';
+  document.querySelectorAll('.wins .card').forEach(c=>rw.appendChild(c));document.querySelector('.wins').remove();
+  dreams.after(rw);
+  const st=document.createElement('h3');st.className='mh';st.textContent='Settings';rw.after(st);
+  // settings cards become fold-out sections
+  document.querySelectorAll('#vM .set').forEach(c=>{if(c===dreams)return;const d=document.createElement('details');d.className='card set fold';const h=c.querySelector('h3');const sm=document.createElement('summary');sm.appendChild(h);d.appendChild(sm);while(c.firstChild)d.appendChild(c.firstChild);c.replaceWith(d)});
+  // Today: check-in + to-do become simple sections; journal becomes tabbed
+  const notes=document.querySelector('.notes');const jw=document.querySelector('[data-w="today:notes"]');
+  const dice=$('diceBox');dice.classList.add('jpane');dice.dataset.j='dice';jw.querySelector('.qs').appendChild(dice);
+  jw.querySelectorAll('.note').forEach((n,i)=>{n.classList.add('jpane');n.dataset.j=QS[i][0]});
+  jw.querySelector('h2').textContent='Journal';
+  const tabs=document.createElement('div');tabs.className='jtabs row-x';tabs.id='jtabs';
+  tabs.innerHTML=[...QS.map(q=>[q[0],q[1].replace('…','')]),['dice','Deep question']].map(([k,l],i)=>`<button data-j="${k}" class="${i?'':'on'}">${esc(l)}</button>`).join('');
+  jw.insertBefore(tabs,jw.querySelector('.qs'));
+  // tools launcher
+  const tg=document.querySelector('#vT .tgrid'),L=document.createElement('div');L.id='launch';
+  L.innerHTML=TGROUPS.map(([g,sub,items])=>`<div class="lgroup"><h3>${g} <small>${sub}</small></h3><div class="lrow">${items.map(([id,n,c,ic])=>`<button class="ltile" data-t="${id}" data-w="tools:${id}" style="--c:${c}"><span class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></span><b>${n}</b><small id="ls_${id}"></small></button>`).join('')}</div></div>`).join('');
+  tg.before(L);
+  const back=document.createElement('button');back.className='tback';back.id='tback';back.innerHTML='‹ All tools';tg.before(back);
+  document.querySelector('#vT .tools>h2').textContent='Tools';
+})();
+$('jtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('pop');showJ(b.dataset.j)};
+function showJ(k){document.querySelectorAll('#jtabs button').forEach(x=>x.classList.toggle('on',x.dataset.j===k));document.querySelectorAll('.jpane').forEach(p=>p.classList.toggle('show',p.dataset.j===k));const a=document.querySelector('.jpane.show textarea');}
+showJ(QS[0][0]);
+function showTools(){
+  document.querySelectorAll('#vT .tgrid>.tool').forEach(c=>c.classList.toggle('open',c.id===toolOpen));
+  $('launch').hidden=!!toolOpen;$('tback').hidden=!toolOpen;document.querySelector('#vT .tools>h2').hidden=!!toolOpen;
+  if(!toolOpen){const d=tdy(),st={creaCard:(d.creative||[]).length?(d.creative.length+' made today'):'New prompt waiting',focusCard:(d.focusMin||0)+' min today',breathCard:d.breaths?d.breaths+' rounds today':'1 minute calm',gameCard:d.mem?'Best today: '+d.mem+' digits':'Play a round',woCard:WO[parse(today()).getDay()][0],bodyCard:'Log weekly',waterCard:(d.glasses||0)+' of '+S().water,gutCard:(d.meals||[]).length?(d.meals.length+' meals logged'):'Log a meal',skinCard:d.skin?'Rated '+d.skin+'/5':'Rate your skin'};
+    for(const k in st)if($('ls_'+k))$('ls_'+k).textContent=st[k]}
+  scrollTo(0,0);
+}
+function openTool(id){toolOpen=id;if(location.hash!=='#tools')location.hash='#tools';else{renderTools();showTools()}}
+$('launch').onclick=e=>{const b=e.target.closest('.ltile');if(!b)return;sfx('pop');toolOpen=b.dataset.t;renderTools();showTools()};
+$('tback').onclick=()=>{toolOpen=null;sfx('pop');showTools()};
+document.querySelector('.bnav').addEventListener('click',e=>{const a=e.target.closest('a');if(a?.dataset.v==='tools'){toolOpen=null;if(location.hash==='#tools')showTools()}});
 
 /* insights */
 const minOf=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+m};
@@ -1425,7 +1501,7 @@ $('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=+b.
 /* routing */
 const VIEWS={'#home':'home','#today':'today','#journal':'today','#tools':'tools','#insights':'insights','#me':'me'};
 function route(){const v=VIEWS[location.hash]||'home';document.body.dataset.view=v;document.querySelectorAll('.bnav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
-  if(v==='home'){if(cur!==today()){cur=today();lastN=-1;renderAll(true)}renderHome()}if(v==='insights')renderIns();if(v==='tools')renderTools();if(v==='me')renderMe();scrollTo(0,0)}
+  if(v==='home'){if(cur!==today()){cur=today();lastN=-1;renderAll(true)}renderHome()}if(v==='insights')renderIns();if(v==='tools'){renderTools();showTools()}if(v==='me')renderMe();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 /* load */
