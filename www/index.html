@@ -62,16 +62,16 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
 .lvl .xpb i{display:block;height:100%;width:0;background:var(--mint);transition:width .5s}
 .lvl small{font-size:13px}
 .tabs{display:flex;gap:6px}
-.tabs a{min-height:44px;padding:0 16px;border-radius:14px;border:3px solid #1d1a2f;background:#fff;display:grid;place-items:center;color:#1d1a2f;text-decoration:none;font:700 16px Fredoka;box-shadow:3px 3px 0 #1d1a2f}
+.tabs a{min-height:44px;padding:0 12px;border-radius:14px;border:3px solid #1d1a2f;background:#fff;display:grid;place-items:center;color:#1d1a2f;text-decoration:none;font:700 16px Fredoka;box-shadow:3px 3px 0 #1d1a2f}
 .tabs a[aria-selected=true]{background:#1d1a2f;color:var(--sun)}
-body.ins #vJ,body:not(.ins) #vI{display:none}
+#vT,#vI{display:none}body.ins #vI,body.tl #vT{display:block}body.ins #vJ,body.tl #vJ{display:none}
 </style>
 <header>
   <div class="wrap">
     <div class="brand"><h1>Sprout</h1>
       <div class="lvl"><span class="badge" id="lvlN">Lv 1</span><div><small id="lvlName">Seed</small><div class="xpb"><i id="xpBar"></i></div></div><small id="xpTxt">0 XP</small></div>
     </div>
-    <button class="mute" id="mute" aria-label="Sound on or off" aria-pressed="false"></button><nav class="tabs" role="tablist"><a href="#journal" id="tJ" role="tab">Today</a><a href="#insights" id="tI" role="tab">Insights</a></nav>
+    <button class="mute" id="mute" aria-label="Sound on or off" aria-pressed="false"></button><nav class="tabs" role="tablist"><a href="#journal" id="tJ" role="tab">Today</a><a href="#tools" id="tT" role="tab">Tools</a><a href="#insights" id="tI" role="tab">Insights</a></nav>
   </div>
 </header>
 
@@ -119,10 +119,29 @@ body.ins #vJ,body:not(.ins) #vI{display:none}
       <p id="plantSub">Tick a habit to make it grow</p>
     </div>
     <div>
-      <h2>Daily quests</h2>
+      <div class="qh"><h2>Daily quests</h2><button class="edit press" id="edOpen">Edit quests</button></div>
       <div class="habits" id="habits"></div>
     </div>
   </div>
+</section>
+
+<style>
+.qh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.qh h2{margin:0}
+.edit{min-height:40px;padding:0 12px;border-radius:12px;border:3px solid var(--edge);background:var(--card);font:700 14px Fredoka;box-shadow:3px 3px 0 var(--edge)}
+.goalsec{padding:0 16px 28px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.goal{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;border:3px solid var(--edge);background:var(--card);box-shadow:4px 4px 0 var(--edge);text-align:left;transition:transform .15s}
+.goal:hover{transform:translateY(-3px) rotate(-1deg)}
+.goal svg{flex:none;width:58px;height:58px}
+.goal .ga{transition:stroke-dashoffset .8s cubic-bezier(.3,1.2,.5,1)}
+.goal b{display:block;font:700 17px Fredoka}
+.goal small{display:block;color:var(--mute);font-size:12px;line-height:1.25}
+.gsub{color:var(--mute);font-size:14px;margin:-8px 0 14px}
+</style>
+<section class="wrap goalsec">
+  <h2>Your goals this week</h2>
+  <p class="gsub">Each quest and tool feeds a goal. Tap one to work on it.</p>
+  <div class="goals" id="goals"></div>
 </section>
 
 <style>
@@ -293,6 +312,128 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;bor
 </section>
 </div>
 
+<div id="vT">
+<style>
+.tools{padding:22px 16px 40px}
+.tools>h2{font-size:34px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px;align-items:start}
+.tool{overflow:hidden;scroll-margin-top:20px}
+.tool>h2{background:var(--c);color:#1d1a2f;margin:0;padding:14px 18px;border-bottom:3px solid var(--edge);font-size:22px}
+.tool .in{padding:16px 18px}
+.tool.wide{grid-column:1/-1}
+.mini{color:var(--mute);font-size:14px;margin:10px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.tbtn{min-height:44px;padding:0 14px;border-radius:14px;border:3px solid var(--edge);background:var(--bg);font:700 15px Fredoka;box-shadow:3px 3px 0 var(--edge)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.tbtn.go{background:var(--tom);color:#fff}
+.trow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.timer{position:relative;max-width:230px;margin:0 auto 14px}
+.timer svg{width:100%;height:auto;display:block}
+.timer .tc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#tTime{font:700 50px/1 Fredoka;font-variant-numeric:tabular-nums}
+#tMode{color:var(--mute);font-size:15px}
+#tArc{transition:stroke-dashoffset .3s linear}
+.breath{display:grid;place-items:center;gap:14px;padding:6px 0}
+.bsq{position:relative;width:170px;height:170px;border:4px dashed var(--edge);border-radius:24px}
+#bBall{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--tom);border:3px solid var(--edge);left:-15px;top:155px}
+#bCore{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;background:var(--mint);border:3px solid var(--edge);transition:transform 4s ease-in-out}
+#bTxt{font:700 22px Fredoka;text-align:center}
+.gm{min-height:220px;display:grid;place-items:center;text-align:center;gap:12px;padding:10px 0}
+.gm .big{font:700 clamp(34px,10vw,64px)/1 Fredoka;letter-spacing:.12em;overflow-wrap:anywhere}
+.gm input,.gm textarea{width:min(100%,420px);height:56px;border-radius:14px;border:3px solid var(--edge);background:var(--bg);font:700 26px Fredoka;text-align:center;letter-spacing:.1em}
+.gm textarea{height:110px;font:600 17px Nunito;letter-spacing:0;text-align:left;padding:10px}
+.gbar{width:min(100%,420px);height:12px;border-radius:8px;border:2px solid var(--edge);overflow:hidden;background:var(--bg)}
+.gbar i{display:block;height:100%;background:var(--sun);width:100%}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+.words span{padding:8px 14px;border-radius:12px;border:2px solid var(--edge);background:var(--c,#fff09a);color:#1d1a2f;font:700 18px Fredoka}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:2px dashed light-dark(#e6dccb,#3d3860)}
+.ex b{font:600 17px Fredoka;display:block}.ex small{color:var(--mute);font-size:13px}
+.sets{display:flex;gap:6px}
+.sets button{width:40px;height:40px;border-radius:50%;border:3px solid var(--edge);background:var(--bg);font:700 14px Fredoka;transition:transform .15s,background .2s}
+.sets button.on{background:var(--tom);color:#fff;transform:rotate(-10deg)}
+.wobar{height:16px;border-radius:9px;border:2px solid var(--edge);overflow:hidden;background:var(--bg);margin-bottom:6px}
+.wobar i{display:block;height:100%;background:var(--tom);transition:width .4s}
+.bl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bl label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
+.bl input{height:48px;border-radius:12px;border:3px solid var(--edge);background:var(--bg);padding:0 10px;font:700 18px Fredoka;color:var(--ink)}
+#glasses{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px}
+#glasses svg{width:34px;height:44px}
+#glasses .f{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.wnum{text-align:center;font:700 22px Fredoka}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags button{min-height:36px;padding:0 10px;border-radius:18px;border:2px solid var(--edge);background:var(--bg);font:600 13px Nunito}
+.tags button.on{background:var(--sun);color:#1d1a2f}
+#meals{list-style:none;padding:0;margin:12px 0}
+#meals li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:2px dashed light-dark(#e6dccb,#3d3860)}
+#meals li span{flex:1 1 140px;overflow-wrap:anywhere}
+#meals li em{font-style:normal;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--edge)}
+#meals li button{width:40px;height:40px;border:0;background:none;color:var(--mute);font-size:20px}
+.seg.cr button{min-height:38px;font-size:14px;padding:0 10px;box-shadow:2px 2px 0 var(--edge)}
+.crP{margin:16px 0;padding:16px;border-radius:18px;border:3px solid var(--edge);background:#1d1a2f;color:#fff4e0}
+.crP .tbtn:not(.go){color:#1d1a2f;background:#fff4e0}
+.crP small{color:var(--sun);font:700 14px Fredoka}
+.crP p{font:600 clamp(20px,4.5vw,26px)/1.3 Fredoka;margin:6px 0 12px}
+.crBar{height:10px;border-radius:6px;background:#3d3860;overflow:hidden}.crBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--tom),var(--sun));transition:width .25s linear}
+.crClock{font:700 28px Fredoka;color:var(--sun);font-variant-numeric:tabular-nums;align-self:center}
+#crCanvas{width:100%;height:340px;border:3px solid var(--edge);border-radius:16px;touch-action:none;display:block;background:#fffdf7;cursor:crosshair}
+.pens{display:flex;gap:8px;margin-bottom:8px}.pens button{width:40px;height:40px;border-radius:50%;border:3px solid var(--edge);color:#1d1a2f;font-size:16px}.pens button.on{transform:scale(1.18);box-shadow:0 0 0 3px var(--sun)}
+.crT{width:100%;min-height:170px;border:3px solid var(--edge);border-radius:16px;padding:12px;background:#fffdf7;color:#1d1a2f;font:600 17px/1.6 Nunito;background-image:repeating-linear-gradient(transparent 0 26px,#e6dccb 26px 27px);background-position:0 11px}
+.crI{border:2px solid var(--edge);border-radius:14px;padding:10px 12px;margin-top:8px;background:var(--bg)}
+.crI summary{cursor:pointer;font-size:14px}.crI summary span{display:block;color:var(--mute);font-size:13px}
+.crI p{white-space:pre-wrap;margin:8px 0 0}
+#crPad[hidden],#crWrite[hidden],#crTally[hidden]{display:none}
+.routine{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.routine button{min-height:48px;border-radius:14px;border:3px solid var(--edge);background:var(--bg);font:600 15px Fredoka;display:flex;align-items:center;gap:8px;padding:0 12px;text-align:left}
+.routine button i{width:20px;height:20px;border-radius:6px;border:2px solid var(--edge);flex:none}
+.routine button.on{background:#ffc2e0;color:#1d1a2f}.routine button.on i{background:var(--tom)}
+</style>
+<section class="wrap tools">
+  <h2>Tools</h2>
+  <div class="tgrid">
+    <div class="card tool wide" id="creaCard" style="--c:#ff8fc7"><h2>Creativity studio</h2><div class="in">
+      <div class="seg cr" id="crTypes"></div>
+      <div class="crP"><small id="crLabel"></small><p id="crText"></p>
+        <div class="crBar"><i id="crBarI"></i></div>
+        <div class="trow"><span class="crClock" id="crClock">1:00</span><button class="tbtn go press" id="crGo">Start timer</button><button class="tbtn press" id="crNew" aria-label="New prompt">New prompt</button></div></div>
+      <div id="crPad"><div class="pens" id="crPens"></div><canvas id="crCanvas"></canvas><div class="trow"><button class="tbtn press" id="crTally">+1 thing</button><button class="tbtn press" id="crClear">Clear</button></div><p class="mini">Drawings aren't saved. Screenshot the ones you love.</p></div>
+      <div id="crWrite"><textarea id="crTxt" class="crT" placeholder="Write here…" aria-label="Your writing"></textarea></div>
+      <div class="trow"><button class="tbtn go press" id="crSave">Done! Save it</button></div>
+      <p class="mini" id="crCount"></p><div id="crList"></div></div></div>
+    <div class="card tool" id="focusCard" style="--c:#9fbfff"><h2>Focus timer</h2><div class="in">
+      <div class="timer"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="var(--bg)" stroke-width="18"/><circle cx="100" cy="100" r="86" fill="none" stroke="var(--edge)" stroke-width="3" opacity=".2"/><circle id="tArc" cx="100" cy="100" r="86" fill="none" stroke="#4d8bff" stroke-width="18" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="540.4" stroke-dashoffset="0"/></svg><div class="tc"><div id="tTime">25:00</div><small id="tMode">Focus session</small></div></div>
+      <div class="seg" id="tLen" style="justify-content:center"><button data-m="15">15 min</button><button data-m="25" class="on">25 min</button><button data-m="50">50 min</button></div>
+      <div class="trow" style="justify-content:center"><button class="tbtn go press" id="tStart">Start</button><button class="tbtn press" id="tReset">Reset</button></div>
+      <p class="mini" id="tToday" style="text-align:center"></p></div></div>
+    <div class="card tool" id="breathCard" style="--c:#8fe3cc"><h2>Breathe</h2><div class="in">
+      <div class="breath"><div class="bsq"><div id="bCore"></div><div id="bBall"></div></div><div id="bTxt">Box breathing, 1 minute</div></div>
+      <div class="trow" style="justify-content:center"><button class="tbtn go press" id="bStart">Start</button></div>
+      <p class="mini" id="bToday" style="text-align:center">Calms nerves before a call or a talk.</p></div></div>
+    <div class="card tool wide" id="gameCard" style="--c:#ffe17a"><h2>Brain games</h2><div class="in">
+      <div class="seg" id="gPick"><button data-g="num" class="on">Number memory</button><button data-g="word">Word recall</button></div>
+      <div class="gm" id="game"></div></div></div>
+    <div class="card tool wide" id="woCard" style="--c:#ff9f8f"><h2 id="woTitle">Today's workout</h2><div class="in" id="wo"></div></div>
+    <div class="card tool" id="bodyCard" style="--c:#ffd9a8"><h2>Body log</h2><div class="in">
+      <div class="bl"><label>Weight (kg)<input type="number" step="0.1" inputmode="decimal" id="bWeight"></label><label>Waist (cm)<input type="number" step="0.5" inputmode="decimal" id="bWaist"></label><label>Thigh (cm)<input type="number" step="0.5" inputmode="decimal" id="bThigh"></label><label>Arm (cm)<input type="number" step="0.5" inputmode="decimal" id="bArm"></label></div>
+      <p class="mini" id="bodyDelta">Log once a week, same time, before breakfast.</p></div></div>
+    <div class="card tool" id="waterCard" style="--c:#9fd0ff"><h2>Water</h2><div class="in">
+      <div id="glasses"></div><div class="wnum" id="wNum">0 of 8 glasses</div>
+      <div class="trow" style="justify-content:center"><button class="tbtn press" id="gMinus" aria-label="Remove a glass">−</button><button class="tbtn go press" id="gPlus">+ Glass</button></div></div></div>
+    <div class="card tool wide" id="gutCard" style="--c:#cfe9a8"><h2>Food and gut</h2><div class="in">
+      <form class="addrow" id="mealForm"><input id="mealIn" placeholder="What did you eat?" autocomplete="off" aria-label="Meal"><button type="submit">Add</button></form>
+      <div class="tags" id="mealTags"></div>
+      <ul id="meals"></ul>
+      <div class="lab">How does your tummy feel today?</div>
+      <div class="seg" id="bloat"></div>
+      <p class="mini">Log a few days and Insights will spot which foods go with gas.</p></div></div>
+    <div class="card tool wide" id="skinCard" style="--c:#ffc2e0"><h2>Skin</h2><div class="in">
+      <div class="lab" style="margin-top:0">How is your skin today?</div>
+      <div class="dots" id="skinR" style="--k:var(--pink)"></div>
+      <div class="lab">Routine</div>
+      <div class="routine" id="routine"></div></div></div>
+  </div>
+</section>
+</div>
+
 <div id="vI">
 <style>
 .ins-top{padding:22px 0 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -333,6 +474,10 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;bor
     <div class="legend"><span><i style="background:var(--mint)"></i>Energy</span><span><i style="background:var(--sky)"></i>Focus</span><span><i style="background:var(--sun)"></i>Quests done (out of 5)</span></div></div>
   <div class="card ibox"><h2>Mood calendar</h2><div class="mcal" id="mcal"></div><div class="legend" id="mleg"></div></div>
   <div class="card ibox"><h2>What stands out</h2><div class="finds" id="finds"></div></div>
+  <div class="card ibox"><h2>Goal scores</h2><div id="gbars"></div></div>
+  <div class="card ibox"><h2>Body progress</h2><svg class="trend" id="bodyChart"></svg><div class="legend"><span><i style="background:var(--tom)"></i>Weight</span><span><i style="background:var(--sky)"></i>Waist</span></div><p class="mini" id="bodyNote"></p></div>
+  <div class="card ibox"><h2>Focus and brain</h2><svg class="trend" id="focusChart"></svg><div class="legend"><span><i style="background:var(--sky)"></i>Focus minutes</span><span><i style="background:var(--sun)"></i>Number memory best</span></div></div>
+  <div class="card ibox"><h2>Gut and skin detective</h2><div class="finds" id="triggers"></div></div>
   <div class="card ibox" style="margin-bottom:34px"><h2>Badges</h2><div class="badges" id="badges"></div></div>
 </section>
 </div>
@@ -346,6 +491,27 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;bor
 #toast.show{transform:translate(-50%,0)}
 </style>
 <div id="toast" role="status"></div>
+<style>
+.sheet{position:fixed;inset:0;z-index:70;background:#1d1a2fb3;display:grid;place-items:end center;padding:10px}
+.sheet[hidden]{display:none}
+.sheetIn{width:min(100%,640px);max-height:88vh;overflow:auto;padding:18px;animation:rise .35s cubic-bezier(.3,1.3,.5,1)}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+.er{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px 0;border-bottom:2px dashed light-dark(#e6dccb,#3d3860)}
+.er .icb{width:48px;height:48px;border-radius:14px;border:3px solid var(--edge);background:var(--c);display:grid;place-items:center}
+.er .icb svg{width:26px;height:26px}
+.er .f{display:grid;gap:6px}
+.er input,.er select{height:42px;border-radius:10px;border:2px solid var(--edge);background:var(--bg);padding:0 10px;font-size:16px;color:var(--ink)}
+.er .acts{display:flex;flex-direction:column;gap:4px}
+.er .acts button{width:40px;height:36px;border-radius:10px;border:2px solid var(--edge);background:var(--bg)}
+</style>
+<div class="sheet" id="sheet" hidden><div class="card sheetIn" role="dialog" aria-label="Edit quests">
+  <h2>Edit quests</h2>
+  <p class="mini" style="margin-top:-6px">Tap the icon to change it. Pick which goal each quest feeds.</p>
+  <div id="edList"></div>
+  <div class="trow"><button class="tbtn press" id="edAdd">+ Add quest</button><button class="tbtn press" id="edReset">Reset to default</button></div>
+  <div class="trow"><button class="tbtn go press" id="edSave">Save</button><button class="tbtn press" id="edCancel">Cancel</button></div>
+</div></div>
+
 
 <script>
 {
@@ -359,20 +525,28 @@ const IC={
  phone:'<rect x="6" y="2" width="12" height="20" rx="3" fill="#ff8fc7" stroke="#1d1a2f" stroke-width="2"/><path d="M4 20L20 4" stroke="#ff5d47" stroke-width="3" stroke-linecap="round"/>',
  brush:'<path d="M14 3l7 7-9 9-4-4z" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/><path d="M8 15c-3 0-5 2-5 6 4 0 6-2 6-5" fill="#ff5d47" stroke="#1d1a2f" stroke-width="2"/>',
  mic:'<rect x="8" y="2" width="8" height="13" rx="4" fill="#2ec4a0" stroke="#1d1a2f" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" fill="none" stroke="#1d1a2f" stroke-width="2" stroke-linecap="round"/>',
+ spark:'<path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z" fill="#ff8fc7" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/>',
+ star:'<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/>',
+ book:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z" fill="#9fd0ff" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v14" stroke="#1d1a2f" stroke-width="2"/>',
+ heart:'<path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z" fill="#ff5d47" stroke="#1d1a2f" stroke-width="2"/>',
+ leaf:'<path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z" fill="#2ec4a0" stroke="#1d1a2f" stroke-width="2"/><path d="M4 20L14 10" stroke="#1d1a2f" stroke-width="2"/>',
  bulb:'<path d="M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13z" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="2"/><path d="M9 21h6" stroke="#1d1a2f" stroke-width="2" stroke-linecap="round"/>'
 };
-const HABITS=[
- ['sleep','Slept on time','Phone out of bedroom','moon','#9fbfff'],
- ['wake','Woke on time','Same time daily','sun','#ffe17a'],
- ['gym','Workout','Even 20 min counts','dumb','#ff9f8f'],
- ['walk','Walk after meals','10 min, gut loves it','shoe','#8fe3cc'],
- ['protein','Protein every meal','Eggs, paneer, dal, fish','egg','#ffd9a8'],
- ['water','Enough water','Keep a bottle close','drop','#9fd0ff'],
- ['insta','Insta under limit','Scroll less','phone','#ffc2e0'],
- ['made','Made something','Script, photo, code','brush','#ffe17a'],
- ['spoke','Spoke out loud 2 min','Explain, record, replay','mic','#8fe3cc'],
- ['learn','Learnt a new thing','Write it below','bulb','#fff09a']
+const DEFAULT_HABITS=[
+ ['sleep','Slept on time','Phone out of bedroom','moon','#9fbfff','disc'],
+ ['wake','Woke on time','Same time daily','sun','#ffe17a','disc'],
+ ['gym','Workout','Even 20 min counts','dumb','#ff9f8f','body'],
+ ['walk','Walk after meals','10 min, gut loves it','shoe','#8fe3cc','gut'],
+ ['protein','Protein every meal','Eggs, paneer, dal, fish','egg','#ffd9a8','body'],
+ ['water','Enough water','Keep a bottle close','drop','#9fd0ff','skin'],
+ ['insta','Insta under limit','Scroll less','phone','#ffc2e0','disc'],
+ ['made','Made something','Script, photo, code','brush','#ffe17a','mind'],
+ ['spoke','Spoke out loud 2 min','Explain, record, replay','mic','#8fe3cc','brave'],
+ ['learn','Learnt a new thing','Write it below','bulb','#fff09a','mind'],
+ ['skincare','Skincare AM + PM','Cleanse, moisturise, SPF','spark','#ffc2e0','skin'],
+ ['bravething','Did one brave thing','Spoke up, asked, tried','star','#ffe17a','brave']
 ];
+let HABITS=DEFAULT_HABITS;
 const MOODS=[['low','Low','#9fbfff'],['meh','Meh','#cfc8dc'],['okay','Okay','#ffe17a'],['good','Good','#8fe3cc'],['great','Great','#ff9f8f']];
 const MOUTH={low:'M14 33q8-7 16 0',meh:'M14 30h16',okay:'M14 29q8 4 16 0',good:'M13 27q9 9 18 0',great:'M12 26q10 14 20 0z'};
 const QS=[
@@ -388,6 +562,25 @@ const DICE=['What did younger you love doing that you stopped?','When did you la
 const CHAL=['Give someone a genuine compliment','Do 10 push-ups (knees are fine)','Drink a full glass of water right now','Text an old friend just to say hi','Take a 15-minute walk without your phone','Learn one new word and use it today','Tidy your desk for 5 minutes','Say no to one thing you do not want to do','Take a photo of something beautiful','Stretch for 5 minutes before bed','Eat one extra serving of veggies or fruit','Ask one question in a meeting or class','Write down 3 things you like about yourself','Hold a plank for 45 seconds','Explain a concept out loud for 2 minutes and record it','Do one task you have been putting off for days','Make your bed as soon as you wake up','No Insta until lunch','Sit in silence for 3 minutes, just breathing','Cook or help cook one meal at home','Read 10 pages of any book','Sketch or doodle something for 5 minutes','Smile at a stranger','Call your mom or dad just to chat','Take the stairs every time today','Write a 5-line idea for a sushikoou short','Do 20 squats','Thank someone who helped you recently','Spend 10 minutes learning something outside work','Go to bed 30 minutes earlier than usual','Speak first in a group conversation today','Skip sugar for the whole day','Organise one folder on your laptop','Dance to one full song','Write down one fear and one tiny step to face it'];
 const QUOTES=[['Small steps every day add up to big change.',''],['Discipline is choosing what you want most over what you want now.',''],['You do not have to be great to start, but you have to start to be great.','Zig Ziglar'],['We are what we repeatedly do.','Will Durant'],['The secret of getting ahead is getting started.',''],['Act as if what you do makes a difference. It does.','William James'],['What you do every day matters more than what you do once in a while.','Gretchen Rubin'],['Courage is not the absence of fear, but action in spite of it.',''],['It always seems impossible until it is done.','Nelson Mandela'],['Be so good they cannot ignore you.','Steve Martin'],['Energy and persistence conquer all things.','Benjamin Franklin'],['A year from now you will wish you had started today.','Karen Lamb'],['Do what you can, with what you have, where you are.','Theodore Roosevelt'],['Well done is better than well said.','Benjamin Franklin'],['Motivation gets you going. Habit keeps you going.','']];
 const FACTS=['Octopuses have three hearts and blue blood.','Honey never spoils. Edible honey has been found in ancient Egyptian tombs.','A day on Venus is longer than its year.','Bananas are berries, but strawberries are not.','Your brain uses about 20% of your body\u2019s energy.','Sea otters hold hands while sleeping so they do not drift apart.','The first computer bug was an actual moth found in a relay in 1947.','Walking after meals can help lower blood sugar spikes.','Wombat poop is cube-shaped.','Sleep helps your brain move memories from short-term to long-term storage.','There are more possible chess games than atoms in the observable universe.','Cows have best friends and get stressed when separated.','Learning a skill changes the physical structure of your brain.','A group of flamingos is called a flamboyance.','Writing things down by hand helps you remember them better than typing.'];
+const CR={
+ drawProps:['are circles','have wheels','you find in a kitchen','start with the letter S','are smaller than your hand','make a sound','are green','you can wear','have stripes','are soft','float on water','taste sweet','are triangles','have legs','glow or give light','live in the sea','you find in an office','are made of wood','have a handle','you can open and close','are faster than a person','grow','are cold','have buttons','fly','come in pairs','are found in a classroom','are round and edible','you can sit on','have teeth','are tiny','you see at a wedding','smell nice','have a screen','are found in a garden','are scary','make you happy','are shaped like a rectangle','have a tail','are used in sports','are found at a beach','have holes','you can stack','are older than 100 years','you find in a bag','have strings','spin','are spiky','melt','are part of a tree','go up and down','are found in the sky','you plug in','are loud','have wings','you can fold','are shaped like a star','you find in a bathroom','are yellow','bounce'],
+ drawCounts:[5,8,10,12],
+ drawTimes:[60,90,120],
+ doodles:['your morning as a comic in 4 boxes','a monster made of kitchen items','your dream house from above','a plant pet with a personality','a map of a made-up island','yourself as a superhero','your mood as weather','a robot that does one silly job','a city floating in the clouds','a new animal mixing two animals','your favourite food with a face','a shoe that can do something magical','the inside of a giant\u2019s pocket','a tiny world inside a teacup','your phone as a living creature','a vending machine that sells feelings','a tree house for a cat','a logo for an imaginary cafe','a rocket made of fruit','a rainy day in your city'],
+ poemForms:[['a 4-line poem, rhyme ABAB',90],['a 4-line poem, rhyme AABB',90],['a haiku (5-7-5 syllables)',60],['a limerick (AABBA, bouncy rhythm)',150],['an acrostic using the word {word}',120],['a 6-line poem where every line starts with "I remember"',150],['a couplet (2 rhyming lines)',45],['a poem of exactly 12 words',60],['a 5-line poem with no letter "e"',180],['a poem where each line is one word longer than the last (1 to 6 words)',120],['a 4-line poem in Hinglish',120],['a poem written as a text message conversation',150],['a "recipe" poem: ingredients and steps for {theme}',150],['an ode, praising something ordinary like {object}',150],['a poem that is also a to-do list',120],['a poem from the point of view of {object}',150]],
+ themes:['rain','your first job','chai','a quiet morning','an old friend','city lights','courage','starting over','a bad day that got better','your mother\u2019s kitchen','Monday','the moon','late-night coding','the gym','a missed bus','growing up','a new skill','silence','the ocean','your childhood street','a lost pen','a festival night','being tired','a sunset from a terrace','a small win','fear','a stray cat','the smell of wet earth','a train journey','your future self','a broken umbrella','home','the first sip of coffee','exam day','a deadline','a long walk','a power cut','spring','a sleepy afternoon','kindness','a forgotten dream','mangoes','the wind','an empty room','a phone at 1% battery','laughter','a new city','patience','a sunrise you almost missed','your favourite song','fireflies','a road trip','a letter never sent','friendship','an old photo','a crowded market','stars','a rainy auto ride','a cup that is half full','a fresh notebook','your plant','the first day of winter','a candle','being brave'],
+ words:['BRAVE','LIGHT','GROW','FOCUS','DREAM','SMILE','CHAI','RAIN','HOPE','SHINE','SPARK','CALM','BLOOM','RISE','PEACE'],
+ chars:['a nervous dragon','a retired superhero','a cat who runs a bakery','a robot learning to cry','a girl who can hear plants','an old auto-rickshaw driver','a ghost afraid of the dark','a chef with no sense of taste','a tiny astronaut','a librarian who guards a secret','a pigeon who wants to be famous','twin sisters who swap lives','a teacher on her last day','a lost delivery boy','an AI that wants a holiday','a grandmother who was a spy','a street dog with a plan','a shy magician','a kid inventor','a cloud that can\u2019t rain','a lighthouse keeper','a time traveller stuck in 2009','a monster under a bed who is lonely','a programmer whose code comes alive','a painter who loses all colours','a mango that does not want to be eaten','a wedding photographer','a security guard at a museum','an elephant who can\u2019t swim','a postman on Mars'],
+ settings:['a crowded Ahmedabad pol','a floating market','a city where it never stops raining','a 24-hour chai stall','an abandoned theme park','a space station','a school at midnight','a train that never stops','a hidden room in a library','a village in the hills','a desert with one tree','an underwater hotel','a mall after closing','a rooftop during a festival','a forest where trees talk','a server room','a bus stuck in traffic','a castle made of ice','a busy hospital corridor','the last shop on Earth','a beach during a storm','a world without phones','an exam hall','a kite festival','a tiny island with one house'],
+ twists:['but nobody can lie for a day','and the power goes out','but they only have 10 minutes','and they find a mysterious key','but everyone else has disappeared','and an old enemy asks for help','but gravity stops working','and they find a letter from their future self','but they can only whisper','and a stranger knows their name','but every door leads somewhere random','and they win something they did not want','but time runs backwards','and the animals start talking','but their shadow walks away'],
+ storyRules:['in exactly 50 words','in 100 words','using only dialogue','starting with the ending','with no adjectives','in 6 sentences','in second person ("you")','with a happy ending you did not expect','where the last line is a question','as a diary entry','as a series of text messages','in 3 sentences: beginning, middle, end'],
+ objects:['a brick','a paperclip','a spoon','an old t-shirt','a shoebox','a rubber band','a newspaper','a plastic bottle','a sock','a tennis ball','a mirror','a pencil','a bucket','an umbrella','a chair','a balloon','a bedsheet','an empty jar','a coconut shell','a rope','a candle','a cardboard tube','a hanger','a key','a pillow','an ice tray','a toothbrush','a chopstick','a broken phone','a leaf','a dupatta','a steel tumbler','a matchbox','a calendar','a backpack','a flower pot','a hair clip','a USB cable','a ladder','a bell'],
+ users:['a busy mom','a 7-year-old','a grandparent','a street food vendor','a night-shift nurse','a cat','an astronaut','a shy student','a restaurant owner','a person who forgets everything','a farmer','a gym beginner','a blind reader','someone learning to cook','a traveller with one bag','a teacher','a bored teenager','a developer at 2 am','a dog walker','a new city resident'],
+ things:['a backpack','an alarm clock','a water bottle','a chair','a phone app','a lunchbox','a reminder system','a bus stop','a study desk','a pair of shoes','a kitchen tool','a birthday card','a game','a jacket','a notebook','a website','a toy','a bedtime routine','a market stall','a classroom'],
+ whatifs:['humans could photosynthesise','everyone had to sing instead of speak on Mondays','money grew on trees','cats ran the government','you could rewind 10 seconds once a day','phones could only send 10 messages a day','rain was warm and sweet','school taught only one subject','you woke up 20 years older','every lie made your nose glow','buildings could walk','dreams were shown on TV','sleep was optional','everyone could read minds for one hour','food tasted like your mood','gravity was half as strong','you could talk to your past self once','animals could vote','colours had sounds','memories could be sold'],
+ concepts:['how the internet sends a message','what an API is','how a database finds a row fast','what machine learning is','how WhatsApp messages stay private','what a server is','why the sky is blue','how a vaccine trains your body','what compound interest is','how a QR code works','how GPS knows where you are','what recursion is','how a chatbot answers you','why we sleep','how muscles grow','what a password hash is','how Wi-Fi works','what the cloud really is','how a computer remembers things','what a bug in code is'],
+ audiences:['a 5-year-old','your grandmother','a cricket fan, using cricket','a chef, using cooking','a Bollywood fan, using movies','someone in 1900','an alien','your dog','a shopkeeper, using shop examples','a fellow passenger on a train']
+};
 const LV=['Seed','Sprout','Seedling','Sapling','Bloomer','Blossom','Young tree','Big tree','Forest','Legend'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -412,7 +605,7 @@ $('mood').innerHTML=MOODS.map(([id,l,c])=>`<button class="face" data-v="${id}" a
 ['energy','focus'].forEach(f=>$(f).innerHTML=[1,2,3,4,5].map(n=>`<button class="press" data-v="${n}" aria-label="${f} ${n} of 5">${n}</button>`).join(''));
 
 /* XP */
-function xpOf(d){return count(d)*10+noteCount(d)*5+(d.todos||[]).filter(t=>t.done).length*3+(d.mood?2:0)+(d.notes?.dice?.trim()?5:0)+(d.challenge?15:0)+(d.wins||[]).length*5}
+function xpOf(d){return count(d)*10+noteCount(d)*5+(d.todos||[]).filter(t=>t.done).length*3+(d.mood?2:0)+(d.notes?.dice?.trim()?5:0)+(d.challenge?15:0)+(d.wins||[]).length*5+Math.floor((d.focusMin||0)*.4)+(d.breaths||0)*3+(d.memPlays||0)*3+Object.values(d.sets||{}).reduce((a,b)=>a+b,0)*2+(d.meals||[]).length*2+(typeof d.bloat==='number'?2:0)+(d.skin?2:0)+(d.creative||[]).length*10}
 function totalXp(){return Object.values(days).reduce((a,d)=>a+xpOf(d),0)}
 function levelOf(xp){let l=1;while(xp>=50*l*l)l++;return l}
 function renderXp(fromUser){
@@ -454,8 +647,8 @@ function lastActive(before){let k=shift(before,-1);for(let i=0;i<120;i++){const 
 
 /* plant */
 function renderPlant(){
-  const n=count(get(cur)),grew=n>lastN&&lastN>=0;
-  const wilt=cur===today()&&n===0&&lastActive(cur)>=2&&lastActive(cur)<999;
+  const nn=count(get(cur)),TT=HABITS.length||1,n=Math.round(nn/TT*10),grew=n>lastN&&lastN>=0;
+  const wilt=cur===today()&&nn===0&&lastActive(cur)>=2&&lastActive(cur)<999;
   const h=n?30+n*11:(wilt?60:0),top=168-h;let s='';
   s+='<ellipse cx="100" cy="224" rx="62" ry="5" fill="#1d1a2f" opacity=".15"/>';
   s+='<g id="sway">';
@@ -476,16 +669,16 @@ function renderPlant(){
   s+=`<path d="${mouth}" fill="${n>=5&&!wilt?'#1d1a2f':'none'}" stroke="#1d1a2f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="70" cy="203" r="5" fill="#ff8fc7" opacity=".7"/><circle cx="130" cy="203" r="5" fill="#ff8fc7" opacity=".7"/>`;
   if(wilt)s+='<path d="M128 182q4 6 0 9q-4-3 0-9z" fill="#9fd0ff" stroke="#1d1a2f" stroke-width="1.5"/>';
   $('plant').innerHTML=s;
-  const msg=wilt?['I missed you…','Tick one quest to revive me']:n===0?['Plant a seed','Tick a quest to make it grow']:n<4?['It sprouted!',n+' of 10, keep going']:n<7?['Growing strong',n+' of 10, look at those leaves']:n<10?['Almost blooming',(10-n)+' more for a flower']:['Full bloom!','All 10 done. Legendary day'];
+  const msg=wilt?['I missed you…','Tick one quest to revive me']:nn===0?['Plant a seed','Tick a quest to make it grow']:n<4?['It sprouted!',nn+' of '+TT+', keep going']:n<7?['Growing strong',nn+' of '+TT+', look at those leaves']:nn<TT?['Almost blooming',(TT-nn)+' more for a flower']:['Full bloom!','All '+TT+' done. Legendary day'];
   $('plantMsg').textContent=msg[0];$('plantSub').textContent=msg[1];
-  if(wilted&&!wilt&&n>0){toast('You revived me! Thank you');}
+  if(wilted&&!wilt&&nn>0){toast('You revived me! Thank you');}
   wilted=wilt;
   lastN=n;
 }
 
 function label(k){const t=today();if(k===t)return 'Today';if(k===shift(t,-1))return 'Yesterday';return parse(k).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}
 function renderHabits(){
-  const d=get(cur);
+  syncHabits();const d=get(cur);
   $('habits').innerHTML=HABITS.map(([id,l,s,ic,c])=>{const on=!!d.habits[id];return `<button class="habit ${on?'on':''}" style="--c:${c}" data-h="${id}" aria-pressed="${on}"><span class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></span><span><b>${l}</b><small>${on?'Done, +10 XP':s}</small></span></button>`}).join('');
   renderPlant();
 }
@@ -504,18 +697,18 @@ function renderNotes(force){
   document.querySelectorAll('textarea[data-k]').forEach(a=>{if(force||document.activeElement!==a)a.value=d.notes?.[a.dataset.k]||''});
   $('diceQ').textContent=d.diceQ||'Tap the dice for a deep question';
 }
-function streakNow(){let s=0,k=today();if(!(count(days[k])>=6))k=shift(k,-1);while(count(days[k])>=6){s++;k=shift(k,-1)}return s}
+function streakNow(){let s=0,k=today();if(!(count(days[k])>=need()))k=shift(k,-1);while(count(days[k])>=need()){s++;k=shift(k,-1)}return s}
 function renderHist(){
   const t=today(),out=[];
   for(let i=20;i>=0;i--){const k=shift(t,-i),d=days[k],n=count(d),m=MOODS.find(x=>x[0]===d?.mood),dt=parse(k);
-    out.push(`<button class="day ${k===cur?'sel':''}" data-d="${k}" aria-label="${label(k)}, ${n} quests"><span class="bar"><i style="height:${n*10}%"></i></span>${m?`<svg class="m" viewBox="0 0 44 44">${faceSvg(m[0],m[2]).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`:'<span class="m"></span>'}${dt.toLocaleDateString(undefined,{weekday:'narrow'})}<br>${dt.getDate()}</button>`)}
+    out.push(`<button class="day ${k===cur?'sel':''}" data-d="${k}" aria-label="${label(k)}, ${n} quests"><span class="bar"><i style="height:${n/(HABITS.length||1)*100}%"></i></span>${m?`<svg class="m" viewBox="0 0 44 44">${faceSvg(m[0],m[2]).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`:'<span class="m"></span>'}${dt.toLocaleDateString(undefined,{weekday:'narrow'})}<br>${dt.getDate()}</button>`)}
   $('days').innerHTML=out.join('');
   $('streak').textContent=streakNow();
   const sel=$('days').querySelector('.sel');if(sel)$('days').scrollLeft=sel.offsetLeft-$('days').clientWidth/2;
 }
 function renderAll(force){
   $('dateLbl').textContent=label(cur);$('next').disabled=cur>=today();
-  renderHabits();renderFeel();renderTodos();renderNotes(force);renderHist();renderBoost();renderWall();renderXp(false);
+  renderHabits();renderFeel();renderTodos();renderNotes(force);renderHist();renderBoost();renderWall();renderGoals();renderXp(false);if(document.body.classList.contains('tl'))renderTools();
   if(document.body.classList.contains('ins'))renderIns();
 }
 
@@ -545,8 +738,8 @@ $('prev').onclick=()=>go(shift(cur,-1));
 $('next').onclick=()=>{if(cur<today())go(shift(cur,1))};
 $('days').onclick=e=>{const b=e.target.closest('.day');if(b){go(b.dataset.d);scrollTo({top:0,behavior:'smooth'})}};
 $('habits').onclick=e=>{const b=e.target.closest('.habit');if(!b)return;const d=get(cur),id=b.dataset.h;d.habits[id]=!d.habits[id];
-  const[x,y]=at(b);b.animate?.([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-2deg)'},{transform:'scale(1)'}],{duration:300});sfx(d.habits[id]?'pop':'down');if(d.habits[id]){burst(x,y,18);fx(x-20,y-30,'+10 XP');if(count(d)===10){toast('All 10 quests! Full bloom');sfx('win');setTimeout(()=>burst(innerWidth/2,innerHeight/3,90),200)}}
-  renderHabits();renderHist();renderXp(true);save(cur)};
+  const[x,y]=at(b);b.animate?.([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-2deg)'},{transform:'scale(1)'}],{duration:300});sfx(d.habits[id]?'pop':'down');if(d.habits[id]){burst(x,y,18);fx(x-20,y-30,'+10 XP');if(count(d)===HABITS.length){toast('Every quest done! Full bloom');sfx('win');setTimeout(()=>burst(innerWidth/2,innerHeight/3,90),200)}}
+  renderHabits();renderHist();renderGoals();renderXp(true);save(cur)};
 $('mood').onclick=e=>{const b=e.target.closest('.face');if(!b)return;const d=get(cur);d.mood=d.mood===b.dataset.v?'':b.dataset.v;if(d.mood){const[x,y]=at(b);burst(x,y,8);sfx('pop');b.animate?.([{transform:'rotate(0)'},{transform:'rotate(-15deg) scale(1.2)'},{transform:'rotate(10deg)'},{transform:'none'}],{duration:450})}renderFeel();renderHist();renderXp(true);save(cur)};
 ['energy','focus'].forEach(f=>$(f).onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=get(cur),v=+b.dataset.v;d[f]=d[f]===v?0:v;sfx('pop');renderFeel();$(f).querySelectorAll('button.on').forEach((x,i)=>x.animate?.([{transform:'scale(.6)'},{transform:'scale(1.15)'},{transform:'none'}],{duration:300,delay:i*50}));save(cur)});
 ['bed','wake'].forEach(f=>$(f).onchange=()=>{get(cur)[f]=$(f).value;save(cur)});
@@ -617,6 +810,245 @@ async function setupNotifs(){
 setupNotifs();
 newQuote();newFact();
 
+/* ===== goals, tools, creativity ===== */
+const GOALS=[['body','Body','Strong and fit','#ff9f8f','woCard'],['skin','Skin','Clear and glowing','#ffc2e0','skinCard'],['gut','Gut','Light, no gas','#8fe3cc','gutCard'],['mind','Mind','Focus and memory','#9fbfff','focusCard'],['brave','Confidence','Fearless, good talker','#ffe17a','creaCard'],['disc','Discipline','Sleep, less Insta, create','#cfe9a8','habits']];
+const ROUT=[['amC','AM cleanse'],['amM','AM moisturise'],['amS','Sunscreen'],['pmC','PM cleanse'],['pmM','PM moisturise']];
+const TAGS=['dairy','wheat','fried','spicy','sugar','coffee/tea','dal/beans','onion/garlic','eggs','fish','outside food','late meal','packaged','fruit','veggies'];
+const BLOAT=[['None',0],['Mild',1],['Bloated',2],['Very gassy',3]];
+const WO={
+ 1:['Upper body + arms',[['pushup','Push-ups','10 reps (knees ok)',3],['press','Shoulder press','12 reps',3],['curl','Bicep curls','12 reps',3],['dips','Tricep dips','10 reps',3],['plank','Plank','40 sec',3]]],
+ 2:['Lower body',[['squat','Squats','15 reps',3],['lunge','Lunges','10 per leg',3],['bridge','Glute bridges','15 reps',3],['wallsit','Wall sit','40 sec',3],['walk','Brisk walk','20 min',1]]],
+ 3:['Cardio + core',[['jog','Brisk walk or jog','30 min',1],['climber','Mountain climbers','20 reps',3],['deadbug','Dead bug','10 per side',3],['bike','Bicycle crunches','15 per side',3]]],
+ 4:['Back + arms',[['row','Bent-over rows','12 reps',3],['superman','Superman hold','12 reps',3],['hammer','Hammer curls','12 reps',3],['ohext','Overhead tricep ext.','12 reps',3],['sideplank','Side plank','30 sec per side',3]]],
+ 5:['Lower body + core',[['sumo','Sumo squats','15 reps',3],['stepup','Step-ups','10 per leg',3],['kick','Donkey kicks','15 per leg',3],['legraise','Leg raises','12 reps',3],['plank2','Plank','45 sec',3]]],
+ 6:['Full body burn',[['burpee','Burpees','8 reps',3],['goblet','Goblet squats','12 reps',3],['pushup2','Push-ups','10 reps',3],['row2','Rows','12 reps',3],['jacks','Jumping jacks','30 reps',3]]],
+ 0:['Rest + recover',[['stretch','Full body stretch','10 min',1],['easywalk','Easy walk','30 min',1]]]
+};
+const planFor=k=>WO[parse(k).getDay()][1];
+function syncHabits(){HABITS=meta.habits&&meta.habits.length?meta.habits.map(h=>[h.id,h.n,h.s||'',IC[h.ic]?h.ic:'star',h.c||'#ffe17a',h.g||'disc']):DEFAULT_HABITS}
+const need=()=>Math.max(1,Math.ceil(HABITS.length*.6));
+const avg2=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function goalScore(g,ks){
+  const P=[],D=ks.map(k=>days[k]).filter(Boolean),hs=HABITS.filter(h=>h[5]===g);
+  if(hs.length)P.push(avg2(ks.map(k=>hs.filter(h=>days[k]?.habits?.[h[0]]).length/hs.length)));
+  if(g==='skin'){const r=D.filter(d=>d.skin).map(d=>d.skin/5);if(r.length)P.push(avg2(r));const rt=D.filter(d=>d.routine&&Object.values(d.routine).some(Boolean)).map(d=>ROUT.filter(x=>d.routine[x[0]]).length/ROUT.length);if(rt.length)P.push(avg2(rt))}
+  if(g==='gut'){const b=D.filter(d=>typeof d.bloat==='number').map(d=>1-d.bloat/3);if(b.length)P.push(avg2(b))}
+  if(g==='mind'){P.push(avg2(ks.map(k=>Math.min(1,(days[k]?.focusMin||0)/50))))}
+  if(g==='body'){const w=D.filter(d=>d.sets&&Object.keys(d.sets).length).map(d=>{const p=planFor(d.date),t=p.reduce((a,e)=>a+e[3],0);return t?p.reduce((a,e)=>a+Math.min(e[3],d.sets[e[0]]||0),0)/t:0});if(w.length)P.push(avg2(w))}
+  if(g==='brave'){P.push(ks.filter(k=>days[k]?.notes?.brave?.trim()||(days[k]?.creative||[]).some(c=>c.type==='explain')).length/ks.length)}
+  if(g==='disc'){P.push(ks.filter(k=>(days[k]?.creative||[]).length).length/ks.length)}
+  return P.length?avg2(P):null;
+}
+const lastN7=()=>{const t=today(),a=[];for(let i=6;i>=0;i--)a.push(shift(t,-i));return a};
+function renderGoals(){
+  const ks=lastN7();
+  $('goals').innerHTML=GOALS.map(([id,n,sub,c,tool])=>{const v=goalScore(id,ks),p=v==null?0:Math.round(v*100);
+    return `<button class="goal" data-tool="${tool}"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="23" fill="none" stroke="var(--bg)" stroke-width="9"/><circle class="ga" cx="29" cy="29" r="23" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" transform="rotate(-90 29 29)" stroke-dasharray="144.5" stroke-dashoffset="${144.5*(1-p/100)}"/><circle cx="29" cy="29" r="23" fill="none" stroke="var(--edge)" stroke-width="1.5" opacity=".25"/><text x="29" y="34" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="15" fill="currentColor">${v==null?'–':p}</text></svg><span><b>${n}</b><small>${sub}</small></span></button>`}).join('');
+}
+$('goals').onclick=e=>{const b=e.target.closest('.goal');if(!b)return;sfx('pop');const t=b.dataset.tool;
+  if(t==='habits'){$('habits').scrollIntoView({behavior:'smooth',block:'center'});return}
+  location.hash='#tools';setTimeout(()=>$(t)?.scrollIntoView({behavior:'smooth',block:'start'}),80)};
+function autoTick(id,msg){if(!HABITS.some(h=>h[0]===id))return;const d=get(today());if(d.habits[id])return;d.habits[id]=true;toast(msg);burst(innerWidth/2,innerHeight/2,40);if(cur===today())renderHabits();renderHist();renderGoals()}
+function tdy(){return get(today())}
+function bump(){renderXp(true);renderGoals();save(today())}
+
+/* --- quest editor --- */
+let draft=[];
+const ICK=Object.keys(IC),PAL=['#9fbfff','#ffe17a','#ff9f8f','#8fe3cc','#ffd9a8','#9fd0ff','#ffc2e0','#fff09a','#cfe9a8'];
+function openEditor(){syncHabits();draft=HABITS.map(h=>({id:h[0],n:h[1],s:h[2],ic:h[3],c:h[4],g:h[5]}));drawEditor();$('sheet').hidden=false;sfx('pop')}
+function drawEditor(){
+  $('edList').innerHTML=draft.map((h,i)=>`<div class="er" data-i="${i}"><button class="icb" style="--c:${esc(h.c)}" aria-label="Change icon"><svg viewBox="0 0 24 24">${IC[h.ic]||IC.star}</svg></button><div class="f"><input data-f="n" value="${esc(h.n)}" aria-label="Quest name" placeholder="Quest name"><input data-f="s" value="${esc(h.s)}" aria-label="Hint" placeholder="Small hint (optional)"><select data-f="g" aria-label="Goal">${GOALS.map(g=>`<option value="${g[0]}" ${g[0]===h.g?'selected':''}>Feeds: ${g[1]}</option>`).join('')}</select></div><div class="acts"><button data-a="up" aria-label="Move up">↑</button><button data-a="down" aria-label="Move down">↓</button><button data-a="del" aria-label="Delete quest">×</button></div></div>`).join('');
+}
+$('edOpen').onclick=openEditor;
+$('edCancel').onclick=()=>{$('sheet').hidden=true};
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').hidden=true};
+$('edList').oninput=e=>{const r=e.target.closest('.er');if(!r||!e.target.dataset.f)return;draft[+r.dataset.i][e.target.dataset.f]=e.target.value};
+$('edList').onclick=e=>{const r=e.target.closest('.er');if(!r)return;const i=+r.dataset.i,b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('icb')){const h=draft[i];h.ic=ICK[(ICK.indexOf(h.ic)+1)%ICK.length];h.c=PAL[(PAL.indexOf(h.c)+1)%PAL.length];drawEditor();return}
+  const a=b.dataset.a;if(a==='del')draft.splice(i,1);else if(a==='up'&&i>0)[draft[i-1],draft[i]]=[draft[i],draft[i-1]];else if(a==='down'&&i<draft.length-1)[draft[i+1],draft[i]]=[draft[i],draft[i+1]];drawEditor()};
+$('edAdd').onclick=()=>{draft.push({id:'h'+Date.now().toString(36),n:'',s:'',ic:'star',c:'#fff09a',g:'mind'});drawEditor();const ins=$('edList').querySelectorAll('input[data-f=n]');ins[ins.length-1]?.focus()};
+$('edReset').onclick=()=>{draft=DEFAULT_HABITS.map(h=>({id:h[0],n:h[1],s:h[2],ic:h[3],c:h[4],g:h[5]}));drawEditor()};
+$('edSave').onclick=()=>{meta.habits=draft.filter(h=>h.n.trim()).map(h=>({...h,n:h.n.trim(),s:h.s.trim()}));$('sheet').hidden=true;syncHabits();lastN=-1;renderAll(false);saveMeta();toast('Quests updated');sfx('win')};
+
+/* --- focus timer --- */
+let tm={len:25,mode:'focus',end:0,left:25*60,run:false};
+try{const t=JSON.parse(localStorage.getItem('sprout_timer')||'null');if(t)tm=t}catch(e){}
+const keepTm=()=>{try{localStorage.setItem('sprout_timer',JSON.stringify(tm))}catch(e){}};
+const LNp=()=>window.Capacitor?.Plugins?.LocalNotifications;
+function tmTotal(){return (tm.mode==='focus'?tm.len:Math.max(5,Math.round(tm.len/5)))*60}
+function tmLeft(){return tm.run?Math.max(0,Math.round((tm.end-Date.now())/1000)):tm.left}
+function drawTimer(){
+  const l=tmLeft(),T=tmTotal();$('tTime').textContent=pad(Math.floor(l/60))+':'+pad(l%60);
+  $('tMode').textContent=tm.mode==='focus'?(tm.run?'Focusing… phone down':'Focus session'):'Break time, stretch!';
+  $('tArc').setAttribute('stroke-dashoffset',540.4*(1-l/T));$('tArc').setAttribute('stroke',tm.mode==='focus'?'#4d8bff':'#2ec4a0');
+  $('tStart').textContent=tm.run?'Pause':(l<T?'Resume':'Start');
+  document.querySelectorAll('#tLen button').forEach(b=>b.classList.toggle('on',+b.dataset.m===tm.len));
+  $('tToday').textContent=(tdy().focusMin||0)+' focus minutes today';
+  if(tm.run&&l===0)tmDone();
+}
+function tmDone(){
+  tm.run=false;
+  if(tm.mode==='focus'){const d=tdy();d.focusMin=(d.focusMin||0)+tm.len;toast(tm.len+' minutes of focus! Take a break');burst(innerWidth/2,innerHeight/2,70);sfx('win');tm.mode='break';bump()}
+  else{toast('Break over. Ready for another round?');sfx('pop');tm.mode='focus'}
+  tm.left=tmTotal();keepTm();drawTimer();
+}
+$('tStart').onclick=()=>{sfx('pop');if(tm.run){tm.left=tmLeft();tm.run=false;LNp()?.cancel({notifications:[{id:50}]}).catch(()=>{})}else{tm.end=Date.now()+tmLeft()*1000;tm.run=true;
+  try{LNp()?.schedule({notifications:[{id:50,channelId:'sprout',title:tm.mode==='focus'?'Focus session done!':'Break is over',body:tm.mode==='focus'?'Nice work. Open Sprout to collect your XP.':'Back to it?',schedule:{at:new Date(tm.end),allowWhileIdle:true}}]}).catch(()=>{})}catch(e){}}keepTm();drawTimer()};
+$('tReset').onclick=()=>{tm.run=false;tm.mode='focus';tm.left=tm.len*60;keepTm();LNp()?.cancel({notifications:[{id:50}]}).catch(()=>{});drawTimer()};
+$('tLen').onclick=e=>{const b=e.target.closest('button');if(!b||tm.run)return;tm.len=+b.dataset.m;tm.mode='focus';tm.left=tm.len*60;keepTm();sfx('pop');drawTimer()};
+setInterval(()=>{if(tm.run&&document.body.classList.contains('tl'))drawTimer();else if(tm.run&&tmLeft()===0)tmDone()},500);
+
+/* --- breathing --- */
+let br=null;
+$('bStart').onclick=()=>{if(br){cancelAnimationFrame(br.raf);br=null;$('bTxt').textContent='Box breathing, 1 minute';$('bStart').textContent='Start';$('bCore').style.transform='';return}
+  sfx('pop');br={t0:performance.now()};$('bStart').textContent='Stop';
+  const PH=['Breathe in','Hold','Breathe out','Hold'],S=170;
+  const step=now=>{const t=(now-br.t0)/1000;if(t>=64){br=null;$('bTxt').textContent='Nice. Feel calmer?';$('bStart').textContent='Again';$('bCore').style.transform='';const d=tdy();d.breaths=(d.breaths||0)+1;sfx('win');burst(innerWidth/2,innerHeight/2,30);$('bToday').textContent=d.breaths+' breathing round'+(d.breaths>1?'s':'')+' today';bump();return}
+    const ph=Math.floor(t/4)%4,p=(t%4)/4,secs=4-Math.floor(t%4);$('bTxt').textContent=PH[ph]+' · '+secs;
+    let x=0,y=0;if(ph===0){x=0;y=1-p}else if(ph===1){x=p;y=0}else if(ph===2){x=1;y=p}else{x=1-p;y=1}
+    $('bBall').style.left=(x*S-15)+'px';$('bBall').style.top=(y*S-15)+'px';
+    $('bCore').style.transform=`scale(${ph===0?1+p*1.3:ph===1?2.3:ph===2?2.3-p*1.3:1})`;
+    br.raf=requestAnimationFrame(step)};
+  $('bCore').style.transition='none';br.raf=requestAnimationFrame(step)};
+
+/* --- brain games --- */
+const WORDS='apple river candle tiger mirror rocket pillow garden violin ladder cloud pepper island button forest camera spoon dragon window planet bottle helmet orange jacket bridge magnet carpet pencil turtle lemon castle wallet compass anchor feather blanket kettle desert puzzle ribbon saddle tunnel parrot cactus marble rainbow lantern basket hammer cookie whistle rabbit engine piano statue',WL=WORDS.split(' ');
+let game='num',gs={};
+function bestOf(f){return Math.max(0,...Object.values(days).map(d=>d[f]||0))}
+function gameIntro(){
+  const G=$('game');
+  if(game==='num')G.innerHTML=`<div><b style="font:700 22px Fredoka">How many digits can you hold?</b><p class="mini">Digits flash, then you type them back. Each round adds one.</p><p class="mini">Best: ${bestOf('mem')||'–'} digits · Today: ${tdy().mem||'–'}</p></div><button class="tbtn go press" id="gGo">Play</button>`;
+  else G.innerHTML=`<div><b style="font:700 22px Fredoka">Memorise 12 words in 30 seconds</b><p class="mini">Then type every word you remember.</p><p class="mini">Best: ${bestOf('words')||'–'} of 12 · Today: ${tdy().words||'–'}</p></div><button class="tbtn go press" id="gGo">Play</button>`;
+  $('gGo').onclick=()=>{sfx('pop');game==='num'?numRound(3):wordRound()};
+}
+function numRound(len){
+  const seq=Array.from({length:len},()=>Math.floor(Math.random()*10)).join(''),ms=1000+len*700,G=$('game');
+  G.innerHTML=`<p class="mini">Level ${len-2} · ${len} digits</p><div class="big">${seq}</div><div class="gbar"><i id="gB"></i></div>`;
+  $('gB').animate([{width:'100%'},{width:'0%'}],{duration:ms,fill:'forwards'});
+  setTimeout(()=>{G.innerHTML=`<p class="mini">Type the ${len} digits</p><form id="gF"><input id="gI" inputmode="numeric" autocomplete="off" aria-label="Digits"></form><button class="tbtn go press" form="gF">Check</button>`;$('gI').focus();
+    $('gF').onsubmit=e=>{e.preventDefault();const v=$('gI').value.replace(/\D/g,'');
+      if(v===seq){sfx('win');fx(innerWidth/2,innerHeight/2,'Level up!');burst(innerWidth/2,innerHeight/2,20);setTimeout(()=>numRound(len+1),500)}
+      else{sfx('down');const sc=len-1,d=tdy();d.mem=Math.max(d.mem||0,sc);d.memPlays=(d.memPlays||0)+1;bump();
+        G.innerHTML=`<div><b style="font:700 26px Fredoka">You held ${sc} digits!</b><p class="mini">It was ${seq}, you typed ${esc(v)||'nothing'}.</p><p class="mini">${sc>=7?'That is above average. Your memory is sharp.':'Most people hold about 7. Daily practice really raises it.'}</p></div><button class="tbtn go press" id="gGo">Play again</button>`;$('gGo').onclick=()=>{sfx('pop');numRound(3)}}}},ms)}
+function wordRound(){
+  const pick=[...WL].sort(()=>Math.random()-.5).slice(0,12),G=$('game'),cs=['#fff09a','#8fe3cc','#9fd0ff','#ffc2e0','#ffd9a8'];
+  G.innerHTML=`<div class="words">${pick.map((w,i)=>`<span style="--c:${cs[i%5]}">${w}</span>`).join('')}</div><div class="gbar"><i id="gB"></i></div><button class="tbtn press" id="gReady">I'm ready</button>`;
+  const go=()=>{clearTimeout(t);G.innerHTML=`<p class="mini">Type every word you remember</p><textarea id="gT" aria-label="Words you remember"></textarea><button class="tbtn go press" id="gChk">Check</button>`;$('gT').focus();
+    $('gChk').onclick=()=>{const got=new Set($('gT').value.toLowerCase().split(/[^a-z]+/)),hit=pick.filter(w=>got.has(w)),d=tdy();d.words=Math.max(d.words||0,hit.length);d.memPlays=(d.memPlays||0)+1;bump();sfx(hit.length>=8?'win':'pop');if(hit.length>=8)burst(innerWidth/2,innerHeight/2,40);
+      G.innerHTML=`<div><b style="font:700 26px Fredoka">${hit.length} of 12 words!</b><p class="mini">Missed: ${pick.filter(w=>!got.has(w)).join(', ')||'none, perfect!'}</p><p class="mini">Tip: link the words into a silly story. It doubles recall.</p></div><button class="tbtn go press" id="gGo">Play again</button>`;$('gGo').onclick=()=>{sfx('pop');wordRound()}}};
+  $('gB').animate([{width:'100%'},{width:'0%'}],{duration:30000,fill:'forwards'});const t=setTimeout(go,30000);$('gReady').onclick=go}
+$('gPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;game=b.dataset.g;document.querySelectorAll('#gPick button').forEach(x=>x.classList.toggle('on',x===b));sfx('pop');gameIntro()};
+
+/* --- workout --- */
+function renderWorkout(){
+  const k=today(),[name,plan]=WO[parse(k).getDay()],d=tdy();d.sets=d.sets||{};
+  const tot=plan.reduce((a,e)=>a+e[3],0),dn=plan.reduce((a,e)=>a+Math.min(e[3],d.sets[e[0]]||0),0);
+  $('woTitle').textContent='Today: '+name;
+  $('wo').innerHTML=`<div class="wobar"><i style="width:${dn/tot*100}%"></i></div><p class="mini" style="margin:0 0 6px">${dn} of ${tot} sets · tap a circle when you finish a set</p>`+plan.map(([id,n,r,c])=>`<div class="ex"><div><b>${n}</b><small>${r}${c>1?' × '+c+' sets':''}</small></div><div class="sets" data-ex="${id}">${Array.from({length:c},(_,i)=>`<button class="${i<(d.sets[id]||0)?'on':''}" data-i="${i}" aria-label="${n} set ${i+1}">${i+1}</button>`).join('')}</div></div>`).join('');
+}
+$('wo').onclick=e=>{const b=e.target.closest('.sets button');if(!b)return;const ex=b.parentElement.dataset.ex,i=+b.dataset.i,d=tdy();d.sets=d.sets||{};const now=d.sets[ex]||0;d.sets[ex]=now===i+1?i:i+1;
+  if(d.sets[ex]>now){const[x,y]=at(b);burst(x,y,10);fx(x,y-24,'+2 XP');sfx('pop')}
+  renderWorkout();const plan=planFor(today());if(plan.every(e=>(d.sets[e[0]]||0)>=e[3]))autoTick('gym','Workout complete! Quest ticked');bump()};
+
+/* --- body log --- */
+const BF=[['bWeight','weight','kg'],['bWaist','waist','cm'],['bThigh','thigh','cm'],['bArm','arm','cm']];
+function renderBody(){
+  const d=tdy();BF.forEach(([id,f])=>{if(document.activeElement!==$(id))$(id).value=d.body?.[f]??''});
+  const all=Object.values(days).filter(x=>x.body).sort((a,b)=>a.date<b.date?-1:1),out=[];
+  for(const[,f,u] of BF){const e=all.filter(x=>x.body[f]>0);if(e.length>=2){const a=e[0].body[f],b=e[e.length-1].body[f],df=+(b-a).toFixed(1);out.push(`${f[0].toUpperCase()+f.slice(1)} ${df>0?'+':''}${df} ${u} since ${label(e[0].date)}`)}}
+  $('bodyDelta').textContent=out.length?out.join(' · '):'Log once a week, same time, before breakfast. Changes show up here.';
+}
+BF.forEach(([id,f])=>$(id).onchange=()=>{const d=tdy();d.body=d.body||{};const v=parseFloat($(id).value);if(v>0)d.body[f]=v;else delete d.body[f];renderBody();sfx('pop');save(today())});
+
+/* --- water --- */
+function renderWater(){const g=tdy().glasses||0;
+  $('glasses').innerHTML=Array.from({length:Math.max(8,g)},(_,i)=>`<svg viewBox="0 0 34 44" class="${i===g-1?'f':''}"><path d="M4 4h26l-3 36H7z" fill="${i<g?'#9fd0ff':'none'}" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>${i<g?'<path d="M8 14h18" stroke="#fff" stroke-width="2" opacity=".7"/>':''}</svg>`).join('');
+  $('wNum').textContent=g+' of 8 glasses'+(g>=8?', hydrated!':'')}
+$('gPlus').onclick=()=>{const d=tdy();d.glasses=(d.glasses||0)+1;sfx('pop');const[x,y]=at($('gPlus'));fx(x,y-30,'Glug!');renderWater();if(d.glasses===8)autoTick('water','8 glasses! Water quest ticked');save(today())};
+$('gMinus').onclick=()=>{const d=tdy();d.glasses=Math.max(0,(d.glasses||0)-1);renderWater();save(today())};
+
+/* --- food + gut --- */
+let selTags=new Set();
+function renderGut(){const d=tdy();
+  $('mealTags').innerHTML=TAGS.map(t=>`<button type="button" class="${selTags.has(t)?'on':''}" data-t="${t}">${t}</button>`).join('');
+  $('meals').innerHTML=(d.meals||[]).map(m=>`<li data-id="${esc(m.id)}"><span>${esc(m.t)}</span>${(m.tags||[]).map(t=>`<em>${esc(t)}</em>`).join('')}<button aria-label="Remove meal">×</button></li>`).join('')||'<li class="empty">No meals logged today.</li>';
+  $('bloat').innerHTML=BLOAT.map(([n,v])=>`<button class="${d.bloat===v?'on':''}" data-v="${v}">${n}</button>`).join('');
+}
+$('mealTags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;selTags.has(t)?selTags.delete(t):selTags.add(t);b.classList.toggle('on')};
+$('mealForm').onsubmit=e=>{e.preventDefault();const v=$('mealIn').value.trim();if(!v&&!selTags.size)return;const d=tdy();d.meals=d.meals||[];d.meals.push({id:Date.now().toString(36),t:v||[...selTags].join(', '),tags:[...selTags]});$('mealIn').value='';selTags=new Set();sfx('pop');renderGut();bump()};
+$('meals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,d=tdy();d.meals=(d.meals||[]).filter(m=>m.id!==id);renderGut();bump()};
+$('bloat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=tdy(),v=+b.dataset.v;d.bloat=d.bloat===v?undefined:v;sfx('pop');renderGut();bump()};
+
+/* --- skin --- */
+function renderSkin(){const d=tdy();
+  $('skinR').innerHTML=[1,2,3,4,5].map(n=>`<button class="press ${d.skin>=n?'on':''}" data-v="${n}" aria-label="Skin ${n} of 5">${n}</button>`).join('');
+  $('routine').innerHTML=ROUT.map(([id,n])=>`<button class="${d.routine?.[id]?'on':''}" data-r="${id}"><i></i>${n}</button>`).join('')}
+$('skinR').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=tdy(),v=+b.dataset.v;d.skin=d.skin===v?0:v;sfx('pop');renderSkin();bump()};
+$('routine').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=tdy();d.routine=d.routine||{};d.routine[b.dataset.r]=!d.routine[b.dataset.r];sfx('pop');renderSkin();if(ROUT.every(r=>d.routine[r[0]]))autoTick('skincare','Full skincare done! Quest ticked');bump()};
+
+/* --- creativity studio --- */
+let rs=Date.now()%100000;
+function rng(){rs=(rs*16807)%2147483647;return (rs-1)/2147483646}
+const pk=a=>a[Math.floor(rng()*a.length)];
+const CT=[['any','Surprise me'],['draw','Draw sprint'],['doodle','Doodle'],['poem','Poem'],['story','Story'],['ideas','Ideas'],['whatif','What if'],['design','Design'],['mashup','Mash-up'],['explain','Explain it']];
+function genPrompt(type){
+  if(type==='any')type=pk(CT.slice(1))[0];
+  const fill=s=>s.replace('{word}',pk(CR.words)).replace('{theme}',pk(CR.themes)).replace('{object}',pk(CR.objects));
+  switch(type){
+    case'draw':{const n=pk(CR.drawCounts),t=pk(CR.drawTimes);return{type,label:'Draw sprint',text:`In ${t>=120?t/60+' minutes':t+' seconds'}, draw ${n} things that ${pk(CR.drawProps)}.`,time:t,draw:true,goal:n}}
+    case'doodle':return{type,label:'Doodle',text:`Draw ${pk(CR.doodles)}.`,time:180,draw:true};
+    case'poem':{const f=pk(CR.poemForms);return{type,label:'Poem',text:`Write ${fill(f[0])} about ${pk(CR.themes)}.`,time:f[1]}}
+    case'story':return{type,label:'Story',text:`Write a story about ${pk(CR.chars)} in ${pk(CR.settings)}, ${pk(CR.twists)}. Tell it ${pk(CR.storyRules)}.`,time:300};
+    case'ideas':return{type,label:'Ideas',text:`List 10 unusual uses for ${pk(CR.objects)}. Wild ideas welcome.`,time:120};
+    case'whatif':return{type,label:'What if',text:`What if ${pk(CR.whatifs)}? Write 5 things that would change.`,time:150};
+    case'design':return{type,label:'Design',text:`Design ${pk(CR.things)} for ${pk(CR.users)}. Sketch it and label 3 features.`,time:180,draw:true};
+    case'mashup':{const a=pk(CR.objects);let b=pk(CR.objects);while(b===a)b=pk(CR.objects);return{type,label:'Mash-up',text:`Combine ${a} and ${b} into a new invention. Give it a name and a one-line ad.`,time:120}}
+    case'explain':return{type,label:'Explain it',text:`Explain ${pk(CR.concepts)} to ${pk(CR.audiences)}. Say it out loud first, then write it down.`,time:120};
+  }
+}
+let crType='any',cp=null,ctime=null,tally=0;
+function newPrompt(){cp=genPrompt(crType);tally=0;clearInterval(ctime);ctime=null;renderCrea()}
+function renderCrea(){
+  $('crTypes').innerHTML=CT.map(([id,n])=>`<button class="${id===crType?'on':''}" data-t="${id}">${n}</button>`).join('');
+  $('crLabel').textContent=cp.label+' · '+(cp.time>=60?Math.round(cp.time/60*10)/10+' min':cp.time+' sec');
+  $('crText').textContent=cp.text;
+  $('crText').animate?.([{transform:'scale(.92) rotate(-1deg)',opacity:.3},{transform:'none',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.5,.5,1)'});
+  $('crPad').hidden=!cp.draw;$('crWrite').hidden=!!cp.draw;$('crTally').hidden=!cp.goal;
+  $('crTally').textContent=`+1 thing (${tally}/${cp.goal||0})`;
+  $('crClock').textContent=fmt(cp.time);$('crBarI').style.width='100%';$('crGo').textContent='Start timer';
+  if(cp.draw)setTimeout(sizePad,0);else $('crTxt').value='';
+  renderCreations();
+}
+const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
+$('crTypes').onclick=e=>{const b=e.target.closest('button');if(!b)return;crType=b.dataset.t;sfx('pop');newPrompt()};
+$('crNew').onclick=()=>{sfx('pop');$('crNew').animate?.([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:450});newPrompt()};
+$('crGo').onclick=()=>{if(ctime){clearInterval(ctime);ctime=null;$('crGo').textContent='Start timer';return}
+  sfx('pop');const end=Date.now()+cp.time*1000;$('crGo').textContent='Stop';
+  ctime=setInterval(()=>{const l=Math.max(0,Math.round((end-Date.now())/1000));$('crClock').textContent=fmt(l);$('crBarI').style.width=(l/cp.time*100)+'%';
+    if(!l){clearInterval(ctime);ctime=null;$('crGo').textContent='Start timer';sfx('win');toast("Time's up! Save what you made");$('creaCard').animate?.([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})}},250)};
+$('crTally').onclick=()=>{tally++;$('crTally').textContent=`+1 thing (${tally}/${cp.goal})`;const[x,y]=at($('crTally'));fx(x,y-30,tally+'!');sfx(tally===cp.goal?'win':'pop');if(tally===cp.goal)burst(x,y,40)};
+$('crSave').onclick=()=>{const txt=cp.draw?(tally?`Drew ${tally} things`:'Drawing done'):$('crTxt').value.trim();if(!cp.draw&&!txt){$('crTxt').focus();toast('Write something first');return}
+  const d=tdy();d.creative=d.creative||[];d.creative.push({id:Date.now().toString(36),type:cp.type,label:cp.label,prompt:cp.text,text:txt});
+  clearInterval(ctime);ctime=null;const[x,y]=at($('crSave'));burst(x,y,50);fx(x,y-30,'+10 XP');sfx('win');
+  autoTick('made','Creative quest ticked!');bump();newPrompt()};
+function renderCreations(){
+  const all=Object.values(days).flatMap(d=>(d.creative||[]).map(c=>({...c,date:d.date}))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1));
+  $('crCount').textContent=all.length?`${all.length} creation${all.length>1?'s':''} so far · ${(tdy().creative||[]).length} today`:'Your creations will collect here.';
+  $('crList').innerHTML=all.slice(0,8).map(c=>`<details class="crI"><summary><b>${esc(c.label)}</b> · ${esc(label(c.date))}<span>${esc(c.prompt)}</span></summary><p>${esc(c.text)}</p></details>`).join('');
+}
+/* drawing pad */
+const cv=$('crCanvas'),cx=cv.getContext('2d');let pen='#1d1a2f',pw=4,drawing=false,lx=0,ly=0;
+function sizePad(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#fffdf7';cx.fillRect(0,0,r.width,r.height);cx.lineCap='round';cx.lineJoin='round'}
+const ptr=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);[lx,ly]=ptr(e);cx.beginPath();cx.arc(lx,ly,pw/2,0,7);cx.fillStyle=pen;cx.fill()});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=ptr(e);cx.strokeStyle=pen;cx.lineWidth=pw;cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();lx=x;ly=y});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>drawing=false));
+$('crPens').innerHTML=[['#1d1a2f',4],['#ff5d47',4],['#2ec4a0',4],['#4d8bff',4],['#ffcf3f',8],['#fffdf7',22]].map(([c,w],i)=>`<button class="${i?'':'on'}" data-c="${c}" data-w="${w}" style="background:${c}" aria-label="${i===5?'Eraser':'Colour'}">${i===5?'⌫':''}</button>`).join('');
+$('crPens').onclick=e=>{const b=e.target.closest('button');if(!b)return;pen=b.dataset.c;pw=+b.dataset.w;document.querySelectorAll('#crPens button').forEach(x=>x.classList.toggle('on',x===b))};
+$('crClear').onclick=()=>{sizePad();sfx('down')};
+
+function renderTools(){drawTimer();if(!$('game').innerHTML)gameIntro();renderWorkout();renderBody();renderWater();renderGut();renderSkin();if(!cp)newPrompt();else renderCreations();const d=tdy();$('bToday').textContent=d.breaths?d.breaths+' breathing round'+(d.breaths>1?'s':'')+' today':'Calms nerves before a call or a talk.'}
+
 /* insights */
 const minOf=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+m};
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return (h%12||12)+':'+pad(mm)+(h<12?' am':' pm')};
@@ -632,7 +1064,7 @@ function renderIns(){
   const learnt=ds.filter(d=>d.notes?.learnt?.trim()).length;
   const kp=[
     [logged.length+'<small>/'+range+'</small>','days you showed up','#ffe17a'],
-    [Math.round(avg(ks.map(k=>count(days[k])))*10)+'<small>%</small>','quests done','#8fe3cc'],
+    [Math.round(avg(ks.map(k=>count(days[k])))/(HABITS.length||1)*100)+'<small>%</small>','quests done','#8fe3cc'],
     [streakNow()+'<small> days</small>','current streak','#ff9f8f'],
     [sleeps.length?(avg(sleeps)/60).toFixed(1)+'<small> h</small>':'–','average sleep','#9fbfff'],
     [tds.length?Math.round(tdone/tds.length*100)+'<small>%</small>':'–','side quests done','#ffc2e0'],
@@ -654,12 +1086,12 @@ function renderIns(){
     if(beds.length)F.push(`You usually fall asleep around <b>${hm(avg(beds))}</b>.`);
   }
   $('finds').innerHTML=F.map(f=>`<div class="find">${f}</div>`).join('');
-  const all=Object.values(days),best=(()=>{let b=0,s=0,k=shift(today(),-400);for(let i=0;i<=400;i++){if(count(days[k])>=6){s++;b=Math.max(b,s)}else s=0;k=shift(k,1)}return b})();
+  const all=Object.values(days),best=(()=>{let b=0,s=0,k=shift(today(),-400);for(let i=0;i<=400;i++){if(count(days[k])>=need()){s++;b=Math.max(b,s)}else s=0;k=shift(k,1)}return b})();
   const B=[
     ['First steps','Log your first day',all.some(d=>count(d)),'#8fe3cc'],
     ['On a roll','3-day streak',best>=3,'#ffe17a'],
     ['Week warrior','7-day streak',best>=7,'#ff9f8f'],
-    ['Full bloom','All 10 in one day',all.some(d=>count(d)===10),'#ff8fc7'],
+    ['Full bloom','Every quest in one day',all.some(d=>count(d)===HABITS.length),'#ff8fc7'],
     ['Early bird','Woke on time 10 days',all.filter(d=>d.habits?.wake).length>=10,'#ffd9a8'],
     ['Gym rat','15 workouts',all.filter(d=>d.habits?.gym).length>=15,'#ff9f8f'],
     ['Big brain','Learnt 20 things',all.filter(d=>d.notes?.learnt?.trim()).length>=20,'#fff09a'],
@@ -669,6 +1101,17 @@ function renderIns(){
   ];
   $('badges').innerHTML=B.map(([n,s,ok,c])=>`<div class="bdg ${ok?'':'locked'}"><svg viewBox="0 0 54 54"><path d="M27 3l6 6 8-1 1 8 7 5-4 7 4 7-7 5-1 8-8-1-6 6-6-6-8 1-1-8-7-5 4-7-4-7 7-5 1-8 8 1z" fill="${c}" stroke="#1d1a2f" stroke-width="2.5"/><path d="M19 28l6 6 11-12" fill="none" stroke="#1d1a2f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="${ok?1:0}"/><circle cx="27" cy="28" r="4" fill="#1d1a2f" opacity="${ok?0:.5}"/></svg><b>${n}</b><small>${ok?'Unlocked':s}</small></div>`).join('');
   drawTrend(ks);
+  $('gbars').innerHTML=GOALS.map(([id,n,,c])=>{const v=goalScore(id,ks);return `<div class="hrow" style="--c:${c}"><span>${n}</span><span class="tr"><i style="width:${v==null?0:v*100}%"></i></span><b>${v==null?'–':Math.round(v*100)}</b></div>`}).join('');
+  chartKs=ks;drawCharts();
+  const bodyE=ks.map(k=>days[k]).filter(d=>d?.body&&(d.body.weight||d.body.waist));
+  $('bodyNote').textContent=bodyE.length<2?'Log weight and waist in Tools a few times to see your trend.':'';
+  const T=[],bd=ks.map(k=>days[k]).filter(d=>d&&typeof d.bloat==='number');
+  if(bd.length>=4){TAGS.forEach(t=>{const w=bd.filter(d=>(d.meals||[]).some(m=>(m.tags||[]).includes(t))).map(d=>d.bloat),o=bd.filter(d=>!(d.meals||[]).some(m=>(m.tags||[]).includes(t))).map(d=>d.bloat);if(w.length>=2&&o.length>=2){const df=avg(w)-avg(o);if(df>=.5)T.push([df,`Gas is worse on days with <b>${esc(t)}</b> (${avg(w).toFixed(1)} vs ${avg(o).toFixed(1)} out of 3). Try a few days without it.`]);if(df<=-.5)T.push([-df,`Your gut does better on days with <b>${esc(t)}</b>.`])}})}
+  const sk=ks.filter(k=>days[k]?.skin&&days[shift(k,-1)]);
+  if(sk.length>=4){TAGS.forEach(t=>{const w=sk.filter(k=>(days[shift(k,-1)].meals||[]).some(m=>(m.tags||[]).includes(t))).map(k=>days[k].skin),o=sk.filter(k=>!(days[shift(k,-1)].meals||[]).some(m=>(m.tags||[]).includes(t))).map(k=>days[k].skin);if(w.length>=2&&o.length>=2&&avg(o)-avg(w)>=.7)T.push([avg(o)-avg(w),`Skin rates lower the day after <b>${esc(t)}</b> (${avg(w).toFixed(1)} vs ${avg(o).toFixed(1)}).`])});
+    const sr=sk.filter(k=>days[k].habits?.sleep).map(k=>days[k].skin),sn=sk.filter(k=>!days[k].habits?.sleep).map(k=>days[k].skin);if(sr.length>=2&&sn.length>=2&&avg(sr)-avg(sn)>=.5)T.push([avg(sr)-avg(sn),`Skin is better on days you slept on time (${avg(sr).toFixed(1)} vs ${avg(sn).toFixed(1)}).`])}
+  T.sort((a,b)=>b[0]-a[0]);
+  $('triggers').innerHTML=(T.length?T.slice(0,4).map(x=>`<div class="find">${x[1]}</div>`):[`<div class="find">Log meals with tags, tummy feel and skin for 4+ days. Then I'll show which foods go with gas or breakouts.</div>`]).join('')+'<p class="mini">These are patterns, not diagnoses. If gas or skin trouble keeps going, see a doctor.</p>';
 }
 let trendKs=[];
 function drawTrend(ks){
@@ -677,16 +1120,32 @@ function drawTrend(ks){
   const line=(f,c)=>{let d='',on=false;trendKs.forEach((k,i)=>{const v=f(days[k]);if(v){d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);on=true}else on=false});return `<path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`};
   let s=[1,2,3,4,5].map(v=>`<line x1="${p}" x2="${W-p}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/>`).join('');
   const bw=Math.max(2,(W-2*p)/n*.6);
-  s+=trendKs.map((k,i)=>{const c=count(days[k])/2;return c?`<rect x="${X(i)-bw/2}" y="${Y(c)}" width="${bw}" height="${H-p-Y(c)}" rx="3" fill="#ffcf3f" opacity=".55"/>`:''}).join('');
+  s+=trendKs.map((k,i)=>{const c=count(days[k])/(HABITS.length||1)*5;return c?`<rect x="${X(i)-bw/2}" y="${Y(c)}" width="${bw}" height="${H-p-Y(c)}" rx="3" fill="#ffcf3f" opacity=".55"/>`:''}).join('');
   s+=line(d=>d?.energy,'#2ec4a0')+line(d=>d?.focus,'#4d8bff');
   s+=`<text x="${p}" y="${H-4}" font-size="12" fill="currentColor" opacity=".6">${esc(label(trendKs[0]))}</text><text x="${W-p}" y="${H-4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">Today</text>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
 }
+
+let chartKs=[];
+function lineChart(id,series){
+  const svg=$(id),W=svg.clientWidth||600,H=200,p=26,ks=chartKs,n=ks.length;if(!n||!W)return;
+  const X=i=>p+(n===1?0:i*(W-2*p)/(n-1));let out='';
+  series.forEach(({f,c,bar},si)=>{const vals=ks.map(k=>f(days[k])).map(v=>v>0?v:null),nums=vals.filter(v=>v!=null);if(!nums.length)return;
+    let lo=Math.min(...nums),hi=Math.max(...nums);if(bar){lo=0}if(hi-lo<1e-9){hi+=1;lo=bar?0:lo-1}
+    const Y=v=>H-p-(v-lo)/(hi-lo)*(H-2*p);
+    if(bar){const bw=Math.max(2,(W-2*p)/n*.6);vals.forEach((v,i)=>{if(v!=null)out+=`<rect x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${H-p-Y(v)}" rx="3" fill="${c}" opacity=".7"/>`})}
+    else{let d='';vals.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)});out+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;vals.forEach((v,i)=>{if(v!=null)out+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}" stroke="var(--edge)" stroke-width="1.5"/>`})}
+    const li=vals.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();out+=`<text x="${Math.min(W-4,X(li)+6)}" y="${Y(vals[li])-8+si*0}" font-size="12" font-weight="700" fill="${c}" text-anchor="${X(li)>W-60?'end':'start'}">${+vals[li].toFixed(1)}</text>`});
+  out+=`<text x="${p}" y="${H-6}" font-size="12" fill="currentColor" opacity=".6">${esc(label(ks[0]))}</text><text x="${W-p}" y="${H-6}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">Today</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=out||`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">No data yet</text>`;
+}
+function drawCharts(){lineChart('bodyChart',[{f:d=>d?.body?.weight,c:'#ff5d47'},{f:d=>d?.body?.waist,c:'#4d8bff'}]);lineChart('focusChart',[{f:d=>d?.focusMin,c:'#4d8bff',bar:true},{f:d=>d?.mem,c:'#e0a800'}])}
+const ro2=new ResizeObserver(()=>{if(document.body.classList.contains('ins'))drawCharts()});ro2.observe($('bodyChart'));ro2.observe($('focusChart'));
 const ro=new ResizeObserver(()=>drawTrend());ro.observe($('trend'));
 $('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.r;document.querySelectorAll('#range button').forEach(x=>x.classList.toggle('on',x===b));renderIns()};
 
 /* routing */
-function route(){const ins=location.hash==='#insights';document.body.classList.toggle('ins',ins);$('tI').setAttribute('aria-selected',ins);$('tJ').setAttribute('aria-selected',!ins);if(ins)renderIns()}
+function route(){const h=location.hash,ins=h==='#insights',tl=h==='#tools';document.body.classList.toggle('ins',ins);document.body.classList.toggle('tl',tl);$('tI').setAttribute('aria-selected',ins);$('tT').setAttribute('aria-selected',tl);$('tJ').setAttribute('aria-selected',!ins&&!tl);if(ins)renderIns();if(tl)renderTools();if(ins||tl)scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 /* load */
@@ -702,7 +1161,7 @@ const fail=setTimeout(useLocal,10000);
     col.onSnapshot(snap=>{
       clearTimeout(fail);if(mode==='none')mode='db';if(mode!=='db')return;
       let ch=false;
-      snap.docs.forEach(s=>{const v=s.data(),k=v&&v.date;if(!k||pending[k]||busy[k])return;if(k==='_meta'){if(!(meta.updated>v.updated))meta=JSON.parse(JSON.stringify(v));return}const mine=days[k];if(mine?.updated&&v.updated&&mine.updated>v.updated)return;days[k]=JSON.parse(JSON.stringify(v));if(k===cur)ch=true});
+      snap.docs.forEach(s=>{const v=s.data(),k=v&&v.date;if(!k||pending[k]||busy[k])return;if(k==='_meta'){if(!(meta.updated>v.updated)){meta=JSON.parse(JSON.stringify(v));ch=true}return}const mine=days[k];if(mine?.updated&&v.updated&&mine.updated>v.updated)return;days[k]=JSON.parse(JSON.stringify(v));if(k===cur)ch=true});
       status('All saved, privately');
       if(ch){renderHabits();renderFeel();renderTodos();renderNotes(false)}
       renderHist();renderWall();renderXp(false);if(document.body.classList.contains('ins'))renderIns();
