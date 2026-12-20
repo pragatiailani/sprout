@@ -740,7 +740,7 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1A1D1A;bor
       <div class="crP"><small id="crLabel"></small><p id="crText"></p>
         <div class="crBar"><i id="crBarI"></i></div>
         <div class="trow"><span class="crClock" id="crClock">1:00</span><button class="tbtn go press" id="crGo">Start timer</button><button class="tbtn press" id="crNew" aria-label="New prompt">New prompt</button></div></div>
-      <div id="crPad"><div class="pens" id="crPens"></div><canvas id="crCanvas"></canvas><div class="trow"><button class="tbtn press" id="crTally">+1 thing</button><button class="tbtn press" id="crClear">Clear</button></div><p class="mini">Your drawing is saved when you tap Done.</p></div>
+      <div id="crPad"><div class="seg" id="crMode" style="margin-bottom:12px"><button data-m="draw" class="on">Draw here</button><button data-m="photo">Upload a photo</button></div><div id="crDraw"><div class="pens" id="crPens"></div><canvas id="crCanvas"></canvas><div class="trow"><button class="tbtn press" id="crClear">Clear</button></div></div><div id="crPhoto" hidden><div class="crph" id="crPhotoBox"><button class="crpick" id="crPhotoPick">+ Choose a photo of your drawing</button></div><p class="mini">Drew on paper? Snap a photo and add it here.</p></div><div class="trow"><button class="tbtn press" id="crTally">+1 thing</button></div><p class="mini" id="crSaveNote">Your drawing is saved when you tap Done.</p></div>
       <div id="crWrite"><textarea id="crTxt" class="crT" placeholder="Write here…" aria-label="Your writing"></textarea></div>
       <div class="trow"><button class="tbtn go press" id="crSave">Done! Save it</button></div>
       <p class="mini" id="crCount"></p><div id="crList"></div></div></div>
@@ -997,6 +997,9 @@ input:not([type=range]),textarea,select{border:1px solid var(--edge)!important;b
 .dgrid .minl{border-radius:14px;overflow:hidden;background:var(--edge)}.dgrid .minl img,.dgrid .minl video{display:block;width:100%;max-height:260px;object-fit:cover}
 .hplant{bottom:-14px!important}
 #gScrollQ{overflow:visible!important}
+.crph{display:grid;gap:10px}.crph .minl{border-radius:16px;overflow:hidden;border:1px solid var(--edge)}.crph .minl img{display:block;width:100%;max-height:360px;object-fit:contain;background:#fff}
+.crpick{min-height:160px;border-radius:16px;border:2px dashed var(--edge);background:var(--card);color:var(--mute);font:700 15px 'DM Sans',sans-serif}.crpick.small{min-height:44px;border-style:solid;border-width:1px;border-radius:999px}
+#crDraw[hidden],#crPhoto[hidden]{display:none!important}
 </style>
 <script>
 {
@@ -1569,7 +1572,7 @@ function genPrompt(type){
   }
 }
 let crType='any',cp=null,ctime=null,tally=0;
-function newPrompt(){cp=genPrompt(crType);tally=0;clearInterval(ctime);ctime=null;renderCrea()}
+function newPrompt(){cp=genPrompt(crType);tally=0;crPhotoM=null;setCrMode('draw');clearInterval(ctime);ctime=null;renderCrea()}
 function renderCrea(){
   $('crTypes').innerHTML=CT.map(([id,n])=>`<button class="${id===crType?'on':''}" data-t="${id}">${n}</button>`).join('');
   $('crLabel').textContent=cp.label+' · '+(cp.time>=60?Math.round(cp.time/60*10)/10+' min':cp.time+' sec');
@@ -1578,7 +1581,7 @@ function renderCrea(){
   $('crPad').hidden=!cp.draw;$('crWrite').hidden=!!cp.draw;$('crTally').hidden=!cp.goal;
   $('crTally').textContent=`+1 thing (${tally}/${cp.goal||0})`;
   $('crClock').textContent=fmt(cp.time);$('crBarI').style.width='100%';$('crGo').textContent='Start timer';
-  if(cp.draw)setTimeout(sizePad,0);else $('crTxt').value='';
+  if(cp.draw)requestAnimationFrame(()=>sizePad(false));else $('crTxt').value='';
   renderCreations();
 }
 const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
@@ -1590,7 +1593,8 @@ $('crGo').onclick=()=>{if(ctime){clearInterval(ctime);ctime=null;$('crGo').textC
     if(!l){clearInterval(ctime);ctime=null;$('crGo').textContent='Start timer';sfx('win');toast("Time's up! Save what you made");$('creaCard').animate?.([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})}},250)};
 $('crTally').onclick=()=>{tally++;$('crTally').textContent=`+1 thing (${tally}/${cp.goal})`;const[x,y]=at($('crTally'));fx(x,y-30,tally+'!');sfx(tally===cp.goal?'win':'pop');if(tally===cp.goal)burst(x,y,40)};
 $('crSave').onclick=async()=>{const txt=cp.draw?(tally?`Drew ${tally} things`:'Drawing done'):$('crTxt').value.trim();if(!cp.draw&&!txt){$('crTxt').focus();toast('Write something first');return}
-  let m=null;if(cp.draw){try{const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));if(blob)m=await putMedia(new File([blob],'drawing.jpg',{type:'image/jpeg'}))}catch(e){}}
+  if(cp.draw&&crMode==='photo'&&!crPhotoM){toast('Choose a photo first');return}
+  let m=null;if(cp.draw&&crMode==='photo')m=crPhotoM;else if(cp.draw){try{const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));if(blob)m=await putMedia(new File([blob],'drawing.jpg',{type:'image/jpeg'}))}catch(e){}}
   const d=tdy();d.creative=d.creative||[];d.creative.push({id:Date.now().toString(36),type:cp.type,label:cp.label,prompt:cp.text,text:txt,m});
   clearInterval(ctime);ctime=null;const[x,y]=at($('crSave'));burst(x,y,50);fx(x,y-30,'+10 XP');sfx('win');
   autoTick('made','Creative quest ticked!');bump();newPrompt()};
@@ -1601,9 +1605,17 @@ function renderCreations(){
 }
 /* drawing pad */
 const cv=$('crCanvas'),cx=cv.getContext('2d');let pen='#1A1D1A',pw=4,drawing=false,lx=0,ly=0;
-function sizePad(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#FFFFFF';cx.fillRect(0,0,r.width,r.height);cx.lineCap='round';cx.lineJoin='round'}
-const ptr=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);[lx,ly]=ptr(e);cx.beginPath();cx.arc(lx,ly,pw/2,0,7);cx.fillStyle=pen;cx.fill()});
+function sizePad(keep){const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;if(!w||!h)return;let snap=null;
+  if(keep&&cv.width&&cv.height){snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;snap.getContext('2d').drawImage(cv,0,0)}
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#FFFFFF';cx.fillRect(0,0,w,h);if(snap)cx.drawImage(snap,0,0,snap.width,snap.height,0,0,w,h);cx.lineCap='round';cx.lineJoin='round'}
+new ResizeObserver(()=>{const w=cv.clientWidth;if(w&&Math.round(w*(devicePixelRatio||1))!==cv.width)sizePad(true)}).observe(cv);
+let crMode='draw',crPhotoM=null;
+function setCrMode(m){crMode=m;document.querySelectorAll('#crMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('crDraw').hidden=m!=='draw';$('crPhoto').hidden=m!=='photo';$('crSaveNote').textContent=m==='draw'?'Your drawing is saved when you tap Done.':'Your photo is saved when you tap Done.';
+  $('crPhotoBox').innerHTML=crPhotoM?`<div class="minl" data-ref="${esc(crPhotoM.ref)}" data-kind="image"></div><button class="crpick small" id="crPhotoPick">Change photo</button>`:'<button class="crpick" id="crPhotoPick">+ Choose a photo of your drawing</button>';if(m==='draw')requestAnimationFrame(()=>{if(!cv.width||Math.round(cv.clientWidth*(devicePixelRatio||1))!==cv.width)sizePad(true)})}
+$('crMode').onclick=e=>{const b=e.target.closest('button');if(b){sfx('pop');setCrMode(b.dataset.m)}};
+$('crPhoto').onclick=e=>{if(e.target.closest('#crPhotoPick'))pickMedia(m=>{crPhotoM=m;setCrMode('photo')},'image/*')};
+const ptr=e=>{const r=cv.getBoundingClientRect(),bl=cv.clientLeft,bt=cv.clientTop,sx=cv.clientWidth/((r.width-2*bl)||1),sy=cv.clientHeight/((r.height-2*bt)||1);return[(e.clientX-r.left-bl)*sx,(e.clientY-r.top-bt)*sy]};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(Math.round(cv.clientWidth*(devicePixelRatio||1))!==cv.width)sizePad(true);drawing=true;cv.setPointerCapture(e.pointerId);[lx,ly]=ptr(e);cx.beginPath();cx.arc(lx,ly,pw/2,0,7);cx.fillStyle=pen;cx.fill()});
 cv.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=ptr(e);cx.strokeStyle=pen;cx.lineWidth=pw;cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();lx=x;ly=y});
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>drawing=false));
 $('crPens').innerHTML=[['#1A1D1A',4],['#FF6B2C',4],['#2FB45A',4],['#4DA3FF',4],['#FFCE3A',8],['#FFFFFF',22]].map(([c,w],i)=>`<button class="${i?'':'on'}" data-c="${c}" data-w="${w}" style="background:${c}" aria-label="${i===5?'Eraser':'Colour'}">${i===5?'⌫':''}</button>`).join('');
