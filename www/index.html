@@ -955,6 +955,23 @@ input:not([type=range]),textarea,select{border:1px solid var(--edge)!important;b
 .lvl{display:none!important}
 .me>h2,#vT .tools>h2,.ins-top h2{display:none!important}.ins-top{padding-top:8px!important}
 #vJ .streak,#status{display:none!important}#vJ .daybar{padding-top:6px!important}#dateLbl{font-weight:800;letter-spacing:-.02em}
+.bfly path{animation:none!important}
+.bfly .wl,.bfly .wr{transform-box:fill-box;animation:flapW .28s ease-in-out infinite alternate}
+.bfly .wl{transform-origin:right center}.bfly .wr{transform-origin:left center}
+@keyframes flapW{to{transform:scaleX(.35)}}
+.wcard{display:block!important;padding:0!important;overflow:hidden;border-radius:22px!important;background:var(--card);border:1px solid var(--edge);box-shadow:0 8px 24px #0000000d;text-align:left;cursor:pointer}
+.wcard .wmedia{display:grid;gap:3px}
+.wcard .minl{position:relative;width:100%;background:var(--edge);overflow:hidden}
+.wcard .minl img,.wcard .minl video{display:block;width:100%;max-height:340px;object-fit:cover}
+.wcard.big .minl img,.wcard.big .minl video{max-height:56vh;object-fit:contain;background:#000}
+.wcard .wmore{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:3px}
+.wcard .wmore .minl img,.wcard .wmore .minl video{height:90px}
+.wcard .minl .vplay{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;z-index:1}
+.wcard .wtxt{padding:14px 16px 16px;display:grid;gap:4px}
+.wcard .wtxt b{font-family:Caveat,cursive!important;font-weight:700;font-size:26px;line-height:1.15}
+.wcard .wtxt small{color:var(--mute);font-weight:600}
+.memo .wcard{cursor:default;text-align:left;width:100%}
+.memo{gap:10px!important}
 </style>
 <script>
 {
@@ -1082,34 +1099,40 @@ function lastActive(before){let k=shift(before,-1);for(let i=0;i<120;i++){const 
 /* plant */
 const STAGES=['Seed','Sprout','Leafy','Budding','Flowering','Full bloom'];
 const SPECIES=[['sunflower',[['#FFCE3A','#8a5a2b'],['#FF9F1C','#5f4a32'],['#FFE07A','#8a5a2b']]],['tulip',[['#FF6B2C','#FF9A6B'],['#FF8FB8','#FFD0E0'],['#FFCE3A','#FFF0B3'],['#8B5CF6','#C4B0FF']]],['daisy',[['#FFFFFF','#FFCE3A'],['#FFD0E0','#FF6B2C'],['#CFE6FF','#FFCE3A']]],['lavender',[['#8B5CF6','#C4B0FF'],['#C4B0FF','#DDD0FF'],['#7C5CE6','#A78BFA']]],['round',[['#9CCCFF','#CFE6FF'],['#C4B0FF','#DDD0FF'],['#FFD0E0','#FFE1EA']]],['rose',[['#FF8FB8','#F06A9B'],['#FF9A6B','#F2553D'],['#FFF0B3','#FF9F1C'],['#FFFFFF','#FF8FB8']]],['poppy',[['#F2553D','#1A1D1A'],['#FF6B2C','#5f4a32'],['#FFCE3A','#5f4a32']]],['tree',[['#2FB45A','#1E9E4A'],['#6CCB5F','#2FB45A'],['#A6E58A','#2FB45A']]],['bell',[['#4DA3FF','#9CCCFF'],['#8B5CF6','#C4B0FF'],['#FFFFFF','#CFE6FF']]],['marigold',[['#FF9F1C','#F2553D'],['#FFCE3A','#FF6B2C']]]];
+function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=a<0?0:255,t=Math.abs(a);r=Math.round(r+(f-r)*t);g=Math.round(g+(f-g)*t);b=Math.round(b+(f-b)*t);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+const petal=(w,l)=>`M0 0 C${-w} ${-l*.25} ${-w*.9} ${-l*.95} 0 ${-l} C${w*.9} ${-l*.95} ${w} ${-l*.25} 0 0Z`;
+const ring=(n,off=0)=>Array.from({length:n},(_,i)=>off+i*360/n);
 function flower(sp,c1,c2,r,pv=0){
-  const PN=n=>Array.from({length:n},(_,i)=>i*360/n);
+  const d1=shade(c1,-.18),l1=shade(c1,.35);
   switch(sp){
-    case'sunflower':return PN(10+pv*2).map(a=>`<ellipse cx="0" cy="${-r*.9}" rx="${r*.32}" ry="${r*.6}" transform="rotate(${a})" fill="${c1}" stroke="#1A1D1A" stroke-width=".8"/>`).join('')+`<circle r="${r*.5}" fill="${c2}" stroke="#1A1D1A" stroke-width=".8"/>`;
-    case'tulip':return `<path d="M${-r*.8} ${-r*.2} Q${-r*.9} ${-r*1.6} ${-r*.3} ${-r*1.1} L0 ${-r*1.6} L${r*.3} ${-r*1.1} Q${r*.9} ${-r*1.6} ${r*.8} ${-r*.2} Q0 ${r*.5} ${-r*.8} ${-r*.2}z" fill="${c1}" stroke="#1A1D1A" stroke-width=".9"/>`;
-    case'daisy':return PN(7+pv*2).map(a=>`<ellipse cx="0" cy="${-r*.85}" rx="${r*.3}" ry="${r*.62}" transform="rotate(${a})" fill="${c1}" stroke="#1A1D1A" stroke-width=".7"/>`).join('')+`<circle r="${r*.38}" fill="${c2}" stroke="#1A1D1A" stroke-width=".7"/>`;
-    case'lavender':return [0,1,2,3,4,5].map(i=>`<ellipse cx="${(i%2?1:-1)*r*.25}" cy="${-i*r*.45}" rx="${r*.32}" ry="${r*.4}" fill="${i%2?c1:c2}" stroke="#1A1D1A" stroke-width=".6"/>`).join('');
-    case'round':return [[0,0],[-.5,-.3],[.5,-.3],[-.3,-.8],[.3,-.8],[0,-.45]].map(([x,y])=>`<circle cx="${x*r}" cy="${y*r}" r="${r*.45}" fill="${c1}" stroke="#1A1D1A" stroke-width=".6"/><circle cx="${x*r}" cy="${y*r}" r="${r*.12}" fill="${c2}"/>`).join('');
-    case'rose':return `<circle r="${r*.9}" fill="${c1}" stroke="#1A1D1A" stroke-width=".9"/><path d="M${-r*.5} 0 Q0 ${-r*.8} ${r*.5} 0 Q0 ${r*.5} ${-r*.3} ${-r*.1}" fill="none" stroke="${c2}" stroke-width="1.3"/>`;
-    case'poppy':return PN(4+pv).map(a=>`<circle cx="0" cy="${-r*.55}" r="${r*.6}" transform="rotate(${a})" fill="${c1}" stroke="#1A1D1A" stroke-width=".7"/>`).join('')+`<circle r="${r*.3}" fill="${c2}"/>`;
-    case'bell':return [-1,0,1].map(i=>`<path d="M${i*r*.9-r*.4} ${-r*.2+Math.abs(i)*r*.5} q${r*.4} ${-r*1.1} ${r*.8} 0 l${r*.15} ${r*.35} h${-r*1.1}z" fill="${c1}" stroke="#1A1D1A" stroke-width=".7"/>`).join('');
-    case'marigold':return [r,r*.75,r*.5].map((rr,i)=>PN(8+pv*2).map(a=>`<circle cx="0" cy="${-rr*.6}" r="${rr*.38}" transform="rotate(${a+i*15})" fill="${i%2?c2:c1}" stroke="#1A1D1A" stroke-width=".5"/>`).join('')).join('');
+    case'sunflower':return ring(12+pv*2,15).map(a=>`<path d="${petal(r*.28,r*1.15)}" transform="rotate(${a})" fill="${d1}"/>`).join('')+ring(12+pv*2).map(a=>`<path d="${petal(r*.26,r*1.05)}" transform="rotate(${a})" fill="${c1}"/>`).join('')+`<circle r="${r*.48}" fill="#6B4423"/><circle r="${r*.48}" fill="url(#seed)"/><circle cx="${-r*.12}" cy="${-r*.12}" r="${r*.18}" fill="#8A5A2B" opacity=".6"/>`;
+    case'tulip':return `<path d="M${-r*.75} ${-r*.1} C${-r*.95} ${-r*1.1} ${-r*.45} ${-r*1.55} ${-r*.15} ${-r*1.15} L0 ${-r*1.5} L${r*.15} ${-r*1.15} C${r*.45} ${-r*1.55} ${r*.95} ${-r*1.1} ${r*.75} ${-r*.1} C${r*.4} ${r*.35} ${-r*.4} ${r*.35} ${-r*.75} ${-r*.1}Z" fill="${c1}"/><path d="M${-r*.3} ${-r*.05} C${-r*.45} ${-r*.8} ${-r*.1} ${-r*1.3} 0 ${-r*1.45} C${r*.1} ${-r*1.3} ${r*.45} ${-r*.8} ${r*.3} ${-r*.05} C${r*.15} ${r*.15} ${-r*.15} ${r*.15} ${-r*.3} ${-r*.05}Z" fill="${l1}" opacity=".55"/>`;
+    case'daisy':return ring(10+pv*2).map(a=>`<path d="${petal(r*.22,r*1.05)}" transform="rotate(${a})" fill="#FFFFFF"/><path d="${petal(r*.1,r*.9)}" transform="rotate(${a})" fill="#EEF0F5"/>`).join('')+`<circle r="${r*.36}" fill="${c2}"/><circle cx="${-r*.08}" cy="${-r*.1}" r="${r*.14}" fill="${shade(c2,.4)}"/>`;
+    case'lavender':return Array.from({length:7},(_,i)=>{const s=1-i*.09;return `<ellipse cx="${(i%2?1:-1)*r*.18*s}" cy="${-i*r*.36}" rx="${r*.28*s}" ry="${r*.34*s}" fill="${i%2?c1:shade(c1,.2)}"/>`}).join('');
+    case'round':return [[0,0],[-.48,-.25],[.48,-.25],[-.3,-.72],[.3,-.72],[0,-.42],[0,-.95]].map(([x,y],i)=>`<g transform="translate(${x*r} ${y*r})">${ring(4,45).map(a=>`<path d="${petal(r*.16,r*.32)}" transform="rotate(${a})" fill="${i%2?c1:l1}"/>`).join('')}<circle r="${r*.06}" fill="${d1}"/></g>`).join('');
+    case'rose':return `<circle r="${r*.95}" fill="${d1}"/><circle cy="${-r*.06}" r="${r*.78}" fill="${c1}"/><path d="M${-r*.55} ${-r*.05} C${-r*.4} ${-r*.75} ${r*.45} ${-r*.75} ${r*.5} ${-r*.1}" fill="none" stroke="${d1}" stroke-width="${r*.14}" stroke-linecap="round"/><path d="M${-r*.25} ${-r*.15} C${-r*.1} ${-r*.5} ${r*.3} ${-r*.4} ${r*.18} ${-r*.08}" fill="none" stroke="${d1}" stroke-width="${r*.12}" stroke-linecap="round"/><circle cx="${-r*.3}" cy="${-r*.45}" r="${r*.16}" fill="${l1}" opacity=".6"/>`;
+    case'poppy':return ring(4+pv%2,20).map(a=>`<ellipse cx="0" cy="${-r*.55}" rx="${r*.62}" ry="${r*.58}" transform="rotate(${a})" fill="${c1}"/>`).join('')+ring(4+pv%2,20).map(a=>`<ellipse cx="0" cy="${-r*.5}" rx="${r*.3}" ry="${r*.35}" transform="rotate(${a})" fill="${l1}" opacity=".35"/>`).join('')+`<circle r="${r*.28}" fill="#2D2A32"/>`+ring(8).map(a=>`<circle cx="0" cy="${-r*.36}" r="${r*.06}" transform="rotate(${a})" fill="#2D2A32"/>`).join('');
+    case'bell':return `<path d="M0 ${-r*.2} Q${-r*.4} ${-r*.9} ${-r*.75} ${r*.05} M0 ${-r*.2} Q${r*.4} ${-r*.9} ${r*.75} ${r*.05} M0 ${-r*.2} L0 ${-r*.45}" fill="none" stroke="#2E9E55" stroke-width="${r*.12}" stroke-linecap="round"/>`+[-1,0,1].map(i=>`<g transform="translate(${i*r*.75} ${Math.abs(i)*r*.45+(i?0:-r*.25)})"><path d="M${-r*.38} 0 C${-r*.4} ${-r*.7} ${r*.4} ${-r*.7} ${r*.38} 0 L${r*.5} ${r*.18} L${-r*.5} ${r*.18}Z" fill="${c1}"/><path d="M${-r*.15} ${-r*.05} C${-r*.15} ${-r*.45} ${r*.05} ${-r*.5} ${r*.1} ${-r*.3}" fill="none" stroke="${l1}" stroke-width="${r*.08}" stroke-linecap="round" opacity=".7"/></g>`).join('');
+    case'marigold':return [1,.75,.5].map((k,j)=>ring(10+pv*2,j*12).map(a=>`<path d="${petal(r*.24*k,r*1*k)}" transform="rotate(${a})" fill="${j===1?c2:j===2?shade(c1,.25):c1}"/>`).join('')).join('')+`<circle r="${r*.16}" fill="${d1}"/>`;
   }return ''}
+const leaf=(x,y,s,rot,c)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 0 C3 -5 10 -6 14 -2 C10 2 3 3 0 0Z" fill="${c}"/><path d="M1 -.4 C5 -2.6 9 -2.8 12.5 -1.9" fill="none" stroke="${shade(c,.3)}" stroke-width=".6" stroke-linecap="round" opacity=".8"/></g>`;
 function speciesFor(k){const h=dayIdx(k),h2=dayIdx(k+'v'),[sp,cols]=SPECIES[h%SPECIES.length],[c1,c2]=cols[h2%cols.length];return [sp,c1,c2,{bend:(h2>>3)%9-4,leaf:.8+((h2>>6)%5)*.1,petal:((h2>>9)%3),tall:.9+((h2>>11)%4)*.07,tilt:((h2>>13)%11)-5}]}
 const stageFor=(n,T)=>n<=0?0:Math.max(1,Math.min(5,Math.round(n/(T||1)*5)));
 function plantDraw(st,[sp,c1,c2,v],droop){
-  v=v||{bend:0,leaf:1,petal:0,tall:1,tilt:0};const H=Math.round([0,16,28,40,50,60][st]*v.tall),L=[0,2,4,6,6,8][st]+(st>=2?v.petal%2:0),fl=(a,b,r)=>flower(a,b,c2,r,v.petal);let g=`<ellipse cx="0" cy="2" rx="${10+st*2}" ry="3.5" fill="#8a6a45" opacity=".5"/>`;
-  if(st===0)return g+`<ellipse cx="0" cy="-1" rx="7" ry="4.5" fill="#a07a50" stroke="#1A1D1A" stroke-width=".8"/><ellipse cx="0" cy="-4" rx="2.6" ry="2" fill="#5f4a32"/>`;
-  if(sp==='tree'){const cr=6+st*4.5;return g+`<path d="M-2 0 L-1.5 ${-H*.7} L1.5 ${-H*.7} L2 0z" fill="#8a6a45" stroke="#1A1D1A" stroke-width=".8"/><circle cx="0" cy="${-H*.7-cr*.6}" r="${cr}" fill="${c1}" stroke="#1A1D1A" stroke-width=".9"/><circle cx="${-cr*.6}" cy="${-H*.7-cr*.2}" r="${cr*.7}" fill="${c2}" stroke="#1A1D1A" stroke-width=".9"/><circle cx="${cr*.6}" cy="${-H*.7-cr*.3}" r="${cr*.75}" fill="${c1}" stroke="#1A1D1A" stroke-width=".9"/>${st>=4?[[-.4,-.9],[.5,-.6],[0,-.3]].map(([a,b])=>`<circle cx="${a*cr}" cy="${-H*.7-cr*.6+b*cr*.6}" r="2.6" fill="#FF6B2C"/>`).join(''):''}`}
-  g+=`<path d="M0 0 Q${v.bend*2} ${-H/2} ${v.bend*.6} ${-H}" fill="none" stroke="#1E9E4A" stroke-width="2.2" stroke-linecap="round"/>`;
-  for(let j=0;j<L;j++){const yy=-4-j*(H-8)/Math.max(L,1),s=j%2?1:-1;g+=`<ellipse cx="${s*6*v.leaf}" cy="${yy}" rx="${6.5*v.leaf}" ry="${2.8*v.leaf}" transform="rotate(${s*-30+v.tilt} ${s*6*v.leaf} ${yy})" fill="${j%3===2?'#A6E58A':'#2FB45A'}" stroke="#1A1D1A" stroke-width=".7"/>`}
-  let hd=st<=2?`<circle cx="0" cy="${-H}" r="${2+st}" fill="#A6E58A" stroke="#1A1D1A" stroke-width=".7"/>`:st===3?`<ellipse cx="0" cy="${-H-3}" rx="3.5" ry="5" fill="${c1}" stroke="#1A1D1A" stroke-width=".8"/>`:st===4?`<g transform="translate(${v.bend*.6} ${-H-4})">${fl(sp,c1,7)}</g>`:`<g transform="translate(${v.bend*.6} ${-H-5})">${fl(sp,c1,9)}</g><g transform="translate(-9 ${-H*.62}) scale(.65)">${fl(sp,c1,7)}</g><g transform="translate(9 ${-H*.45}) scale(.6)">${fl(sp,c1,7)}</g>`;
-  return g+`<g ${droop?`transform="rotate(26 0 ${-H*.6})"`:''}>${hd}</g>`;
+  v=v||{bend:0,leaf:1,petal:0,tall:1,tilt:0};const H=Math.round([0,16,28,40,50,60][st]*v.tall),L=[0,2,4,6,6,8][st]+(st>=2?v.petal%2:0),fl=(a,b,r)=>flower(a,b,c2,r,v.petal);
+  let g=`<ellipse cx="0" cy="1.5" rx="${9+st*2}" ry="3" fill="#000" opacity=".12"/>`;
+  if(st===0)return g+`<ellipse cx="0" cy="-1" rx="8" ry="4.5" fill="#A9784A"/><ellipse cx="-2" cy="-2.5" rx="4" ry="1.6" fill="#C08B58"/><ellipse cx="1" cy="-4.5" rx="2.4" ry="1.8" fill="#6B4423"/>`;
+  if(sp==='tree'){const cr=5+st*2.6,ty=-H*.62;return g+`<path d="M-2.4 0 L-1.4 ${ty} L1.4 ${ty} L2.4 0z" fill="#9A6B3F"/><circle cx="0" cy="${ty-cr*.6}" r="${cr}" fill="${shade(c1,-.12)}"/><circle cx="${-cr*.62}" cy="${ty-cr*.15}" r="${cr*.72}" fill="${c1}"/><circle cx="${cr*.62}" cy="${ty-cr*.25}" r="${cr*.76}" fill="${shade(c1,-.05)}"/><circle cx="${-cr*.2}" cy="${ty-cr*.9}" r="${cr*.55}" fill="${shade(c1,.12)}"/><circle cx="${-cr*.35}" cy="${ty-cr*1.05}" r="${cr*.22}" fill="#fff" opacity=".25"/>${st>=4?[[-.45,-.8],[.5,-.55],[0,-.2],[.2,-1.1]].map(([a,b])=>`<circle cx="${a*cr}" cy="${ty-cr*.6+b*cr*.6}" r="2.4" fill="#FF6B2C"/><circle cx="${a*cr-.6}" cy="${ty-cr*.6+b*cr*.6-.6}" r=".8" fill="#fff" opacity=".6"/>`).join(''):''}`}
+  const tx=v.bend*.6;g+=`<path d="M0 0 Q${v.bend*2} ${-H/2} ${tx} ${-H}" fill="none" stroke="#2E9E55" stroke-width="2.4" stroke-linecap="round"/>`;
+  for(let j=0;j<L;j++){const yy=-3-j*(H-8)/Math.max(L,1),s=j%2?1:-1,c=j%3===2?'#8EDC74':j%2?'#3FB868':'#2FA85A';g+=leaf(s*.8,yy,v.leaf*(1.05-j*.05),s>0?-25+v.tilt:205+v.tilt,c)}
+  const hd=st<=2?`<path d="M${tx} ${-H} c-4-3-5-8-1-10 c2 3 2 7 1 10z" fill="#8EDC74"/><path d="M${tx} ${-H} c4-3 5-8 1-10 c-2 3-2 7-1 10z" fill="#3FB868"/>`:st===3?`<g transform="translate(${tx} ${-H})"><path d="M0 0 C-4 -3 -4 -9 0 -12 C4 -9 4 -3 0 0Z" fill="${c1}"/><path d="M0 0 C-3 -2 -4 -5 -3 -7 L0 -3 L3 -7 C4 -5 3 -2 0 0Z" fill="#2FA85A"/></g>`:st===4?`<g transform="translate(${tx} ${-H-4})">${fl(sp,c1,7.5)}</g>`:`<g transform="translate(${tx} ${-H-5})">${fl(sp,c1,9.5)}</g><g transform="translate(-9 ${-H*.62}) scale(.62)">${fl(sp,c1,7)}</g><g transform="translate(9 ${-H*.45}) scale(.56)">${fl(sp,c1,7)}</g>`;
+  return g+`<g ${droop?`transform="rotate(22 0 ${-H*.6})"`:''}>${hd}</g>`;
 }
+function butterfly(x,y,s,c1,c2,cls){return `<g class="bfly ${cls||''}"><g transform="translate(${x} ${y}) scale(${s})"><g class="wl"><path d="M0 -1 C-6 -14 -20 -14 -19 -4 C-18 3 -8 3 0 0Z" fill="${c1}"/><path d="M0 1 C-5 3 -14 6 -12 13 C-9 17 -3 11 0 2Z" fill="${shade(c1,-.12)}"/><circle cx="-11" cy="-6" r="2.4" fill="${c2}"/><circle cx="-7" cy="8" r="1.4" fill="${c2}"/></g><g class="wr"><path d="M0 -1 C6 -14 20 -14 19 -4 C18 3 8 3 0 0Z" fill="${c1}"/><path d="M0 1 C5 3 14 6 12 13 C9 17 3 11 0 2Z" fill="${shade(c1,-.12)}"/><circle cx="11" cy="-6" r="2.4" fill="${c2}"/><circle cx="7" cy="8" r="1.4" fill="${c2}"/></g><ellipse cx="0" cy="1" rx="1.4" ry="7" fill="#2D2A32"/><path d="M-.5 -6 C-2 -10 -4 -11 -5 -12 M.5 -6 C2 -10 4 -11 5 -12" fill="none" stroke="#2D2A32" stroke-width=".7" stroke-linecap="round"/></g></g>`}
 function gardenSvg(){
   syncHabits();const t=today(),T=HABITS.length||1,d=days[t]||{},n=count(d),st=stageFor(n,T),pod=partOfDay(),stk=streakNow();
   const past=Object.keys(days).filter(k=>k<t&&count(days[k])>0).sort().reverse().slice(0,60);
-  let s=`<defs><filter id="wc" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`;
+  let s=`<defs><filter id="wc" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter><radialGradient id="seed"><stop offset="0" stop-color="#8A5A2B"/><stop offset="1" stop-color="#4A2E17"/></radialGradient></defs>`;
   s+=`<g><path d="M-10 130 C70 100 150 112 220 120 S340 98 410 110 V270 H-10z" fill="#A6E58A" opacity=".85"/><path d="M-10 165 C90 142 200 154 260 160 S360 146 410 152 V270 H-10z" fill="#6CCB5F" opacity=".9"/><path d="M-10 205 C100 190 220 198 300 200 S380 192 410 196 V270 H-10z" fill="#2FB45A"/></g>`;
   // past days, oldest at the back
   const rows=[];past.forEach((k,i)=>{const r=Math.floor(i/9);(rows[r]=rows[r]||[]).push([k,i%9])});
@@ -1121,9 +1144,9 @@ function gardenSvg(){
   const droop=n===0&&lastActive(t)>=2&&lastActive(t)<999;
   s+=`<g class="today" transform="translate(200 244) scale(2.3)"><ellipse cx="0" cy="3" rx="26" ry="6" fill="#8a6a45" opacity=".55"/><rect x="-14" y="-74" width="28" height="78" fill="transparent"/>${plantDraw(st,speciesFor(t),droop)}</g>`;
   s+=`<g transform="translate(258 236)"><path d="M0 0v-26" stroke="#8a6a45" stroke-width="3"/><rect x="-18" y="-40" width="36" height="16" rx="3" fill="#FFE0C2" stroke="#8a6a45" stroke-width="1.5"/><text x="0" y="-28.5" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="800" font-size="9" fill="#5f4a32">Today</text></g>`;
-  if(n>=Math.ceil(T/3))s+=`<g class="bfly"><g transform="translate(110 120)"><path d="M0 0c-8-8-14 2-6 6-8 4-2 12 6 2z" fill="#FF8FB8" stroke="#1A1D1A" stroke-width=".7"/><path d="M0 0c8-8 14 2 6 6 8 4 2 12-6 2z" fill="#FFD0E0" stroke="#1A1D1A" stroke-width=".7"/></g></g>`;
-  if(n>=Math.ceil(T*2/3))s+=`<g class="bfly b2"><g transform="translate(300 105)"><path d="M0 0c-7-7-12 2-5 5-7 4-2 10 5 2z" fill="#8B5CF6" stroke="#1A1D1A" stroke-width=".7"/><path d="M0 0c7-7 12 2 5 5 7 4 2 10-5 2z" fill="#C4B0FF" stroke="#1A1D1A" stroke-width=".7"/></g></g>`;
-  if(n===T)s+=`<g class="bee"><g transform="translate(240 140)"><ellipse rx="6" ry="4.5" fill="#FFCE3A" stroke="#1A1D1A" stroke-width=".8"/><path d="M-1-4v8M2-4v8" stroke="#1A1D1A" stroke-width="1.4"/><ellipse cx="-1" cy="-6" rx="4" ry="2.5" fill="#fff" opacity=".8"/></g></g>`;
+  if(n>=Math.ceil(T/3))s+=butterfly(110,118,1,'#FF9EC0','#FFE07A');
+  if(n>=Math.ceil(T*2/3))s+=butterfly(300,100,.85,'#B79CFF','#FFFFFF','b2');
+  if(n===T)s+=`<g class="bee"><g transform="translate(240 140)"><ellipse cx="-2" cy="-6" rx="4" ry="3" fill="#fff" opacity=".85"/><ellipse cx="2" cy="-6" rx="3.4" ry="2.6" fill="#fff" opacity=".7"/><ellipse rx="6.5" ry="4.8" fill="#FFCE3A"/><path d="M-1.5-4.6v9.2M2-4.4v8.8" stroke="#2D2A32" stroke-width="1.6"/><circle cx="5" cy="-1" r=".9" fill="#2D2A32"/></g></g>`;
   if(stk>=3)s+=`<g transform="translate(360 96)"><ellipse rx="7" ry="5.5" fill="#4DA3FF" stroke="#1A1D1A" stroke-width=".8"/><circle cx="6" cy="-4" r="4" fill="#4DA3FF" stroke="#1A1D1A" stroke-width=".8"/><path d="M10-4l4 1-4 1" fill="#FFCE3A"/><circle cx="7" cy="-5" r=".9" fill="#1A1D1A"/></g>`;
   if(stk>=7)s+=`<g transform="translate(46 238)"><ellipse rx="10" ry="7" fill="#d8c8b0" stroke="#1A1D1A" stroke-width=".8"/><circle cx="9" cy="-5" r="5.5" fill="#d8c8b0" stroke="#1A1D1A" stroke-width=".8"/><ellipse cx="8" cy="-14" rx="1.8" ry="6" fill="#d8c8b0" stroke="#1A1D1A" stroke-width=".7"/><ellipse cx="12" cy="-14" rx="1.8" ry="6" fill="#d8c8b0" stroke="#1A1D1A" stroke-width=".7"/><circle cx="11" cy="-6" r=".9" fill="#1A1D1A"/></g>`;
   if(pod==='night')s+=Array.from({length:8},(_,i)=>`<circle class="ffly" cx="${30+i*48}" cy="${110+(i*37)%80}" r="1.8" fill="#FFF0B3" style="animation-delay:${-i*.7}s"/>`).join('');
@@ -1627,6 +1650,8 @@ let hyT;
 async function hydrate(){
   for(const el of document.querySelectorAll('.mthumb:not([data-h])')){el.dataset.h=1;const u=await mediaURL(el.dataset.ref);if(!u){el.classList.add('missing');continue}
     if(el.dataset.kind==='video'){const v=document.createElement('video');v.src=u+'#t=0.5';v.muted=true;v.playsInline=true;v.preload='metadata';el.prepend(v)}else el.style.backgroundImage=`url("${u}")`}
+  for(const el of document.querySelectorAll('.minl:not([data-h])')){el.dataset.h=1;const u=await mediaURL(el.dataset.ref);if(!u){el.classList.add('missing');continue}
+    if(el.dataset.kind==='video'){const v=document.createElement('video');v.src=u+(el.classList.contains('static')?'#t=0.5':'');v.playsInline=true;v.preload='metadata';if(el.classList.contains('static'))v.muted=true;else v.controls=true;el.prepend(v)}else{const im=document.createElement('img');im.src=u;im.alt='';im.loading='lazy';el.prepend(im)}}
   for(const el of document.querySelectorAll('[data-bgref]:not([data-h])')){el.dataset.h=1;const u=await mediaURL(el.dataset.bgref);if(u)el.style.backgroundImage=`linear-gradient(180deg,#0000 20%,#000b),url("${u}")`}
 }
 new MutationObserver(()=>{clearTimeout(hyT);hyT=setTimeout(hydrate,30)}).observe(document.body,{childList:true,subtree:true});
@@ -1651,11 +1676,11 @@ function renderWall(){
   const show=W.slice(-63);
   $('jarStars').innerHTML=show.map((w,i)=>{const row=Math.floor(i/6),col=i%6,h=dayIdx(w.id);return `<button data-id="${esc(w.id)}" data-d="${esc(w.date)}" class="${w.id===lastWin?'drop':''}" style="left:${2+col*15.5+(row%2)*6+(h%5)}%;bottom:${row*10+(h%4)}%;--r:${(h%60)-30}deg" aria-label="Open win: ${esc(w.t)}">${starSvg(STARC[h%7])}</button>`}).join('')+(n?'':'<div class="jempty">Empty for now. Your first win goes here.</div>');
   lastWin=null;
-  $('wall').innerHTML=n?W.slice().reverse().map(w=>`<button class="wl" data-id="${esc(w.id)}" data-d="${esc(w.date)}"><small>${esc(label(w.date))}</small><b>${esc(w.t)}</b>${(w.m||[]).length?`<span class="mrow">${w.m.map(m=>thumb(m)).join('')}</span>`:''}</button>`).join(''):'<p class="mini">No wins yet. Add one above.</p>';
+  $('wall').innerHTML=n?W.slice().reverse().map(w=>`<div class="wl wcard" role="button" tabindex="0" data-id="${esc(w.id)}" data-d="${esc(w.date)}">${winMedia(w.m,true)}<div class="wtxt"><b>${esc(w.t)}</b><small>${esc(label(w.date))}</small></div></div>`).join(''):'<p class="mini">No wins yet. Add one above.</p>';
   mPend(winPend,'winMedia');renderJarMini();
 }
 function openWin(id,k,surprise){const d=days[k],w=(d?.wins||[]).find(x=>x.id===id);if(!w)return;const h=dayIdx(w.id);
-  $('memo').innerHTML=`${starSvg(STARC[h%7]).replace('<svg','<svg class="st"')}<small>${surprise?'From your jar · ':''}${esc(label(k))}</small><b>${esc(w.t)}</b>${(w.m||[]).length?`<div class="mrow">${w.m.map(m=>thumb(m,'big')).join('')}</div>`:''}<div class="trow" style="justify-content:center"><button class="pill" id="memoClose">Close</button><button class="tbtn press" id="memoDel">Remove</button></div>`;
+  $('memo').innerHTML=`${starSvg(STARC[h%7]).replace('<svg','<svg class="st"')}<div class="wcard big">${winMedia(w.m,false)}<div class="wtxt"><b>${esc(w.t)}</b><small>${surprise?'From your jar · ':''}${esc(label(k))}</small></div></div><div class="trow" style="justify-content:center"><button class="pill" id="memoClose">Close</button><button class="tbtn press" id="memoDel">Remove</button></div>`;
   $('memoOv').hidden=false;$('memoClose').onclick=()=>$('memoOv').hidden=true;
   $('memoDel').onclick=()=>{d.wins=d.wins.filter(x=>x.id!==id);$('memoOv').hidden=true;renderWall();renderXp(false);save(k);sfx('down')};
   if(surprise){burst(innerWidth/2,innerHeight/3,30);sfx('win')}}
@@ -1667,6 +1692,9 @@ $('winPic').onclick=()=>pickMedia(m=>{winPend.push(m);mPend(winPend,'winMedia')}
 $('winMedia').onclick=e=>{const b=e.target.closest('.rm');if(!b)return;winPend.splice(+b.dataset.i,1);mPend(winPend,'winMedia')};
 $('winAdd').onclick=()=>{const v=$('winIn').value.trim();if(!v&&!winPend.length){$('winIn').focus();return}const d=tdy();d.wins=d.wins||[];const id=Date.now().toString(36);d.wins.push({id,t:v||'A moment worth keeping',m:winPend});winPend=[];$('winIn').value='';lastWin=id;
   renderWall();const[x,y]=at($('jarStars'));burst(x,y,40);fx(x,y-60,'+5 XP');sfx('win');renderXp(true);save(today());scrollTo({top:0,behavior:'smooth'})};
+function winMedia(M,list){M=M||[];if(!M.length)return '';const main=M[0],rest=M.slice(1);
+  return `<div class="wmedia">${inl(main,list)}${rest.length?`<div class="wmore">${rest.map(m=>inl(m,list)).join('')}</div>`:''}</div>`}
+const inl=(m,list)=>`<div class="minl ${list?'static':''}" data-ref="${esc(m.ref)}" data-kind="${m.kind==='video'?'video':'image'}">${m.kind==='video'&&list?'<span class="vplay">▶</span>':''}</div>`;
 function renderJarMini(){if(!$('hJarN'))return;const n=allWins().length;$('hJarN').textContent=n?n+' win'+(n>1?'s':'')+' in your jar':'Your win jar is empty';}
 
 /* ===== reward shop ===== */
