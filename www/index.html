@@ -107,7 +107,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
 .tabs{display:flex;gap:6px}
 .tabs a{min-height:44px;padding:0 12px;border-radius:14px;border:3px solid #1d1a2f;background:#fff;display:grid;place-items:center;color:#1d1a2f;text-decoration:none;font:700 16px Fredoka;box-shadow:3px 3px 0 #1d1a2f}
 .tabs a[aria-selected=true]{background:#1d1a2f;color:var(--sun)}
-#vH,#vJ,#vT,#vI,#vM{display:none}body[data-view=home] #vH,body[data-view=today] #vJ,body[data-view=tools] #vT,body[data-view=insights] #vI,body[data-view=me] #vM{display:block}body[data-view=home]>header{display:none}body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+#vH,#vJ,#vT,#vI,#vM,#vW,#vS{display:none}body[data-view=wins] #vW,body[data-view=shop] #vS{display:block}body[data-view=home] #vH,body[data-view=today] #vJ,body[data-view=tools] #vT,body[data-view=insights] #vI,body[data-view=me] #vM{display:block}body[data-view=home]>header{display:none}body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 </style>
 <header>
   <div class="wrap">
@@ -220,6 +220,8 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
     <div class="bub" style="--c:#ff9f8f"><b id="hsStreak">0</b><small>day streak</small></div>
     <div class="bub" style="--c:#8fe3cc"><b id="hsLv">1</b><small id="hsXp">level</small></div>
   </div>
+  <div data-w="home:gift" id="hGift"></div>
+  <a data-w="home:jar" class="jarmini" href="#wins"><svg viewBox="0 0 300 380"><rect x="70" y="14" width="160" height="40" rx="12" fill="#ff5d47"/><path d="M84 54h132v22c40 16 54 40 54 74v176c0 26-20 40-46 40H76c-26 0-46-14-46-40V150c0-34 14-58 54-74z" fill="light-dark(#fff,#2a2642)" stroke="var(--line)" stroke-width="10" stroke-linejoin="round"/><circle cx="110" cy="300" r="26" fill="#ffcf3f"/><circle cx="180" cy="310" r="24" fill="#ff8fc7"/><circle cx="150" cy="250" r="24" fill="#8fe3cc"/><circle cx="210" cy="250" r="20" fill="#9fd0ff"/></svg><div><b>Win jar</b><small id="hJarN"></small></div></a>
   <div data-w="home:dreams"><h3>My dreams <a href="#me" id="hDreamEdit">Edit</a></h3><div class="row-x" id="hDreams"></div></div>
   <div data-w="home:next"><h3>Up next <a href="#today">All quests</a></h3><div class="row-x" id="hNext"></div></div>
   <div data-w="home:mood"><h3>How are you feeling?</h3><div class="faces big" id="hMood"></div></div>
@@ -286,6 +288,84 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
   <a href="#insights" data-v="insights"><svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1" fill="#9fd0ff" stroke="currentColor" stroke-width="2"/><rect x="10" y="7" width="4" height="13" rx="1" fill="#ffcf3f" stroke="currentColor" stroke-width="2"/><rect x="17" y="3" width="4" height="17" rx="1" fill="#ff5d47" stroke="currentColor" stroke-width="2"/></svg>Insights</a>
   <a href="#me" data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="#ffd9a8" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7z" fill="#9fbfff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Me</a>
 </nav>
+
+<div id="vW">
+<style>
+.jarv,.shopv{padding:20px 16px 40px;display:grid;gap:22px}
+.jarv>h2,.shopv>h2{font-size:34px;margin:0}
+.jarv>p,.shopv>p{margin:-14px 0 0}
+.jar{position:relative;width:min(86vw,340px);margin:0 auto;aspect-ratio:300/380}
+.jar>svg{position:absolute;inset:0;width:100%;height:100%}
+.stars{position:absolute;left:11%;right:11%;top:24%;bottom:5%;overflow:hidden;border-radius:0 0 40px 40px}
+.stars button{position:absolute;width:15%;aspect-ratio:1;border:0;background:none;padding:0;transform:rotate(var(--r));transition:transform .2s}
+.stars button:hover{transform:rotate(var(--r)) scale(1.2)}
+.stars button svg{width:100%;height:100%;filter:drop-shadow(0 2px 0 #0003)}
+.stars button.drop{animation:drop .9s cubic-bezier(.3,1.3,.5,1)}
+@keyframes drop{from{transform:translateY(-400px) rotate(0)}}
+.jcount{position:absolute;left:0;right:0;top:8%;text-align:center;font:700 18px Fredoka;color:#1d1a2f}
+.jempty{position:absolute;left:14%;right:14%;top:48%;text-align:center;color:var(--mute);font:600 15px Fredoka}
+.addwin{padding:18px}.addwin h3{margin:0 0 10px;font-size:21px}
+.addwin textarea{width:100%;min-height:80px;border:2px solid var(--edge);border-radius:16px;padding:12px;background:var(--bg);color:var(--ink);font:600 17px Nunito}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wlist{display:grid;gap:12px}
+.wl{padding:14px 16px;border-radius:20px;background:var(--card);box-shadow:0 5px 0 var(--edge);display:grid;gap:8px;text-align:left;border:0;color:var(--ink);font:inherit;width:100%}
+.wl b{font:600 18px/1.3 Fredoka}.wl small{color:var(--mute)}
+.mthumb{position:relative;width:78px;height:78px;border-radius:16px;border:0;padding:0;background:var(--edge) center/cover no-repeat;overflow:hidden;flex:none}
+.mthumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mthumb .vplay{position:absolute;inset:0;margin:auto;width:30px;height:30px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:12px;z-index:1}
+.mthumb.big{width:100%;height:auto;aspect-ratio:4/3}
+.mthumb.missing::after{content:"Not on this device";position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:var(--mute);text-align:center;padding:4px}
+.mx{position:relative}.mx .rm{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--tom);color:#fff;font-weight:800;z-index:2}
+.addm{width:78px;height:78px;border-radius:16px;border:3px dashed var(--edge);background:none;color:var(--mute);font:700 13px Fredoka;display:grid;place-items:center;flex:none}
+</style>
+<section class="wrap jarv">
+  <h2>Win jar</h2>
+  <p class="mini">Every win, big or tiny, becomes a star. On hard days, pull one out and remember.</p>
+  <div class="jar"><svg viewBox="0 0 300 380"><rect x="70" y="14" width="160" height="40" rx="12" fill="#ff5d47"/><rect x="78" y="22" width="144" height="8" rx="4" fill="#ff8f7a"/><path d="M84 54h132v22c40 16 54 40 54 74v176c0 26-20 40-46 40H76c-26 0-46-14-46-40V150c0-34 14-58 54-74z" fill="light-dark(#ffffffaa,#ffffff14)" stroke="var(--line)" stroke-width="5" stroke-linejoin="round"/><path d="M52 160c0-20 6-36 22-48" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/><path d="M50 190v60" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/></svg>
+    <div class="stars" id="jarStars"></div><div class="jcount" id="jarCount"></div></div>
+  <div class="trow" style="justify-content:center;margin:0"><button class="pill" id="jarPull">Pull a random win</button></div>
+  <div class="card addwin"><h3>Add a win</h3><textarea id="winIn" placeholder="What went right? Even tiny things count." aria-label="Your win"></textarea><div class="mrow" id="winMedia"></div>
+    <div class="trow"><button class="tbtn press" id="winPic">+ Photo or video</button><button class="tbtn go press" id="winAdd">Drop it in the jar</button></div></div>
+  <h3 style="margin:0;font-size:22px">All my wins</h3>
+  <div class="wlist" id="wall"></div>
+</section>
+</div>
+
+<div id="vS">
+<style>
+.coinhero{display:flex;align-items:center;gap:16px}
+.bigcoin{width:84px;height:84px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:700 38px Fredoka;color:#1d1a2f;box-shadow:0 7px 0 #d9a400,inset 0 0 0 8px #ffe17a;animation:spinc 6s ease-in-out infinite}
+@keyframes spinc{0%,80%,100%{transform:rotateY(0)}90%{transform:rotateY(180deg)}}
+.coinhero b{font:700 46px/1 Fredoka;display:block}.coinhero small{color:var(--mute);font:600 15px Fredoka}
+.rready{display:grid;gap:14px}
+.rr{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:26px;background:linear-gradient(135deg,#ffcf3f,#ff8fc7);color:#1d1a2f;box-shadow:0 7px 0 #d97aa8}
+.rr .gift{width:74px;animation:shake 1.6s ease-in-out infinite}
+@keyframes shake{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}85%{transform:rotate(-6deg)}90%{transform:rotate(6deg)}}
+.rr b{font:700 22px/1.15 Fredoka;display:block}.rr small{font:700 13px Fredoka}
+.rr .pill{margin-top:8px}
+.rlist{display:grid;gap:12px}
+.rs{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:22px;background:var(--card);box-shadow:0 5px 0 var(--edge)}
+.rs .ph{width:58px;height:58px;border-radius:16px;background:var(--bg) center/cover;display:grid;place-items:center}
+.rs b{font:700 17px Fredoka;display:block}
+.rbar{height:12px;border-radius:7px;background:var(--bg);overflow:hidden;margin:6px 0 4px}.rbar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--sun));border-radius:7px}
+.rs small{color:var(--mute);font-size:13px}
+.rs .x{border:0;background:none;color:var(--mute);font-size:22px;width:40px;height:40px}
+.radd{padding:18px;display:grid;gap:10px}.radd h3{margin:0;font-size:21px}
+.radd input{height:48px;border-radius:14px;border:2px solid var(--edge);background:var(--bg);padding:0 12px;font:600 16px Nunito;color:var(--ink)}
+.claimed{display:flex;gap:8px;flex-wrap:wrap}.claimed span{padding:6px 12px;border-radius:16px;background:var(--card);box-shadow:0 3px 0 var(--edge);font:600 14px Fredoka}
+</style>
+<section class="wrap shopv">
+  <h2>Reward shop</h2>
+  <div class="coinhero"><div class="bigcoin">₹</div><div><b id="coinN">0</b><small>coins to spend · 1 XP = 1 coin</small></div></div>
+  <div class="rready" id="rReady"></div>
+  <h3 style="margin:0;font-size:22px">Saving up for</h3>
+  <div class="rlist" id="shop"></div>
+  <div class="card radd"><h3>Add a treat you really want</h3><input id="rwIn" placeholder="e.g. Bubble tea, new headphones, a spa day" autocomplete="off" aria-label="Reward"><input id="rwCost" type="number" min="10" step="10" inputmode="numeric" placeholder="Cost in coins, e.g. 300" aria-label="Cost in coins"><div class="mrow" id="rwMedia"></div>
+    <div class="trow" style="margin:0"><button class="tbtn press" id="rwPic">+ Picture of it</button><button class="tbtn go press" id="rwAdd">Add to shop</button></div></div>
+  <h3 style="margin:0;font-size:22px">Treats you earned</h3>
+  <div class="claimed" id="rClaimed"></div>
+</section>
+</div>
 
 <div id="vJ">
 <style>
@@ -487,21 +567,6 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;bor
 .shop li .x{background:none;border:0;font-size:18px;color:var(--mute);min-width:40px}
 .shop li small{display:block;font-size:12px;color:var(--mute)}
 </style>
-<section class="wins" data-wrap>
-  <div class="wrap grid2">
-    <div class="card" data-w="today:wins">
-      <h2>Wins wall</h2>
-      <form class="addrow" id="winForm"><input id="winIn" placeholder="A win, big or tiny" autocomplete="off" aria-label="New win"><button type="submit">Pin it</button></form>
-      <div class="wall" id="wall"></div>
-    </div>
-    <div class="card" data-w="today:shop">
-      <h2>Reward shop</h2>
-      <div class="coins"><span class="coin">₹</span><span id="coinN">0</span> coins to spend</div>
-      <form class="addrow" id="rwForm"><input id="rwIn" placeholder="Treat, e.g. bubble tea" autocomplete="off" aria-label="Reward name"><input class="sm" id="rwCost" type="number" min="10" step="10" placeholder="Cost" aria-label="Cost in coins"><button type="submit">Add</button></form>
-      <ul class="shop" id="shop"></ul>
-    </div>
-  </div>
-</section>
 
 <style>
 .hist{background:#1d1a2f;color:#fff4e0;padding:26px 0 34px;border-top:3px solid var(--edge)}
@@ -609,7 +674,7 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;bor
       <div class="crP"><small id="crLabel"></small><p id="crText"></p>
         <div class="crBar"><i id="crBarI"></i></div>
         <div class="trow"><span class="crClock" id="crClock">1:00</span><button class="tbtn go press" id="crGo">Start timer</button><button class="tbtn press" id="crNew" aria-label="New prompt">New prompt</button></div></div>
-      <div id="crPad"><div class="pens" id="crPens"></div><canvas id="crCanvas"></canvas><div class="trow"><button class="tbtn press" id="crTally">+1 thing</button><button class="tbtn press" id="crClear">Clear</button></div><p class="mini">Drawings aren't saved. Screenshot the ones you love.</p></div>
+      <div id="crPad"><div class="pens" id="crPens"></div><canvas id="crCanvas"></canvas><div class="trow"><button class="tbtn press" id="crTally">+1 thing</button><button class="tbtn press" id="crClear">Clear</button></div><p class="mini">Your drawing is saved when you tap Done.</p></div>
       <div id="crWrite"><textarea id="crTxt" class="crT" placeholder="Write here…" aria-label="Your writing"></textarea></div>
       <div class="trow"><button class="tbtn go press" id="crSave">Done! Save it</button></div>
       <p class="mini" id="crCount"></p><div id="crList"></div></div></div>
@@ -628,12 +693,12 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;bor
     <div class="card tool wide" id="woCard" data-w="tools:woCard" style="--c:#ff9f8f"><h2 id="woTitle">Today's workout</h2><div class="in" id="wo"></div></div>
     <div class="card tool" id="bodyCard" data-w="tools:bodyCard" style="--c:#ffd9a8"><h2>Body log</h2><div class="in">
       <div class="bl"><label>Weight (kg)<input type="number" step="0.1" inputmode="decimal" id="bWeight"></label><label>Waist (cm)<input type="number" step="0.5" inputmode="decimal" id="bWaist"></label><label>Thigh (cm)<input type="number" step="0.5" inputmode="decimal" id="bThigh"></label><label>Arm (cm)<input type="number" step="0.5" inputmode="decimal" id="bArm"></label></div>
-      <p class="mini" id="bodyDelta">Log once a week, same time, before breakfast.</p></div></div>
+      <p class="mini" id="bodyDelta">Log once a week, same time, before breakfast.</p><div class="lab">Progress photos</div><div class="picstrip" id="bodyPics"></div><button class="tbtn press" id="bodyPic">+ Progress photo</button></div></div>
     <div class="card tool" id="waterCard" data-w="tools:waterCard" style="--c:#9fd0ff"><h2>Water</h2><div class="in">
       <div id="glasses"></div><div class="wnum" id="wNum">0 of 8 glasses</div>
       <div class="trow" style="justify-content:center"><button class="tbtn press" id="gMinus" aria-label="Remove a glass">−</button><button class="tbtn go press" id="gPlus">+ Glass</button></div></div></div>
     <div class="card tool wide" id="gutCard" data-w="tools:gutCard" style="--c:#cfe9a8"><h2>Food and gut</h2><div class="in">
-      <form class="addrow" id="mealForm"><input id="mealIn" placeholder="What did you eat?" autocomplete="off" aria-label="Meal"><button type="submit">Add</button></form>
+      <form class="addrow" id="mealForm"><input id="mealIn" placeholder="What did you eat?" autocomplete="off" aria-label="Meal"><button type="button" class="camb" id="mealPic" aria-label="Add a meal photo"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="#fff" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="#9fd0ff" stroke="#1d1a2f" stroke-width="2"/></svg></button><button type="submit">Add</button></form><div class="mrow" id="mealPendBox"></div>
       <div class="tags" id="mealTags"></div>
       <ul id="meals"></ul>
       <div class="lab">How does your tummy feel today?</div>
@@ -643,7 +708,7 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;bor
       <div class="lab" style="margin-top:0">How is your skin today?</div>
       <div class="dots" id="skinR" style="--k:var(--pink)"></div>
       <div class="lab">Routine</div>
-      <div class="routine" id="routine"></div></div></div>
+      <div class="routine" id="routine"></div><div class="lab">Skin photos</div><div class="picstrip" id="skinPics"></div><button class="tbtn press" id="skinPic">+ Today's skin photo</button></div></div>
   </div>
 </section>
 </div>
@@ -704,7 +769,41 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;bor
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:60;background:#1d1a2f;color:var(--sun);border:3px solid var(--sun);border-radius:18px;padding:12px 20px;font:700 18px Fredoka;transition:transform .35s cubic-bezier(.3,1.5,.5,1);text-align:center;max-width:90vw}
 #toast.show{transform:translate(-50%,0);opacity:1}
 </style>
-<div id="toast" role="status"></div>
+<div id="toast" role="status"></div><style>
+.ov{position:fixed;inset:0;z-index:80;background:#120f22e6;display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.lbx img,.lbx video{max-width:100%;max-height:78vh;border-radius:18px;display:block;margin:auto}
+.ovx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;font:700 22px Fredoka;color:#1d1a2f}
+.memo{width:min(100%,460px);background:var(--card);border-radius:30px;padding:22px;display:grid;gap:12px;text-align:center;animation:rise .4s cubic-bezier(.3,1.3,.5,1)}
+.memo svg.st{width:70px;margin:-60px auto 0}
+.memo b{font:700 24px/1.25 Fredoka}.memo small{color:var(--mute)}
+.memo .mrow{justify-content:center}
+.giftbox{width:180px;margin:0 auto}.giftbox .lid{transform-box:fill-box;transform-origin:center bottom}
+.giftbox.open .lid{animation:lidoff .8s cubic-bezier(.3,1.3,.5,1) forwards}
+@keyframes lidoff{to{transform:translate(40px,-120px) rotate(35deg);opacity:0}}
+.giftbox.open .glow{animation:glow 1s ease-out forwards}@keyframes glow{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1.3)}}
+.giftban{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:24px;background:linear-gradient(135deg,#ffcf3f,#ff8fc7);color:#1d1a2f;text-decoration:none;box-shadow:0 7px 0 #d97aa8}
+.giftban svg{width:58px;flex:none;animation:shake 1.6s ease-in-out infinite}
+.giftban b{font:700 19px/1.2 Fredoka;display:block}.giftban small{font:700 13px Fredoka}
+.jarmini{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink)}
+.jarmini svg{width:74px;flex:none}
+.jarmini b{font:700 21px Fredoka;display:block}.jarmini small{color:var(--mute)}
+.ents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ent{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:26px;text-decoration:none;color:#1d1a2f;background:var(--c);box-shadow:0 7px 0 color-mix(in srgb,var(--c) 55%,#1d1a2f)}
+.ent svg{width:48px}.ent b{font:700 19px Fredoka}.ent small{font:600 13px Nunito}
+.dcard.ph{background-size:cover!important;background-position:center!important}
+.moments .mrow{gap:10px}.moments .mthumb,.moments .addm{width:calc(33.3% - 8px);height:auto;aspect-ratio:1}
+.meal-ph{width:44px!important;height:44px!important;border-radius:10px!important}
+.camb{width:48px;height:48px;border-radius:14px;border:0;background:var(--sky);display:grid;place-items:center;flex:none;box-shadow:0 4px 0 #2c62c9}
+.camb svg{width:24px}
+.picstrip{display:flex;gap:10px;overflow-x:auto;padding:6px 0 4px}
+.picstrip figure{margin:0;flex:none;text-align:center;font-size:12px;color:var(--mute)}
+.picstrip figure .mthumb{width:96px;height:120px}
+</style>
+<div class="ov lbx" id="lbx" hidden><button class="ovx" id="lbxX" aria-label="Close">×</button><div id="lbxIn"></div></div>
+<div class="ov" id="memoOv" hidden><div class="memo" id="memo"></div></div>
+<div class="ov" id="giftOv" hidden><div class="memo" id="giftIn"></div></div>
+
 <style>
 .sheet{position:fixed;inset:0;z-index:70;background:#1d1a2fb3;display:grid;place-items:end center;padding:10px}
 .sheet[hidden]{display:none}
@@ -819,7 +918,7 @@ $('mood').innerHTML=MOODS.map(([id,l,c])=>`<button class="face" data-v="${id}" a
 ['energy','focus'].forEach(f=>$(f).innerHTML=[1,2,3,4,5].map(n=>`<button class="press" data-v="${n}" aria-label="${f} ${n} of 5">${n}</button>`).join(''));
 
 /* XP */
-function xpOf(d){return count(d)*10+noteCount(d)*5+(d.todos||[]).filter(t=>t.done).length*3+(d.mood?2:0)+(d.notes?.dice?.trim()?5:0)+(d.challenge?15:0)+(d.wins||[]).length*5+Math.floor((d.focusMin||0)*.4)+(d.breaths||0)*3+(d.memPlays||0)*3+Object.values(d.sets||{}).reduce((a,b)=>a+b,0)*2+(d.meals||[]).length*2+(typeof d.bloat==='number'?2:0)+(d.skin?2:0)+(d.creative||[]).length*10}
+function xpOf(d){return count(d)*10+noteCount(d)*5+(d.todos||[]).filter(t=>t.done).length*3+(d.mood?2:0)+(d.notes?.dice?.trim()?5:0)+(d.challenge?15:0)+(d.wins||[]).length*5+Math.floor((d.focusMin||0)*.4)+(d.breaths||0)*3+(d.memPlays||0)*3+Object.values(d.sets||{}).reduce((a,b)=>a+b,0)*2+(d.meals||[]).length*2+(typeof d.bloat==='number'?2:0)+(d.skin?2:0)+(d.creative||[]).length*10+(d.moments||[]).length*3}
 function totalXp(){return Object.values(days).reduce((a,d)=>a+xpOf(d),0)}
 function levelOf(xp){let l=1;while(xp>=50*l*l)l++;return l}
 function renderXp(fromUser){
@@ -828,17 +927,7 @@ function renderXp(fromUser){
   $('xpTxt').textContent=xp+' XP';$('xpBar').style.width=Math.round((xp-lo)/(hi-lo)*100)+'%';
   if(fromUser&&lastLv&&l>lastLv){toast('Level up! You are now a '+LV[Math.min(l-1,LV.length-1)]);burst(innerWidth/2,innerHeight/2,70)}
   lastLv=l;
-  $('coinN').textContent=Math.max(0,xp-(meta.spent||0));
-  renderShop();
-}
-function renderShop(){
-  const coins=totalXp()-(meta.spent||0),r=meta.rewards||[];
-  $('shop').innerHTML=r.length?r.map(x=>{const got=(meta.claims||[]).filter(c=>c.id===x.id).length;return `<li data-id="${esc(x.id)}"><span>${esc(x.n)}${got?`<small>Claimed ${got}×</small>`:''}</span><em>${+x.c}</em><button class="buy" ${coins<x.c?'disabled':''}>Claim</button><button class="x" aria-label="Remove reward">×</button></li>`}).join(''):'<li class="empty" style="border:0;background:none">Add treats you love. Earn coins from XP, then spend them guilt-free.</li>';
-}
-function renderWall(){
-  const all=Object.values(days).flatMap(d=>(d.wins||[]).map(w=>({...w,date:d.date}))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
-  const C=['#fff09a','#8fe3cc','#9fd0ff','#ffd9a8','#cfe9a8','#ffe17a'];
-  $('wall').innerHTML=all.length?all.slice(0,60).map((w,i)=>`<div class="win" style="--c:${C[i%6]};--r:${(i%5-2)*.8}deg" data-id="${esc(w.id)}" data-d="${esc(w.date)}">${esc(w.t)}<small>${esc(label(w.date))}</small><button aria-label="Remove win">×</button></div>`).join(''):'<p class="empty">Nothing pinned yet. Even "drank water" counts.</p>';
+  if(document.body.dataset.view==='shop')renderShop();renderGiftBan();renderJarMini();
 }
 function dayIdx(k){let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return h}
 function renderBoost(){
@@ -922,7 +1011,7 @@ function renderHist(){
 }
 function renderAll(force){
   $('dateLbl').textContent=label(cur);$('next').disabled=cur>=today();
-  renderHabits();renderFeel();renderTodos();renderNotes(force);renderHist();applySettings();renderBoost();renderWall();renderGoals();renderXp(false);if(document.body.dataset.view==='home')renderHome();if(document.body.dataset.view==='tools')renderTools();
+  renderHabits();renderFeel();renderTodos();renderNotes(force);renderHist();applySettings();renderBoost();renderWall();renderMoments();renderGoals();renderXp(false);if(document.body.dataset.view==='home')renderHome();if(document.body.dataset.view==='tools')renderTools();
   if(document.body.dataset.view==='insights')renderIns();
 }
 
@@ -973,13 +1062,6 @@ $('chDone').onclick=e=>{const d=get(cur);d.challenge=!d.challenge;if(d.challenge
 $('chSwap').onclick=()=>{const d=get(cur);d.chSwap=(d.chSwap||0)+1;$('chText').animate?.([{transform:'rotateX(90deg)'},{transform:'none'}],{duration:350});sfx('pop');renderBoost();save(cur)};
 $('qNew').onclick=()=>{sfx('pop');newQuote()};
 $('fNew').onclick=()=>{sfx('pop');newFact()};
-$('winForm').onsubmit=e=>{e.preventDefault();const v=$('winIn').value.trim();if(!v)return;const d=get(cur);d.wins=d.wins||[];d.wins.push({id:Date.now().toString(36),t:v});$('winIn').value='';
-  const[x,y]=at($('winIn'));burst(x,y,24);fx(x,y-30,'+5 XP');sfx('win');renderWall();renderXp(true);save(cur)};
-$('wall').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.closest('.win'),d=days[w.dataset.d];if(!d)return;d.wins=(d.wins||[]).filter(x=>x.id!==w.dataset.id);renderWall();renderXp(true);save(w.dataset.d)};
-$('rwForm').onsubmit=e=>{e.preventDefault();const n=$('rwIn').value.trim(),c=Math.max(10,Math.round(+$('rwCost').value||100));if(!n)return;meta.rewards=meta.rewards||[];meta.rewards.push({id:Date.now().toString(36),n,c});$('rwIn').value='';$('rwCost').value='';sfx('pop');renderShop();saveMeta()};
-$('shop').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const r=(meta.rewards||[]).find(x=>x.id===li.dataset.id);if(!r)return;
-  if(e.target.closest('.x')){meta.rewards=meta.rewards.filter(x=>x!==r);renderShop();saveMeta();return}
-  if(e.target.closest('.buy')&&totalXp()-(meta.spent||0)>=r.c){meta.spent=(meta.spent||0)+r.c;meta.claims=meta.claims||[];meta.claims.push({id:r.id,date:today()});const[x,y]=at(li);burst(x,y,60);sfx('win');toast('Enjoy your '+r.n+'! You earned it');renderXp(false);saveMeta()}};
 
 /* sound + haptics */
 
@@ -1174,6 +1256,7 @@ function renderBody(){
   const all=Object.values(days).filter(x=>x.body).sort((a,b)=>a.date<b.date?-1:1),out=[];
   for(const[,f,u] of BF){const e=all.filter(x=>x.body[f]>0);if(e.length>=2){const a=e[0].body[f],b=e[e.length-1].body[f],df=+(b-a).toFixed(1);out.push(`${f[0].toUpperCase()+f.slice(1)} ${df>0?'+':''}${df} ${u} since ${label(e[0].date)}`)}}
   $('bodyDelta').textContent=out.length?out.join(' · '):'Log once a week, same time, before breakfast. Changes show up here.';
+  renderPics('bodyPics','bodyPics','A photo every 2 weeks shows change the scale misses.');
 }
 BF.forEach(([id,f])=>$(id).onchange=()=>{const d=tdy();d.body=d.body||{};const v=parseFloat($(id).value);if(v>0)d.body[f]=v;else delete d.body[f];renderBody();sfx('pop');save(today())});
 
@@ -1188,18 +1271,18 @@ $('gMinus').onclick=()=>{const d=tdy();d.glasses=Math.max(0,(d.glasses||0)-1);re
 let selTags=new Set();
 function renderGut(){const d=tdy();
   $('mealTags').innerHTML=TAGS.map(t=>`<button type="button" class="${selTags.has(t)?'on':''}" data-t="${t}">${t}</button>`).join('');
-  $('meals').innerHTML=(d.meals||[]).map(m=>`<li data-id="${esc(m.id)}"><span>${esc(m.t)}</span>${(m.tags||[]).map(t=>`<em>${esc(t)}</em>`).join('')}<button aria-label="Remove meal">×</button></li>`).join('')||'<li class="empty">No meals logged today.</li>';
+  $('meals').innerHTML=(d.meals||[]).map(m=>`<li data-id="${esc(m.id)}">${m.m?thumb(m.m,'meal-ph'):''}<span>${esc(m.t)}</span>${(m.tags||[]).map(t=>`<em>${esc(t)}</em>`).join('')}<button aria-label="Remove meal">×</button></li>`).join('')||'<li class="empty">No meals logged today.</li>';
   $('bloat').innerHTML=BLOAT.map(([n,v])=>`<button class="${d.bloat===v?'on':''}" data-v="${v}">${n}</button>`).join('');
 }
 $('mealTags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;selTags.has(t)?selTags.delete(t):selTags.add(t);b.classList.toggle('on')};
-$('mealForm').onsubmit=e=>{e.preventDefault();const v=$('mealIn').value.trim();if(!v&&!selTags.size)return;const d=tdy();d.meals=d.meals||[];d.meals.push({id:Date.now().toString(36),t:v||[...selTags].join(', '),tags:[...selTags]});$('mealIn').value='';selTags=new Set();sfx('pop');renderGut();bump()};
-$('meals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,d=tdy();d.meals=(d.meals||[]).filter(m=>m.id!==id);renderGut();bump()};
+$('mealForm').onsubmit=e=>{e.preventDefault();const v=$('mealIn').value.trim();if(!v&&!selTags.size&&!mealPend)return;const d=tdy();d.meals=d.meals||[];d.meals.push({id:Date.now().toString(36),t:v||[...selTags].join(', ')||'Meal photo',tags:[...selTags],m:mealPend});mealPend=null;$('mealPendBox').innerHTML='';$('mealIn').value='';selTags=new Set();sfx('pop');renderGut();bump()};
+$('meals').onclick=e=>{const b=e.target.closest('button:not(.mthumb)');if(!b)return;const id=b.closest('li').dataset.id,d=tdy();d.meals=(d.meals||[]).filter(m=>m.id!==id);renderGut();bump()};
 $('bloat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=tdy(),v=+b.dataset.v;d.bloat=d.bloat===v?undefined:v;sfx('pop');renderGut();bump()};
 
 /* --- skin --- */
 function renderSkin(){const d=tdy();
   $('skinR').innerHTML=[1,2,3,4,5].map(n=>`<button class="press ${d.skin>=n?'on':''}" data-v="${n}" aria-label="Skin ${n} of 5">${n}</button>`).join('');
-  $('routine').innerHTML=ROUT.map(([id,n])=>`<button class="${d.routine?.[id]?'on':''}" data-r="${id}"><i></i>${n}</button>`).join('')}
+  $('routine').innerHTML=ROUT.map(([id,n])=>`<button class="${d.routine?.[id]?'on':''}" data-r="${id}"><i></i>${n}</button>`).join('');renderPics('skinPics','skinPics','One photo a week in the same light shows real change.')}
 $('skinR').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=tdy(),v=+b.dataset.v;d.skin=d.skin===v?0:v;sfx('pop');renderSkin();bump()};
 $('routine').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=tdy();d.routine=d.routine||{};d.routine[b.dataset.r]=!d.routine[b.dataset.r];sfx('pop');renderSkin();if(ROUT.every(r=>d.routine[r[0]]))autoTick('skincare','Full skincare done! Quest ticked');bump()};
 
@@ -1244,14 +1327,15 @@ $('crGo').onclick=()=>{if(ctime){clearInterval(ctime);ctime=null;$('crGo').textC
   ctime=setInterval(()=>{const l=Math.max(0,Math.round((end-Date.now())/1000));$('crClock').textContent=fmt(l);$('crBarI').style.width=(l/cp.time*100)+'%';
     if(!l){clearInterval(ctime);ctime=null;$('crGo').textContent='Start timer';sfx('win');toast("Time's up! Save what you made");$('creaCard').animate?.([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})}},250)};
 $('crTally').onclick=()=>{tally++;$('crTally').textContent=`+1 thing (${tally}/${cp.goal})`;const[x,y]=at($('crTally'));fx(x,y-30,tally+'!');sfx(tally===cp.goal?'win':'pop');if(tally===cp.goal)burst(x,y,40)};
-$('crSave').onclick=()=>{const txt=cp.draw?(tally?`Drew ${tally} things`:'Drawing done'):$('crTxt').value.trim();if(!cp.draw&&!txt){$('crTxt').focus();toast('Write something first');return}
-  const d=tdy();d.creative=d.creative||[];d.creative.push({id:Date.now().toString(36),type:cp.type,label:cp.label,prompt:cp.text,text:txt});
+$('crSave').onclick=async()=>{const txt=cp.draw?(tally?`Drew ${tally} things`:'Drawing done'):$('crTxt').value.trim();if(!cp.draw&&!txt){$('crTxt').focus();toast('Write something first');return}
+  let m=null;if(cp.draw){try{const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));if(blob)m=await putMedia(new File([blob],'drawing.jpg',{type:'image/jpeg'}))}catch(e){}}
+  const d=tdy();d.creative=d.creative||[];d.creative.push({id:Date.now().toString(36),type:cp.type,label:cp.label,prompt:cp.text,text:txt,m});
   clearInterval(ctime);ctime=null;const[x,y]=at($('crSave'));burst(x,y,50);fx(x,y-30,'+10 XP');sfx('win');
   autoTick('made','Creative quest ticked!');bump();newPrompt()};
 function renderCreations(){
   const all=Object.values(days).flatMap(d=>(d.creative||[]).map(c=>({...c,date:d.date}))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1));
   $('crCount').textContent=all.length?`${all.length} creation${all.length>1?'s':''} so far · ${(tdy().creative||[]).length} today`:'Your creations will collect here.';
-  $('crList').innerHTML=all.slice(0,8).map(c=>`<details class="crI"><summary><b>${esc(c.label)}</b> · ${esc(label(c.date))}<span>${esc(c.prompt)}</span></summary><p>${esc(c.text)}</p></details>`).join('');
+  $('crList').innerHTML=all.slice(0,8).map(c=>`<details class="crI"><summary><b>${esc(c.label)}</b> · ${esc(label(c.date))}<span>${esc(c.prompt)}</span></summary>${c.m?`<div class="mrow">${thumb(c.m,'big')}</div>`:''}<p>${esc(c.text)}</p></details>`).join('');
 }
 /* drawing pad */
 const cv=$('crCanvas'),cx=cv.getContext('2d');let pen='#1d1a2f',pw=4,drawing=false,lx=0,ly=0;
@@ -1270,7 +1354,7 @@ function renderTools(){drawTimer();if(!$('game').innerHTML)gameIntro();renderWor
 const DEF_S={name:'Pragati',theme:'auto',sound:true,vib:true,water:8,rem:[{on:true,t:'09:00'},{on:true,t:'14:00'},{on:true,t:'22:00'}],dream:{on:true,t:'08:00'},vis:{'home:mood':false,'home:water':false,'home:spark':false,'home:focus':false,'home:goals':false,'home:fact':false,'home:week':false,'today:boost':false}};
 function S(){const m=meta.settings||{};return {...DEF_S,...m,rem:m.rem||DEF_S.rem,dream:m.dream||DEF_S.dream,vis:{...DEF_S.vis,...(m.vis||{})}}}
 function setS(patch){meta.settings={...S(),...patch};saveMeta()}
-const WID=[['home:stats','Progress bubbles'],['home:dreams','Dream board'],['home:next','Up next quests'],['home:mood','Mood check'],['home:water','Water bottle'],['home:challenge','Mini challenge'],['home:spark','Creative spark'],['home:focus','Quick focus'],['home:goals','Goal rings'],['home:quote','Quote'],['home:fact','Fun fact'],['home:week','This week']];
+const WID=[['home:stats','Progress bubbles'],['home:gift','Reward ready banner'],['home:jar','Win jar'],['home:dreams','Dream board'],['home:next','Up next quests'],['home:mood','Mood check'],['home:water','Water bottle'],['home:challenge','Mini challenge'],['home:spark','Creative spark'],['home:focus','Quick focus'],['home:goals','Goal rings'],['home:quote','Quote'],['home:fact','Fun fact'],['home:week','This week']];
 const SECT=[['today:plant','Plant pet'],['today:vibe','Check-in'],['today:todo','To-do'],['today:notes','Journal'],['today:boost','Quote, fact and challenge']];
 const TLS=[['tools:creaCard','Creativity studio'],['tools:focusCard','Focus timer'],['tools:breathCard','Breathe'],['tools:gameCard','Brain games'],['tools:woCard','Workout'],['tools:bodyCard','Body log'],['tools:waterCard','Water'],['tools:gutCard','Food and gut'],['tools:skinCard','Skin']];
 const DCOL=['#ff5d47','#4d8bff','#2ec4a0','#a35cff','#ff8f3f','#e0498f'];
@@ -1297,13 +1381,13 @@ function renderMe(){
 }
 function renderDreamEditor(){
   const D=meta.dreams||[];
-  $('dreamList').innerHTML=D.length?D.map((x,i)=>`<div class="dr" data-i="${i}"><input class="t" data-f="t" value="${esc(x.t)}" placeholder="My dream, e.g. Buy a 2BHK for my family" aria-label="Dream"><input data-f="why" value="${esc(x.why||'')}" placeholder="Why it matters to me" aria-label="Why it matters"><input data-f="by" value="${esc(x.by||'')}" placeholder="By when? e.g. 2028" aria-label="By when"><div class="acts"><div class="swatch">${DCOL.map(c=>`<button style="background:${c}" class="${(x.c||DCOL[i%6])===c?'on':''}" data-c="${c}" aria-label="Colour"></button>`).join('')}</div><button data-del="1">Remove</button></div></div>`).join(''):'<p class="mini">No dreams yet. Add your first one. Big or small, it counts.</p>';
+  $('dreamList').innerHTML=D.length?D.map((x,i)=>`<div class="dr" data-i="${i}"><input class="t" data-f="t" value="${esc(x.t)}" placeholder="My dream, e.g. Buy a 2BHK for my family" aria-label="Dream"><input data-f="why" value="${esc(x.why||'')}" placeholder="Why it matters to me" aria-label="Why it matters"><input data-f="by" value="${esc(x.by||'')}" placeholder="By when? e.g. 2028" aria-label="By when"><div class="mrow">${x.img?`<span class="mx">${thumb(x.img)}<button class="rm" data-rmimg="1" aria-label="Remove photo">×</button></span>`:''}<button class="addm" data-img="1">${x.img?'Change photo':'+ Vision photo'}</button></div><div class="acts"><div class="swatch">${DCOL.map(c=>`<button style="background:${c}" class="${(x.c||DCOL[i%6])===c?'on':''}" data-c="${c}" aria-label="Colour"></button>`).join('')}</div><button data-del="1">Remove</button></div></div>`).join(''):'<p class="mini">No dreams yet. Add your first one. Big or small, it counts.</p>';
 }
 $('dreamAdd').onclick=()=>{meta.dreams=meta.dreams||[];meta.dreams.push({id:Date.now().toString(36),t:'',why:'',by:'',c:DCOL[meta.dreams.length%6],since:today()});renderDreamEditor();$('dreamList').querySelector('.dr:last-child input')?.focus();sfx('pop')};
 $('dreamList').addEventListener('input',e=>{const r=e.target.closest('.dr');if(!r||!e.target.dataset.f)return;meta.dreams[+r.dataset.i][e.target.dataset.f]=e.target.value;saveMeta();renderHome()});
 $('dreamList').addEventListener('change',()=>setupNotifs());
 $('dreamList').onclick=e=>{const r=e.target.closest('.dr');if(!r)return;const i=+r.dataset.i,b=e.target.closest('button');if(!b)return;
-  if(b.dataset.del){meta.dreams.splice(i,1);renderDreamEditor();saveMeta();setupNotifs();sfx('down')}else if(b.dataset.c){meta.dreams[i].c=b.dataset.c;renderDreamEditor();saveMeta();sfx('pop')}};
+  if(b.dataset.del){meta.dreams.splice(i,1);renderDreamEditor();saveMeta();setupNotifs();sfx('down')}else if(b.dataset.c){meta.dreams[i].c=b.dataset.c;renderDreamEditor();saveMeta();sfx('pop')}else if(b.dataset.img){pickMedia(m=>{meta.dreams[i].img=m;renderDreamEditor();saveMeta();renderHome()},'image/*')}else if(b.dataset.rmimg){delete meta.dreams[i].img;renderDreamEditor();saveMeta();renderHome()}};
 $('sName').oninput=()=>{setS({name:$('sName').value.trim()});renderHome()};
 $('sWater').onchange=()=>{const v=Math.min(16,Math.max(4,Math.round(+$('sWater').value||8)));setS({water:v});renderMe()};
 $('sTheme').onclick=e=>{const b=e.target.closest('button');if(!b)return;setS({theme:b.dataset.v});applySettings();renderMe();sfx('pop')};
@@ -1330,7 +1414,7 @@ function renderHome(){
   const D=(meta.dreams||[]).filter(x=>x.t);
   $('hDreamLine').textContent=D.length?'Remember why: '+D[dayIdx(today())%D.length].t:'Tap to add your dreams';
   $('hsDay').textContent=n+'/'+T;$('hsStreak').textContent=streakNow();$('hsLv').textContent=lv;$('hsXp').textContent=xp+' XP';
-  $('hDreams').innerHTML=D.map((x,i)=>{const c=x.c||DCOL[i%6],days2=x.since?Math.max(0,Math.round((parse(today())-parse(x.since))/864e5)):0;return `<div class="dcard" style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 60%,#1d1a2f))"><b>${esc(x.t)}</b>${x.why?`<p>Why: ${esc(x.why)}</p>`:''}<span class="by">${x.by?'By '+esc(x.by):'Working on it'}${days2?' · day '+(days2+1):''}</span></div>`}).join('')+`<a class="dcard add" href="#me">+ Add a dream</a>`;
+  $('hDreams').innerHTML=D.map((x,i)=>{const c=x.c||DCOL[i%6],days2=x.since?Math.max(0,Math.round((parse(today())-parse(x.since))/864e5)):0;return `<div class="dcard ${x.img?'ph':''}" ${x.img?`data-bgref="${esc(x.img.ref)}"`:''} style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 60%,#1d1a2f))"><b>${esc(x.t)}</b>${x.why?`<p>Why: ${esc(x.why)}</p>`:''}<span class="by">${x.by?'By '+esc(x.by):'Working on it'}${days2?' · day '+(days2+1):''}</span></div>`}).join('')+`<a class="dcard add" href="#me">+ Add a dream</a>`;
   const left=HABITS.filter(h=>!d.habits[h[0]]);
   $('hNext').innerHTML=left.length?left.map(([id,l,,ic,c])=>`<button class="nq" data-h="${id}" style="--c:${c}"><span class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></span>${esc(l)}</button>`).join(''):'<p class="alldone">All quests done today. Your plant is blooming!</p>';
   $('hMood').innerHTML=MOODS.map(([id,l,c])=>`<button class="face ${d.mood===id?'on':''}" data-v="${id}" aria-label="${l}">${faceSvg(id,c)}${l}</button>`).join('');
@@ -1355,6 +1439,99 @@ $('hFocus').onclick=()=>{openTool('focusCard');setTimeout(()=>{if(!tm.run){tm.le
 $('hGoals').onclick=e=>{const b=e.target.closest('.gmini');if(!b)return;const t=b.dataset.tool;if(t==='habits'){location.hash='#today';return}openTool(t)};
 $('hWeek').onclick=e=>{const b=e.target.closest('.wd');if(!b)return;location.hash='#today';setTimeout(()=>go(b.dataset.d),60)};
 
+/* ===== media: photos + videos ===== */
+const MEDIA={assets:null,urls:{}};
+(async()=>{try{MEDIA.assets=await window.claude?.use?.('assets')||null}catch(e){}})();
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('sprout-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbPut(k,b){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('m','readwrite');t.objectStore('m').put(b,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function idbGet(k){const db=await idb();return new Promise((res,rej)=>{const r=db.transaction('m').objectStore('m').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function shrink(f){if(!f.type.startsWith('image/')||/gif|svg/.test(f.type))return f;try{const bm=await createImageBitmap(f),sc=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.82))}catch(e){return f}}
+async function putMedia(f){
+  const kind=(f.type||'').startsWith('video/')?'video':'image',blob=kind==='image'?await shrink(f):f;
+  if(MEDIA.assets){if(blob.size>32*1024*1024)throw new Error('That video is too big. Keep it under 32 MB (about 30 seconds).');const r=await MEDIA.assets.upload(blob);MEDIA.urls['a:'+r.id]=r.url;return{ref:'a:'+r.id,kind}}
+  const k='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await idbPut(k,blob);return{ref:'l:'+k,kind}}
+async function mediaURL(ref){if(ref in MEDIA.urls)return MEDIA.urls[ref];let u='';try{if(ref.startsWith('a:'))u='/_blob/'+encodeURIComponent(ref.slice(2));else{const b=await idbGet(ref.slice(2));if(b)u=URL.createObjectURL(b)}}catch(e){}MEDIA.urls[ref]=u;return u}
+const thumb=(m,cls='')=>`<button class="mthumb ${cls}" data-ref="${esc(m.ref)}" data-kind="${m.kind==='video'?'video':'image'}" aria-label="Open ${m.kind==='video'?'video':'photo'}">${m.kind==='video'?'<span class="vplay">▶</span>':''}</button>`;
+let hyT;
+async function hydrate(){
+  for(const el of document.querySelectorAll('.mthumb:not([data-h])')){el.dataset.h=1;const u=await mediaURL(el.dataset.ref);if(!u){el.classList.add('missing');continue}
+    if(el.dataset.kind==='video'){const v=document.createElement('video');v.src=u+'#t=0.5';v.muted=true;v.playsInline=true;v.preload='metadata';el.prepend(v)}else el.style.backgroundImage=`url("${u}")`}
+  for(const el of document.querySelectorAll('[data-bgref]:not([data-h])')){el.dataset.h=1;const u=await mediaURL(el.dataset.bgref);if(u)el.style.backgroundImage=`linear-gradient(180deg,#0000 20%,#000b),url("${u}")`}
+}
+new MutationObserver(()=>{clearTimeout(hyT);hyT=setTimeout(hydrate,30)}).observe(document.body,{childList:true,subtree:true});
+const MI=document.createElement('input');MI.type='file';MI.hidden=true;document.body.appendChild(MI);let miCb=null;
+function pickMedia(cb,accept='image/*,video/*'){miCb=cb;MI.accept=accept;MI.value='';MI.click()}
+MI.onchange=async()=>{const f=MI.files[0],cb=miCb;miCb=null;if(!f||!cb)return;toast('Adding…');try{const m=await putMedia(f);cb(m);sfx('pop');toast(m.kind==='video'?'Video added':'Photo added')}catch(e){toast(e.message||'Could not add that file')}};
+document.addEventListener('click',async e=>{const t=e.target.closest('.mthumb');if(!t||t.closest('.mx .rm'))return;e.stopPropagation();e.preventDefault();const u=await mediaURL(t.dataset.ref);if(!u)return;
+  $('lbxIn').innerHTML='';const el=document.createElement(t.dataset.kind==='video'?'video':'img');el.src=u;if(el.tagName==='VIDEO'){el.controls=true;el.autoplay=true;el.playsInline=true}$('lbxIn').appendChild(el);$('lbx').hidden=false},true);
+const closeLbx=()=>{$('lbx').hidden=true;$('lbxIn').innerHTML=''};
+$('lbxX').onclick=closeLbx;$('lbx').onclick=e=>{if(e.target.id==='lbx')closeLbx()};
+const mPend=(arr,box)=>{$(box).innerHTML=arr.map((m,i)=>`<span class="mx">${thumb(m)}<button class="rm" data-i="${i}" aria-label="Remove">×</button></span>`).join('')};
+const CAM='<svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="#fff" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="#9fd0ff" stroke="#1d1a2f" stroke-width="2"/></svg>';
+
+/* ===== win jar ===== */
+const STARC=['#ffcf3f','#ff8fc7','#8fe3cc','#9fd0ff','#ff9f8f','#cfe9a8','#ffd9a8'];
+const starSvg=c=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" fill="${c}" stroke="#1d1a2f" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+let winPend=[],lastWin=null;
+const allWins=()=>Object.values(days).flatMap(d=>(d.wins||[]).map(w=>({...w,date:d.date}))).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1));
+function renderWall(){
+  const W=allWins(),n=W.length;
+  $('jarCount').textContent=n?n+' win'+(n>1?'s':''):'';
+  const show=W.slice(-63);
+  $('jarStars').innerHTML=show.map((w,i)=>{const row=Math.floor(i/6),col=i%6,h=dayIdx(w.id);return `<button data-id="${esc(w.id)}" data-d="${esc(w.date)}" class="${w.id===lastWin?'drop':''}" style="left:${2+col*15.5+(row%2)*6+(h%5)}%;bottom:${row*10+(h%4)}%;--r:${(h%60)-30}deg" aria-label="Open win: ${esc(w.t)}">${starSvg(STARC[h%7])}</button>`}).join('')+(n?'':'<div class="jempty">Empty for now. Your first win goes here.</div>');
+  lastWin=null;
+  $('wall').innerHTML=n?W.slice().reverse().map(w=>`<button class="wl" data-id="${esc(w.id)}" data-d="${esc(w.date)}"><small>${esc(label(w.date))}</small><b>${esc(w.t)}</b>${(w.m||[]).length?`<span class="mrow">${w.m.map(m=>thumb(m)).join('')}</span>`:''}</button>`).join(''):'<p class="mini">No wins yet. Add one above.</p>';
+  mPend(winPend,'winMedia');renderJarMini();
+}
+function openWin(id,k,surprise){const d=days[k],w=(d?.wins||[]).find(x=>x.id===id);if(!w)return;const h=dayIdx(w.id);
+  $('memo').innerHTML=`${starSvg(STARC[h%7]).replace('<svg','<svg class="st"')}<small>${surprise?'From your jar · ':''}${esc(label(k))}</small><b>${esc(w.t)}</b>${(w.m||[]).length?`<div class="mrow">${w.m.map(m=>thumb(m,'big')).join('')}</div>`:''}<div class="trow" style="justify-content:center"><button class="pill" id="memoClose">Close</button><button class="tbtn press" id="memoDel">Remove</button></div>`;
+  $('memoOv').hidden=false;$('memoClose').onclick=()=>$('memoOv').hidden=true;
+  $('memoDel').onclick=()=>{d.wins=d.wins.filter(x=>x.id!==id);$('memoOv').hidden=true;renderWall();renderXp(false);save(k);sfx('down')};
+  if(surprise){burst(innerWidth/2,innerHeight/3,30);sfx('win')}}
+$('memoOv').onclick=e=>{if(e.target.id==='memoOv')$('memoOv').hidden=true};
+$('jarStars').onclick=e=>{const b=e.target.closest('button');if(b){sfx('pop');openWin(b.dataset.id,b.dataset.d)}};
+$('wall').onclick=e=>{const b=e.target.closest('.wl');if(b)openWin(b.dataset.id,b.dataset.d)};
+$('jarPull').onclick=()=>{const W=allWins();if(!W.length){toast('Add your first win below');return}const w=W[Math.floor(Math.random()*W.length)];openWin(w.id,w.date,true)};
+$('winPic').onclick=()=>pickMedia(m=>{winPend.push(m);mPend(winPend,'winMedia')});
+$('winMedia').onclick=e=>{const b=e.target.closest('.rm');if(!b)return;winPend.splice(+b.dataset.i,1);mPend(winPend,'winMedia')};
+$('winAdd').onclick=()=>{const v=$('winIn').value.trim();if(!v&&!winPend.length){$('winIn').focus();return}const d=tdy();d.wins=d.wins||[];const id=Date.now().toString(36);d.wins.push({id,t:v||'A moment worth keeping',m:winPend});winPend=[];$('winIn').value='';lastWin=id;
+  renderWall();const[x,y]=at($('jarStars'));burst(x,y,40);fx(x,y-60,'+5 XP');sfx('win');renderXp(true);save(today());scrollTo({top:0,behavior:'smooth'})};
+function renderJarMini(){if(!$('hJarN'))return;const n=allWins().length;$('hJarN').textContent=n?n+' win'+(n>1?'s':'')+' in your jar':'Your win jar is empty';}
+
+/* ===== reward shop ===== */
+let rwPend=null;
+const GIFT=`<svg viewBox="0 0 120 120" class="gift"><circle class="glow" cx="60" cy="60" r="56" fill="#fff6" opacity="0"/><rect x="18" y="52" width="84" height="56" rx="8" fill="#ff5d47" stroke="#1d1a2f" stroke-width="4"/><rect x="54" y="52" width="12" height="56" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="3"/><g class="lid"><rect x="12" y="36" width="96" height="20" rx="6" fill="#ff7a66" stroke="#1d1a2f" stroke-width="4"/><rect x="54" y="36" width="12" height="20" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="3"/><path d="M60 36c-6-18-30-18-26-4 2 6 18 6 26 4zM60 36c6-18 30-18 26-4-2 6-18 6-26 4z" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="3.5" stroke-linejoin="round"/></g></svg>`;
+const coins=()=>Math.max(0,totalXp()-(meta.spent||0));
+function renderShop(){
+  const c=coins(),R=meta.rewards||[];$('coinN').textContent=c;
+  const ready=R.filter(r=>c>=r.c),saving=R.filter(r=>c<r.c);
+  $('rReady').innerHTML=ready.map(r=>`<div class="rr" data-id="${esc(r.id)}">${GIFT}<div><small>Ready to claim!</small><b>${esc(r.n)}</b><button class="pill claim">Open it · ${r.c} coins</button></div></div>`).join('');
+  $('shop').innerHTML=saving.length?saving.map(r=>`<div class="rs" data-id="${esc(r.id)}"><span class="ph">${r.img?thumb(r.img):GIFT.replace('class="gift"','width="34"')}</span><div><b>${esc(r.n)}</b><div class="rbar"><i style="width:${Math.min(100,c/r.c*100)}%"></i></div><small>${c} / ${r.c} coins · ${r.c-c} to go</small></div><button class="x" aria-label="Remove reward">×</button></div>`).join(''):(R.length?'<p class="mini">Everything is ready to claim. Add a bigger dream treat?</p>':'<p class="mini">Nothing yet. Add a treat below. Pick something you truly want, so it pulls you forward.</p>');
+  $('rClaimed').innerHTML=(meta.claims||[]).slice().reverse().map(x=>{const r=R.find(y=>y.id===x.id)||{n:x.n||'A treat'};return `<span>${esc(r.n)} · ${esc(label(x.date))}</span>`}).join('')||'<p class="mini" style="margin:0">Your claimed treats will show here.</p>';
+  $('rwMedia').innerHTML=rwPend?`<span class="mx">${thumb(rwPend)}<button class="rm" aria-label="Remove">×</button></span>`:'';
+  renderGiftBan();
+}
+function renderGiftBan(){const box=$('hGift');if(!box)return;const c=coins(),r=(meta.rewards||[]).find(x=>c>=x.c);
+  box.innerHTML=r?`<a class="giftban" href="#shop">${GIFT}<span><small>A reward is ready!</small><b>${esc(r.n)}</b></span></a>`:'';box.style.display=r?'':'none'}
+$('rwPic').onclick=()=>pickMedia(m=>{rwPend=m;renderShop()},'image/*');
+$('rwMedia').onclick=e=>{if(e.target.closest('.rm')){rwPend=null;renderShop()}};
+$('rwAdd').onclick=()=>{const n=$('rwIn').value.trim(),c=Math.max(10,Math.round(+$('rwCost').value||0));if(!n){$('rwIn').focus();return}if(!+$('rwCost').value){$('rwCost').focus();toast('Set a price in coins');return}
+  meta.rewards=meta.rewards||[];meta.rewards.push({id:Date.now().toString(36),n,c,img:rwPend});rwPend=null;$('rwIn').value='';$('rwCost').value='';sfx('pop');renderShop();saveMeta()};
+$('shop').onclick=e=>{const li=e.target.closest('.rs');if(!li||!e.target.closest('.x'))return;meta.rewards=(meta.rewards||[]).filter(x=>x.id!==li.dataset.id);renderShop();saveMeta()};
+$('rReady').onclick=e=>{const li=e.target.closest('.rr');if(!li||!e.target.closest('.claim'))return;const r=(meta.rewards||[]).find(x=>x.id===li.dataset.id);if(!r||coins()<r.c)return;
+  meta.spent=(meta.spent||0)+r.c;meta.claims=meta.claims||[];meta.claims.push({id:r.id,n:r.n,date:today()});saveMeta();
+  $('giftIn').innerHTML=`<div class="giftbox">${GIFT}</div><small>You earned it</small><b>Enjoy your ${esc(r.n)}!</b>${r.img?`<div class="mrow">${thumb(r.img,'big')}</div>`:''}<p class="mini">Hard work, rewarded. Go treat yourself.</p><div class="trow" style="justify-content:center"><button class="pill" id="giftClose">Yay!</button></div>`;
+  $('giftOv').hidden=false;setTimeout(()=>{$('giftIn').querySelector('.giftbox').classList.add('open');burst(innerWidth/2,innerHeight/2-60,100);sfx('win')},350);
+  $('giftClose').onclick=()=>{$('giftOv').hidden=true;renderShop();renderXp(false)}};
+
+/* ===== photos in tools, journal, dreams ===== */
+let mealPend=null;
+function renderMoments(){const d=get(cur),M=d.moments||[];
+  $('momGrid').innerHTML=M.map((m,i)=>`<span class="mx" style="width:calc(33.3% - 8px)">${thumb(m)}<button class="rm" data-i="${i}" aria-label="Remove">×</button></span>`).join('')+`<button class="addm" id="momAdd">+ Photo<br>or video</button>`;
+  $('momGrid').querySelectorAll('.mx .mthumb').forEach(t=>{t.style.width='100%';t.style.height='auto';t.style.aspectRatio='1'})}
+function renderPics(box,key,label2){const all=Object.values(days).filter(d=>(d[key]||[]).length).sort((a,b)=>a.date<b.date?-1:1).flatMap(d=>d[key].map(m=>({m,date:d.date})));
+  $(box).innerHTML=all.length?all.slice(-12).map(x=>`<figure>${thumb(x.m)}<figcaption>${esc(label(x.date))}</figcaption></figure>`).join(''):`<p class="mini" style="margin:0">${label2}</p>`}
+
 /* ===== organise layout ===== */
 const TGROUPS=[['Mind','Think, focus, create',[['creaCard','Create','#ff8fc7','brush'],['focusCard','Focus','#9fbfff','moon'],['breathCard','Breathe','#8fe3cc','leaf'],['gameCard','Brain games','#ffe17a','bulb']]],
   ['Body','Move and measure',[['woCard','Workout','#ff9f8f','dumb'],['bodyCard','Body log','#ffd9a8','heart'],['waterCard','Water','#9fd0ff','drop']]],
@@ -1367,19 +1544,19 @@ let toolOpen=null;
   const hi=document.querySelector('.hist');hi.style.borderRadius='28px';hi.style.margin='0 0 20px';vI.insertBefore(hi,top.nextSibling);
   // Me gets rewards (wins + shop)
   const me=document.querySelector('#vM .me'),dreams=$('setDreams');
-  const rw=document.createElement('div');rw.className='rewards';rw.innerHTML='<h3 class="mh">Rewards</h3>';
-  document.querySelectorAll('.wins .card').forEach(c=>rw.appendChild(c));document.querySelector('.wins').remove();
-  dreams.after(rw);rw.hidden=true;
+  const rw=document.createElement('div');rw.className='rewards';rw.innerHTML='<h3 class="mh">Celebrate</h3><div class="ents"><a class="ent" href="#wins" style="--c:#ffe17a">'+starSvg('#fff')+'<b>Win jar</b><small>Every win becomes a star</small></a><a class="ent" href="#shop" style="--c:#ff8fc7">'+GIFT.replace('class="gift"','')+'<b>Reward shop</b><small>Turn coins into treats</small></a></div>';
+  dreams.after(rw);
   const st=document.createElement('h3');st.className='mh';st.textContent='Settings';rw.after(st);
   // settings cards become fold-out sections
   document.querySelectorAll('#vM .set').forEach(c=>{if(c===dreams)return;const d=document.createElement('details');d.className='card set fold';const h=c.querySelector('h3');const sm=document.createElement('summary');sm.appendChild(h);d.appendChild(sm);while(c.firstChild)d.appendChild(c.firstChild);c.replaceWith(d)});
   // Today: check-in + to-do become simple sections; journal becomes tabbed
   const notes=document.querySelector('.notes');const jw=document.querySelector('[data-w="today:notes"]');
   const dice=$('diceBox');dice.classList.add('jpane');dice.dataset.j='dice';jw.querySelector('.qs').appendChild(dice);
+  const mo=document.createElement('div');mo.className='jpane moments card';mo.dataset.j='moments';mo.style.padding='16px';mo.innerHTML='<b style="font:700 19px Fredoka">Moments of the day</b><p class="mini" style="margin:2px 0 12px">Photos and short videos from this day.</p><div class="mrow" id="momGrid"></div>';jw.querySelector('.qs').appendChild(mo);
   jw.querySelectorAll('.note').forEach((n,i)=>{n.classList.add('jpane');n.dataset.j=QS[i][0]});
   jw.querySelector('h2').textContent='Journal';
   const tabs=document.createElement('div');tabs.className='jtabs row-x';tabs.id='jtabs';
-  tabs.innerHTML=[...QS.map(q=>[q[0],q[1].replace('…','')]),['dice','Deep question']].map(([k,l],i)=>`<button data-j="${k}" class="${i?'':'on'}">${esc(l)}</button>`).join('');
+  tabs.innerHTML=[['moments','Moments'],...QS.map(q=>[q[0],q[1].replace('…','')]),['dice','Deep question']].map(([k,l],i)=>`<button data-j="${k}" class="${i?'':'on'}">${esc(l)}</button>`).join('');
   jw.insertBefore(tabs,jw.querySelector('.qs'));
   // tools launcher
   const tg=document.querySelector('#vT .tgrid'),L=document.createElement('div');L.id='launch';
@@ -1391,6 +1568,12 @@ let toolOpen=null;
 $('jtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('pop');showJ(b.dataset.j)};
 function showJ(k){document.querySelectorAll('#jtabs button').forEach(x=>x.classList.toggle('on',x.dataset.j===k));document.querySelectorAll('.jpane').forEach(p=>p.classList.toggle('show',p.dataset.j===k));const a=document.querySelector('.jpane.show textarea');}
 showJ(QS[0][0]);
+$('momGrid').onclick=e=>{const d=get(cur);if(e.target.closest('#momAdd')){const k=cur;pickMedia(m=>{const dd=get(k);dd.moments=dd.moments||[];dd.moments.push({id:Date.now().toString(36),...m});renderMoments();renderXp(true);save(k)});return}
+  const r=e.target.closest('.rm');if(r){d.moments.splice(+r.dataset.i,1);renderMoments();save(cur)}};
+$('skinPic').onclick=()=>pickMedia(m=>{const d=tdy();d.skinPics=d.skinPics||[];d.skinPics.push(m);renderSkin();save(today())},'image/*');
+$('bodyPic').onclick=()=>pickMedia(m=>{const d=tdy();d.bodyPics=d.bodyPics||[];d.bodyPics.push(m);renderBody();save(today())},'image/*');
+$('mealPic').onclick=()=>pickMedia(m=>{mealPend=m;$('mealPendBox').innerHTML=`<span class="mx">${thumb(m)}<button class="rm" aria-label="Remove">×</button></span>`},'image/*');
+$('mealPendBox').onclick=e=>{if(e.target.closest('.rm')){mealPend=null;$('mealPendBox').innerHTML=''}};
 function showTools(){
   document.querySelectorAll('#vT .tgrid>.tool').forEach(c=>c.classList.toggle('open',c.id===toolOpen));
   $('launch').hidden=!!toolOpen;$('tback').hidden=!toolOpen;document.querySelector('#vT .tools>h2').hidden=!!toolOpen;
@@ -1499,9 +1682,9 @@ const ro=new ResizeObserver(()=>drawTrend());ro.observe($('trend'));
 $('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.r;document.querySelectorAll('#range button').forEach(x=>x.classList.toggle('on',x===b));renderIns()};
 
 /* routing */
-const VIEWS={'#home':'home','#today':'today','#journal':'today','#tools':'tools','#insights':'insights','#me':'me'};
-function route(){const v=VIEWS[location.hash]||'home';document.body.dataset.view=v;document.querySelectorAll('.bnav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
-  if(v==='home'){if(cur!==today()){cur=today();lastN=-1;renderAll(true)}renderHome()}if(v==='insights')renderIns();if(v==='tools'){renderTools();showTools()}if(v==='me')renderMe();scrollTo(0,0)}
+const VIEWS={'#wins':'wins','#shop':'shop','#home':'home','#today':'today','#journal':'today','#tools':'tools','#insights':'insights','#me':'me'};
+function route(){const v=VIEWS[location.hash]||'home';document.body.dataset.view=v;document.querySelectorAll('.bnav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===(v==='wins'||v==='shop'?'me':v)?'page':'false'));
+  if(v==='home'){if(cur!==today()){cur=today();lastN=-1;renderAll(true)}renderHome()}if(v==='insights')renderIns();if(v==='tools'){renderTools();showTools()}if(v==='me')renderMe();if(v==='wins')renderWall();if(v==='shop')renderShop();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 /* load */
