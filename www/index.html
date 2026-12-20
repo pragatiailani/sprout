@@ -1330,7 +1330,7 @@ function renderHome(){
   const D=(meta.dreams||[]).filter(x=>x.t);
   $('hDreamLine').textContent=D.length?'Remember why: '+D[dayIdx(today())%D.length].t:'Tap to add your dreams';
   $('hsDay').textContent=n+'/'+T;$('hsStreak').textContent=streakNow();$('hsLv').textContent=lv;$('hsXp').textContent=xp+' XP';
-  $('hDreams').innerHTML=D.map((x,i)=>{const c=x.c||DCOL[i%6],days2=x.since?Math.max(0,Math.round((parse(today())-parse(x.since))/864e5)):0;return `<div class="dcard" style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 60%,#1d1a2f))"><small>Dream ${i+1}</small><b>${esc(x.t)}</b>${x.why?`<p>Why: ${esc(x.why)}</p>`:''}<span class="by">${x.by?'By '+esc(x.by):'Working on it'}${days2?' · day '+(days2+1):''}</span></div>`}).join('')+`<a class="dcard add" href="#me">+ Add a dream</a>`;
+  $('hDreams').innerHTML=D.map((x,i)=>{const c=x.c||DCOL[i%6],days2=x.since?Math.max(0,Math.round((parse(today())-parse(x.since))/864e5)):0;return `<div class="dcard" style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 60%,#1d1a2f))"><b>${esc(x.t)}</b>${x.why?`<p>Why: ${esc(x.why)}</p>`:''}<span class="by">${x.by?'By '+esc(x.by):'Working on it'}${days2?' · day '+(days2+1):''}</span></div>`}).join('')+`<a class="dcard add" href="#me">+ Add a dream</a>`;
   const left=HABITS.filter(h=>!d.habits[h[0]]);
   $('hNext').innerHTML=left.length?left.map(([id,l,,ic,c])=>`<button class="nq" data-h="${id}" style="--c:${c}"><span class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></span>${esc(l)}</button>`).join(''):'<p class="alldone">All quests done today. Your plant is blooming!</p>';
   $('hMood').innerHTML=MOODS.map(([id,l,c])=>`<button class="face ${d.mood===id?'on':''}" data-v="${id}" aria-label="${l}">${faceSvg(id,c)}${l}</button>`).join('');
@@ -1369,7 +1369,7 @@ let toolOpen=null;
   const me=document.querySelector('#vM .me'),dreams=$('setDreams');
   const rw=document.createElement('div');rw.className='rewards';rw.innerHTML='<h3 class="mh">Rewards</h3>';
   document.querySelectorAll('.wins .card').forEach(c=>rw.appendChild(c));document.querySelector('.wins').remove();
-  dreams.after(rw);
+  dreams.after(rw);rw.hidden=true;
   const st=document.createElement('h3');st.className='mh';st.textContent='Settings';rw.after(st);
   // settings cards become fold-out sections
   document.querySelectorAll('#vM .set').forEach(c=>{if(c===dreams)return;const d=document.createElement('details');d.className='card set fold';const h=c.querySelector('h3');const sm=document.createElement('summary');sm.appendChild(h);d.appendChild(sm);while(c.firstChild)d.appendChild(c.firstChild);c.replaceWith(d)});
