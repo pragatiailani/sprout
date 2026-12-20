@@ -996,6 +996,7 @@ input:not([type=range]),textarea,select{border:1px solid var(--edge)!important;b
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.dgrid.one{grid-template-columns:1fr;margin-top:6px}
 .dgrid .minl{border-radius:14px;overflow:hidden;background:var(--edge)}.dgrid .minl img,.dgrid .minl video{display:block;width:100%;max-height:260px;object-fit:cover}
 .hplant{bottom:-14px!important}
+#gScrollQ{overflow:visible!important}
 </style>
 <script>
 {
@@ -1179,15 +1180,24 @@ function gardenSvg(){
   if(pod==='night')for(let x=30;x<W;x+=48)s+=`<circle class="ffly" cx="${x}" cy="${110+(x*7)%80}" r="1.8" fill="#FFF0B3" style="animation-delay:${-(x%9)*.4}s"/>`;
   return {svg:s,n,T,st,flowers:past.length,W};
 }
+function dayPlantSvg(k){
+  const T=HABITS.length||1,n=count(days[k]),st=stageFor(n,T),isT=k===today(),droop=isT&&n===0&&lastActive(k)>=2&&lastActive(k)<999;
+  return `<defs><radialGradient id="seed"><stop offset="0" stop-color="#8A5A2B"/><stop offset="1" stop-color="#4A2E17"/></radialGradient></defs>
+  <path d="${hillPath(400,190,8,30)}" fill="#A6E58A" opacity=".8"/><path d="${hillPath(400,230,5,90)}" fill="#6CCB5F"/>
+  <ellipse cx="200" cy="262" rx="120" ry="18" fill="#2FB45A"/><ellipse cx="200" cy="258" rx="62" ry="10" fill="#8a6a45" opacity=".35"/>
+  <g transform="translate(200 258) scale(2.45)">${plantDraw(st,speciesFor(k),droop)}</g>
+  <g transform="translate(300 252)"><path d="M0 0v-26" stroke="#B98A5E" stroke-width="3"/><rect x="-26" y="-40" width="52" height="16" rx="4" fill="#FFFFFF"/><text x="0" y="-28.5" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="800" font-size="9" fill="#1E5B34">${isT?'Today':parse(k).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</text></g>
+  ${isT&&n>=Math.ceil(T/3)?butterfly(110,120,1,'#FF9EC0','#FFE07A'):''}`;
+}
 function renderPlant(){
-  const {svg,n,T,st,flowers,W}=gardenSvg();
-  for(const [id,sc] of [['plant','gScrollQ'],['homePlant','gScrollH']]){const el=$(id),box=$(sc),atEnd=!box.dataset.init||box.scrollLeft+box.clientWidth>=box.scrollWidth-40;
-    el.setAttribute('viewBox',`0 0 ${W} 300`);el.style.width=(W/400*(id==='homePlant'?135:100))+'%';el.innerHTML=svg;if(atEnd)requestAnimationFrame(()=>{box.scrollLeft=box.scrollWidth;box.dataset.init=1})}
-  const left=T-n,g=flowers?` · swipe to see ${flowers} past flower${flowers>1?'s':''}`:'';
-  const msg=n===0?["Plant today's seed",'Finish a quest and it sprouts'+g]:n<T?[STAGES[st],`${left} more quest${left>1?'s':''} to full bloom`+g]:['Full bloom!','Tonight it joins your garden'+g];
-  $('plantMsg').textContent=msg[0];$('plantSub').textContent=msg[1];
-  $('gHint').hidden=!flowers;
-  wilted=n===0&&lastActive(today())>=2&&lastActive(today())<999;lastN=st;
+  const {svg,W,flowers}=gardenSvg();
+  const el=$('homePlant'),box=$('gScrollH'),atEnd=!box.dataset.init||box.scrollLeft+box.clientWidth>=box.scrollWidth-40;
+  el.setAttribute('viewBox',`0 0 ${W} 300`);el.style.width=(W/400*135)+'%';el.innerHTML=svg;if(atEnd)requestAnimationFrame(()=>{box.scrollLeft=box.scrollWidth;box.dataset.init=1});
+  $('plant').setAttribute('viewBox','0 0 400 300');$('plant').style.width='100%';$('plant').innerHTML=dayPlantSvg(cur);
+  const T=HABITS.length||1,n=count(days[cur]),st=stageFor(n,T),left=T-n,isT=cur===today();
+  const msg=isT?(n===0?["Plant today's seed",'Finish a quest and it sprouts']:n<T?[STAGES[st],`${left} more quest${left>1?'s':''} to full bloom`]:['Full bloom!','Tonight it joins your garden']):[n===T?'Bloomed':STAGES[st],`${n} of ${T} quests done this day`];
+  $('plantMsg').textContent=msg[0];$('plantSub').textContent=msg[1];$('gHint').hidden=true;
+  wilted=n===0&&isT&&lastActive(today())>=2&&lastActive(today())<999;lastN=st;
 }
 function gardenTap(e,svgEl,wrap,bub){const gp=e.target.closest('.gp');if(gp){sfx('pop');openDay(gp.dataset.d);return}petTap(e,wrap,bub)}
 /* ===== a day's story ===== */
