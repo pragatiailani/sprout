@@ -271,7 +271,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
   <div class="greet"><small id="hDate"></small><h1 id="hHello">Hello</h1><p id="hSub"></p>
     <div class="hchips"><span id="hcStreak"></span><span id="hcLv"></span><a href="#me" aria-label="Settings">Settings</a></div></div>
   <svg class="hills" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 90 C80 40 160 60 230 80 S350 50 400 70 V200 H0z" fill="#A6E58A"/><path d="M0 130 C90 90 200 110 260 120 S360 100 400 110 V200 H0z" fill="#2FB45A"/></svg>
-  <div class="hplant" id="hPlantWrap"><div class="bubble" id="hBubble" role="status"></div><svg id="homePlant" viewBox="0 0 200 230" aria-label="Your plant pet"></svg></div>
+  <div class="hplant" id="hPlantWrap"><div class="bubble" id="hBubble" role="status"></div><div class="gscroll" id="gScrollH"><svg id="homePlant" viewBox="0 0 400 262" aria-label="Your garden. Tap a flower to see that day."></svg></div></div>
   <a class="dreamline" id="hDreamLine" href="#me"></a>
 </section>
 <div class="wrap hw">
@@ -470,7 +470,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
   </div>
   <div class="hero">
     <div class="card pot" id="pot" data-w="today:plant"><div class="bubble" id="bubble" role="status"></div>
-      <svg id="plant" viewBox="0 0 200 230" aria-label="Your plant"></svg>
+      <div class="gscroll" id="gScrollQ"><svg id="plant" viewBox="0 0 400 262" aria-label="Your garden. Tap a flower to see that day."></svg></div><small class="ghint" id="gHint" hidden>‹ Swipe the garden to see past days</small>
       <h3 id="plantMsg">Plant a seed</h3>
       <p id="plantSub">Tick a habit to make it grow</p>
     </div>
@@ -869,6 +869,7 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1A1D1A;bor
 </style>
 <div class="ov lbx" id="lbx" hidden><button class="ovx" id="lbxX" aria-label="Close">×</button><div id="lbxIn"></div></div>
 <div class="ov" id="memoOv" hidden><div class="memo" id="memo"></div></div>
+<div class="ov dayov" id="dayOv" hidden><div class="daysheet" id="dayIn"></div></div>
 <div class="ov" id="giftOv" hidden><div class="memo" id="giftIn"></div></div>
 
 <style>
@@ -972,6 +973,29 @@ input:not([type=range]),textarea,select{border:1px solid var(--edge)!important;b
 .wcard .wtxt small{color:var(--mute);font-weight:600}
 .memo .wcard{cursor:default;text-align:left;width:100%}
 .memo{gap:10px!important}
+.gscroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:100%}
+.gscroll::-webkit-scrollbar{display:none}
+.gscroll svg{display:block;height:auto;max-width:none!important;min-width:100%}
+.gp{cursor:pointer}
+.ghint{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.dayov{place-items:end center!important;padding:0!important}
+.daysheet{position:relative;width:min(100%,560px);max-height:90vh;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));display:grid;gap:16px;animation:rise .35s cubic-bezier(.3,1.2,.5,1)}
+.daysheet .ovx{position:absolute;top:12px;right:12px;width:40px;height:40px;background:var(--card);border:1px solid var(--edge);color:var(--ink)}
+.dhead{display:flex;gap:14px;align-items:center;padding-right:40px}
+.dplant{width:92px;height:auto;flex:none;background:linear-gradient(#DDF3FF,#E3F6DA);border-radius:22px;padding:6px}
+.dhead small{color:var(--mint);font-weight:800}.dhead h3{margin:2px 0 4px;font-size:20px!important}.dhead p{margin:0;color:var(--mute);font-weight:600}
+.dchips{display:flex;flex-wrap:wrap;gap:8px}
+.dchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--edge);font-size:13px;font-weight:700}
+.dchip.ok{background:#E3F6DA}
+.dsec{display:grid;gap:10px}.dsec h4{margin:0;font-size:15px;font-weight:800;color:var(--mute);text-transform:none}
+.dqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.dq{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--edge);font-size:13px;font-weight:700;color:var(--mute)}
+.dq i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--edge);flex:none;opacity:.6}.dq i svg{width:16px;height:16px}
+.dq.on{color:var(--ink)}.dq.on i{background:var(--c);opacity:1}
+.dnote{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--edge)}.dnote small{color:var(--mute);font-weight:700}.dnote p{margin:4px 0 0;white-space:pre-wrap}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.dgrid.one{grid-template-columns:1fr;margin-top:6px}
+.dgrid .minl{border-radius:14px;overflow:hidden;background:var(--edge)}.dgrid .minl img,.dgrid .minl video{display:block;width:100%;max-height:260px;object-fit:cover}
+.hplant{bottom:-14px!important}
 </style>
 <script>
 {
@@ -1129,43 +1153,80 @@ function plantDraw(st,[sp,c1,c2,v],droop){
   return g+`<g ${droop?`transform="rotate(22 0 ${-H*.6})"`:''}>${hd}</g>`;
 }
 function butterfly(x,y,s,c1,c2,cls){return `<g class="bfly ${cls||''}"><g transform="translate(${x} ${y}) scale(${s})"><g class="wl"><path d="M0 -1 C-6 -14 -20 -14 -19 -4 C-18 3 -8 3 0 0Z" fill="${c1}"/><path d="M0 1 C-5 3 -14 6 -12 13 C-9 17 -3 11 0 2Z" fill="${shade(c1,-.12)}"/><circle cx="-11" cy="-6" r="2.4" fill="${c2}"/><circle cx="-7" cy="8" r="1.4" fill="${c2}"/></g><g class="wr"><path d="M0 -1 C6 -14 20 -14 19 -4 C18 3 8 3 0 0Z" fill="${c1}"/><path d="M0 1 C5 3 14 6 12 13 C9 17 3 11 0 2Z" fill="${shade(c1,-.12)}"/><circle cx="11" cy="-6" r="2.4" fill="${c2}"/><circle cx="7" cy="8" r="1.4" fill="${c2}"/></g><ellipse cx="0" cy="1" rx="1.4" ry="7" fill="#2D2A32"/><path d="M-.5 -6 C-2 -10 -4 -11 -5 -12 M.5 -6 C2 -10 4 -11 5 -12" fill="none" stroke="#2D2A32" stroke-width=".7" stroke-linecap="round"/></g></g>`}
+function hillPath(W,y,amp,seed){let d=`M-10 ${y}`;for(let x=0;x<=W+200;x+=200){const a=amp*Math.sin((x+seed)/97),b=amp*Math.cos((x+seed)/71);d+=` S${x+100} ${y+a} ${x+200} ${y+b}`}return d+` V320 H-10z`}
 function gardenSvg(){
   syncHabits();const t=today(),T=HABITS.length||1,d=days[t]||{},n=count(d),st=stageFor(n,T),pod=partOfDay(),stk=streakNow();
-  const past=Object.keys(days).filter(k=>k<t&&count(days[k])>0).sort().reverse().slice(0,60);
-  let s=`<defs><filter id="wc" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter><radialGradient id="seed"><stop offset="0" stop-color="#8A5A2B"/><stop offset="1" stop-color="#4A2E17"/></radialGradient></defs>`;
-  s+=`<g><path d="M-10 130 C70 100 150 112 220 120 S340 98 410 110 V270 H-10z" fill="#A6E58A" opacity=".85"/><path d="M-10 165 C90 142 200 154 260 160 S360 146 410 152 V270 H-10z" fill="#6CCB5F" opacity=".9"/><path d="M-10 205 C100 190 220 198 300 200 S380 192 410 196 V270 H-10z" fill="#2FB45A"/></g>`;
-  // past days, oldest at the back
-  const rows=[];past.forEach((k,i)=>{const r=Math.floor(i/9);(rows[r]=rows[r]||[]).push([k,i%9])});
-  for(let r=rows.length-1;r>=0;r--){for(const [k,c] of rows[r]){const h=dayIdx(k),x=24+c*44+(r%2)*22+(h%11)-5,y=198-r*14-(h%5),sc=Math.max(.42,.82-r*.07),stp=stageFor(count(days[k]),T);
-    s+=`<g class="gp" data-d="${k}" transform="translate(${Math.min(392,x)} ${y}) scale(${sc})"><rect x="-12" y="-70" width="24" height="74" fill="transparent"/>${plantDraw(stp,speciesFor(k),false)}</g>`}}
-  // fence
-  s+=`<g opacity=".8"><path d="M6 250h388" stroke="#8a6a45" stroke-width="3"/>${[20,70,120,170,230,280,330,380].map(x=>`<path d="M${x} 256v-20l3-4 3 4v20z" fill="#FFE0C2" stroke="#8a6a45" stroke-width="1.5"/>`).join('')}</g>`;
-  // today's sprout, front and centre on its own plot
-  const droop=n===0&&lastActive(t)>=2&&lastActive(t)<999;
-  s+=`<g class="today" transform="translate(200 244) scale(2.3)"><ellipse cx="0" cy="3" rx="26" ry="6" fill="#8a6a45" opacity=".55"/><rect x="-14" y="-74" width="28" height="78" fill="transparent"/>${plantDraw(st,speciesFor(t),droop)}</g>`;
-  s+=`<g transform="translate(258 236)"><path d="M0 0v-26" stroke="#8a6a45" stroke-width="3"/><rect x="-18" y="-40" width="36" height="16" rx="3" fill="#FFE0C2" stroke="#8a6a45" stroke-width="1.5"/><text x="0" y="-28.5" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="800" font-size="9" fill="#5f4a32">Today</text></g>`;
-  if(n>=Math.ceil(T/3))s+=butterfly(110,118,1,'#FF9EC0','#FFE07A');
-  if(n>=Math.ceil(T*2/3))s+=butterfly(300,100,.85,'#B79CFF','#FFFFFF','b2');
-  if(n===T)s+=`<g class="bee"><g transform="translate(240 140)"><ellipse cx="-2" cy="-6" rx="4" ry="3" fill="#fff" opacity=".85"/><ellipse cx="2" cy="-6" rx="3.4" ry="2.6" fill="#fff" opacity=".7"/><ellipse rx="6.5" ry="4.8" fill="#FFCE3A"/><path d="M-1.5-4.6v9.2M2-4.4v8.8" stroke="#2D2A32" stroke-width="1.6"/><circle cx="5" cy="-1" r=".9" fill="#2D2A32"/></g></g>`;
-  if(stk>=3)s+=`<g transform="translate(360 96)"><ellipse rx="7" ry="5.5" fill="#4DA3FF" stroke="#1A1D1A" stroke-width=".8"/><circle cx="6" cy="-4" r="4" fill="#4DA3FF" stroke="#1A1D1A" stroke-width=".8"/><path d="M10-4l4 1-4 1" fill="#FFCE3A"/><circle cx="7" cy="-5" r=".9" fill="#1A1D1A"/></g>`;
-  if(stk>=7)s+=`<g transform="translate(46 238)"><ellipse rx="10" ry="7" fill="#d8c8b0" stroke="#1A1D1A" stroke-width=".8"/><circle cx="9" cy="-5" r="5.5" fill="#d8c8b0" stroke="#1A1D1A" stroke-width=".8"/><ellipse cx="8" cy="-14" rx="1.8" ry="6" fill="#d8c8b0" stroke="#1A1D1A" stroke-width=".7"/><ellipse cx="12" cy="-14" rx="1.8" ry="6" fill="#d8c8b0" stroke="#1A1D1A" stroke-width=".7"/><circle cx="11" cy="-6" r=".9" fill="#1A1D1A"/></g>`;
-  if(pod==='night')s+=Array.from({length:8},(_,i)=>`<circle class="ffly" cx="${30+i*48}" cy="${110+(i*37)%80}" r="1.8" fill="#FFF0B3" style="animation-delay:${-i*.7}s"/>`).join('');
-  return {svg:s,n,T,st,flowers:past.length};
+  const past=Object.keys(days).filter(k=>/^\d{4}-/.test(k)&&k<t&&count(days[k])>0).sort();
+  const GAP=40,W=Math.max(400,60+past.length*GAP+170);
+  let s=`<defs><radialGradient id="seed"><stop offset="0" stop-color="#8A5A2B"/><stop offset="1" stop-color="#4A2E17"/></radialGradient></defs>`;
+  s+=`<path d="${hillPath(W,128,10,0)}" fill="#A6E58A" opacity=".85"/><path d="${hillPath(W,164,8,60)}" fill="#6CCB5F" opacity=".9"/><path d="${hillPath(W,204,5,130)}" fill="#2FB45A"/>`;
+  // fence and month signs
+  s+=`<g opacity=".85"><path d="M0 250H${W}" stroke="#B98A5E" stroke-width="3"/>`;for(let x=20;x<W;x+=50)s+=`<path d="M${x} 256v-20l3-4 3 4v20z" fill="#FFE0C2" stroke="#B98A5E" stroke-width="1.5"/>`;s+='</g>';
+  let lastM='';past.forEach((k,i)=>{const m=k.slice(0,7);if(m!==lastM){lastM=m;const x=40+i*GAP;s+=`<g transform="translate(${x} 252)"><rect x="-18" y="-12" width="36" height="14" rx="4" fill="#FFFFFF" opacity=".9"/><text x="0" y="-2" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="800" font-size="8.5" fill="#1E5B34">${parse(k).toLocaleDateString(undefined,{month:'short'})}</text></g>`}});
+  // past days: alternate back and front rows
+  const items=past.map((k,i)=>({k,x:40+i*GAP,y:i%2?216:198,sc:i%2?1.12:.95}));
+  for(const it of items.filter(i=>i.y===198).concat(items.filter(i=>i.y===214))){const h=dayIdx(it.k);
+    s+=`<g class="gp" data-d="${it.k}" transform="translate(${it.x+(h%7)-3} ${it.y}) scale(${it.sc})"><rect x="-15" y="-74" width="30" height="78" fill="transparent"/>${plantDraw(stageFor(count(days[it.k]),T),speciesFor(it.k),false)}</g>`}
+  // today
+  const tx=W-80,droop=n===0&&lastActive(t)>=2&&lastActive(t)<999;
+  s+=`<g class="today gp" data-d="${t}" transform="translate(${tx} 244) scale(2.2)"><ellipse cx="0" cy="3" rx="26" ry="6" fill="#8a6a45" opacity=".4"/><rect x="-16" y="-74" width="32" height="78" fill="transparent"/>${plantDraw(st,speciesFor(t),droop)}</g>`;
+  s+=`<g transform="translate(${tx+52} 236)"><path d="M0 0v-26" stroke="#B98A5E" stroke-width="3"/><rect x="-18" y="-40" width="36" height="16" rx="4" fill="#FFFFFF"/><text x="0" y="-28.5" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="800" font-size="9" fill="#1E5B34">Today</text></g>`;
+  if(n>=Math.ceil(T/3))s+=butterfly(W-190,118,1,'#FF9EC0','#FFE07A');
+  if(n>=Math.ceil(T*2/3))s+=butterfly(W-60,96,.85,'#B79CFF','#FFFFFF','b2');
+  if(n===T)s+=`<g class="bee"><g transform="translate(${W-130} 140)"><ellipse cx="-2" cy="-6" rx="4" ry="3" fill="#fff" opacity=".85"/><ellipse rx="6.5" ry="4.8" fill="#FFCE3A"/><path d="M-1.5-4.6v9.2M2-4.4v8.8" stroke="#2D2A32" stroke-width="1.6"/><circle cx="5" cy="-1" r=".9" fill="#2D2A32"/></g></g>`;
+  if(stk>=3)s+=`<g transform="translate(${W-30} 150)"><ellipse rx="7" ry="5.5" fill="#4DA3FF"/><circle cx="6" cy="-4" r="4" fill="#4DA3FF"/><path d="M10-4l4 1-4 1" fill="#FFCE3A"/><circle cx="7" cy="-5" r=".9" fill="#1A1D1A"/></g>`;
+  if(stk>=7)s+=`<g transform="translate(${W-160} 238)"><ellipse rx="10" ry="7" fill="#E9DDCB"/><circle cx="9" cy="-5" r="5.5" fill="#E9DDCB"/><ellipse cx="8" cy="-14" rx="1.8" ry="6" fill="#E9DDCB"/><ellipse cx="12" cy="-14" rx="1.8" ry="6" fill="#E9DDCB"/><circle cx="11" cy="-6" r=".9" fill="#1A1D1A"/></g>`;
+  if(pod==='night')for(let x=30;x<W;x+=48)s+=`<circle class="ffly" cx="${x}" cy="${110+(x*7)%80}" r="1.8" fill="#FFF0B3" style="animation-delay:${-(x%9)*.4}s"/>`;
+  return {svg:s,n,T,st,flowers:past.length,W};
 }
 function renderPlant(){
-  const {svg,n,T,st,flowers}=gardenSvg();
-  for(const id of ['plant','homePlant']){$(id).setAttribute('viewBox','0 0 400 262');$(id).innerHTML=svg}
-  const left=T-n,g=flowers?` · ${flowers} flower${flowers>1?'s':''} in your garden`:'';
+  const {svg,n,T,st,flowers,W}=gardenSvg();
+  for(const [id,sc] of [['plant','gScrollQ'],['homePlant','gScrollH']]){const el=$(id),box=$(sc),atEnd=!box.dataset.init||box.scrollLeft+box.clientWidth>=box.scrollWidth-40;
+    el.setAttribute('viewBox',`0 0 ${W} 300`);el.style.width=(W/400*(id==='homePlant'?135:100))+'%';el.innerHTML=svg;if(atEnd)requestAnimationFrame(()=>{box.scrollLeft=box.scrollWidth;box.dataset.init=1})}
+  const left=T-n,g=flowers?` · swipe to see ${flowers} past flower${flowers>1?'s':''}`:'';
   const msg=n===0?["Plant today's seed",'Finish a quest and it sprouts'+g]:n<T?[STAGES[st],`${left} more quest${left>1?'s':''} to full bloom`+g]:['Full bloom!','Tonight it joins your garden'+g];
   $('plantMsg').textContent=msg[0];$('plantSub').textContent=msg[1];
+  $('gHint').hidden=!flowers;
   wilted=n===0&&lastActive(today())>=2&&lastActive(today())<999;lastN=st;
 }
-function gardenTap(e,svgEl,wrap,bub){
-  const gp=e.target.closest('.gp'),td=e.target.closest('.today'),b=bub;let txt='';
-  if(gp){const k=gp.dataset.d,c=count(days[k]),T=HABITS.length||1;txt=`${label(k)} · ${c} of ${T} quests · ${STAGES[stageFor(c,T)]}`}
-  else if(td){const n=count(tdy()),T=HABITS.length||1;txt=n===T?'Full bloom! Thank you for today.':n?`${STAGES[stageFor(n,T)]}. ${T-n} more quest${T-n>1?'s':''} and I bloom fully.`:'Finish one quest and I will sprout.'}
-  else{petTap(e,wrap,bub);return}
-  sfx('pop');b.textContent=txt;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2800);
+function gardenTap(e,svgEl,wrap,bub){const gp=e.target.closest('.gp');if(gp){sfx('pop');openDay(gp.dataset.d);return}petTap(e,wrap,bub)}
+/* ===== a day's story ===== */
+function openDay(k){
+  const d=days[k]||{date:k},T=HABITS.length||1,n=count(d),st=stageFor(n,T),dt=parse(k),isT=k===today();
+  const full=dt.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const verb=isT?(n===T?'In full bloom today':'Growing today'):n===T?'Bloomed':st>=4?'Flowered':st>=1?'Sprouted':'Planted';
+  const mood=MOODS.find(m=>m[0]===d.mood);
+  const chips=[];
+  if(mood)chips.push(`<span class="dchip">${faceSvg(mood[0],mood[2]).replace('<svg','<svg width="22" height="22"')}${mood[1]}</span>`);
+  if(d.energy)chips.push(`<span class="dchip">Energy ${d.energy}/5</span>`);
+  if(d.focus)chips.push(`<span class="dchip">Focus ${d.focus}/5</span>`);
+  if(d.bed||d.wake)chips.push(`<span class="dchip">Sleep ${esc(d.bed||'?')} → ${esc(d.wake||'?')}</span>`);
+  if(d.glasses)chips.push(`<span class="dchip">${d.glasses} glasses of water</span>`);
+  if(d.focusMin)chips.push(`<span class="dchip">${d.focusMin} focus min</span>`);
+  if(d.skin)chips.push(`<span class="dchip">Skin ${d.skin}/5</span>`);
+  if(typeof d.bloat==='number')chips.push(`<span class="dchip">Tummy: ${BLOAT[d.bloat][0]}</span>`);
+  const sets=Object.values(d.sets||{}).reduce((a,b)=>a+b,0);if(sets)chips.push(`<span class="dchip">${sets} workout sets</span>`);
+  chips.push(`<span class="dchip">+${xpOf(d)} XP</span>`);
+  const sec=(t,h)=>h?`<div class="dsec"><h4>${t}</h4>${h}</div>`:'';
+  const quests=HABITS.map(([id,l,,ic,c])=>{const on=!!d.habits?.[id];return `<span class="dq ${on?'on':''}" style="--c:${c}"><i><svg viewBox="0 0 24 24">${IC[ic]}</svg></i>${esc(l)}</span>`}).join('');
+  const notes=QS.filter(q=>d.notes?.[q[0]]?.trim()).map(q=>`<div class="dnote"><small>${esc(q[1])}</small><p>${esc(d.notes[q[0]])}</p></div>`).join('')+(d.notes?.dice?.trim()?`<div class="dnote"><small>${esc(d.diceQ||'Deep question')}</small><p>${esc(d.notes.dice)}</p></div>`:'');
+  const wins=(d.wins||[]).map(w=>`<div class="wcard">${winMedia(w.m,false)}<div class="wtxt"><b>${esc(w.t)}</b></div></div>`).join('');
+  const moms=(d.moments||[]).length?`<div class="dgrid">${d.moments.map(m=>inl(m,false)).join('')}</div>`:'';
+  const good=(d.good||[]).map(id=>GOOD.find(g=>g[0]===id)).filter(Boolean).map(g=>`<span class="dchip">${g[1]}</span>`).join('');
+  const word=d.word?.s?.trim()?`<div class="dnote"><small>${esc(d.word.w)}${d.word.used?' · said it out loud':''}</small><p>${esc(d.word.s)}</p></div>`:'';
+  const crea=(d.creative||[]).map(c=>`<div class="dnote"><small>${esc(c.label)} · ${esc(c.prompt)}</small>${c.m?`<div class="dgrid one">${inl(c.m,false)}</div>`:''}<p>${esc(c.text||'')}</p></div>`).join('');
+  const meals=(d.meals||[]).map(m=>`<span class="dchip">${esc(m.t)}</span>`).join('');
+  const todos=(d.todos||[]).map(x=>`<span class="dchip ${x.done?'ok':''}">${x.done?'✓ ':''}${esc(x.t)}</span>`).join('');
+  $('dayIn').innerHTML=`<button class="ovx" id="dayX" aria-label="Close">×</button>
+   <div class="dhead"><svg viewBox="-34 -86 68 92" class="dplant"><defs><radialGradient id="seed2"><stop offset="0" stop-color="#8A5A2B"/><stop offset="1" stop-color="#4A2E17"/></radialGradient></defs>${plantDraw(st,speciesFor(k),false).replace(/url\(#seed\)/g,'url(#seed2)')}</svg>
+   <div><small>${verb}</small><h3>${full}</h3><p>${STAGES[st]} · ${n} of ${T} quests</p></div></div>
+   <div class="dchips">${chips.join('')}</div>
+   ${sec('Quests',`<div class="dqs">${quests}</div>`)}${sec('Wins',wins)}${sec('Moments',moms)}${sec('Journal',notes)}${sec('Good things',good?`<div class="dchips">${good}</div>`:'')}${sec('Word of the day',word)}${sec('Creations',crea)}${sec('To-dos',todos?`<div class="dchips">${todos}</div>`:'')}${sec('Meals',meals?`<div class="dchips">${meals}</div>`:'')}
+   ${n||Object.keys(d).length>3?'':'<p class="mini">Nothing was logged this day.</p>'}
+   <button class="pill" id="dayGo" style="width:100%;margin-top:6px">${isT?'Go to today\u2019s quests':'Open this day'}</button>`;
+  $('dayOv').hidden=false;$('dayIn').scrollTop=0;
+  $('dayX').onclick=()=>$('dayOv').hidden=true;
+  $('dayGo').onclick=()=>{$('dayOv').hidden=true;location.hash='#today';setTimeout(()=>go(k),60)};
 }
 
 
