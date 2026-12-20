@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprout — level up daily</title>
+<meta name="claude:search" content="A playful daily journal and habit game. Checking off habits grows a little potted plant, earns XP and levels, and sets off confetti. It has drawn mood faces, energy and focus ratings, sleep times, a to-do list, sticky-note journal prompts, a roll-a-question dice, and an insights view with habit bars, trends, a mood calendar and badges. Like a gamified bullet journal or habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4e0,#1d1a2f);--card:light-dark(#ffffff,#2a2642);--ink:light-dark(#1d1a2f,#fff4e0);--mute:light-dark(#6d6680,#b9b1d0);--edge:light-dark(#1d1a2f,#0d0b18);--tom:#ff5d47;--mint:#2ec4a0;--sky:#4d8bff;--sun:#ffcf3f;--pink:#ff8fc7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;font-weight:600;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:700}
+h2{font-size:26px;margin-bottom:14px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.card{background:var(--card);border:3px solid var(--edge);border-radius:22px;box-shadow:5px 5px 0 var(--edge)}
+.press{transition:transform .12s,box-shadow .12s}.press:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--edge)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+
+.mute{width:44px;height:44px;border-radius:14px;border:3px solid #1d1a2f;background:#fff;box-shadow:3px 3px 0 #1d1a2f;display:grid;place-items:center;margin-left:auto}
+.pot{position:relative;cursor:pointer}
+.pot.jump svg{animation:jump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jump{30%{transform:translateY(-18px) scaleY(1.05)}60%{transform:translateY(0) scaleY(.94)}}
+#sway{transform-box:view-box;transform-origin:100px 168px;animation:sway 3.5s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(2.5deg)}}
+.lid{transition:height .08s}
+.bubble{position:absolute;left:50%;top:10px;transform:translate(-50%,-6px) scale(.6);opacity:0;background:#fff;color:#1d1a2f;border:3px solid #1d1a2f;border-radius:16px;padding:8px 12px;font:600 15px/1.25 Fredoka;width:max-content;max-width:88%;transition:.25s cubic-bezier(.3,1.5,.5,1);pointer-events:none;z-index:2}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-10px;width:14px;height:14px;background:#fff;border:3px solid #1d1a2f;border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
+.bubble.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.heart{position:fixed;pointer-events:none;z-index:52;font-size:22px;animation:float 1.2s ease-out forwards;-webkit-text-stroke:1px #1d1a2f}
+@keyframes float{to{transform:translate(var(--dx),-110px) scale(1.4);opacity:0}}
+.rv{opacity:0;transform:translateY(24px)}
+.rv.in{opacity:1;transform:none;transition:opacity .5s,transform .5s cubic-bezier(.3,1.4,.5,1)}
+.note.rv.in{transform:rotate(var(--r))}
+.habit:hover,.face:hover,.bc button:hover{transform:translateY(-3px)}
+.habit .ic{transition:transform .3s}
+.habit:hover .ic{transform:rotate(-10deg) scale(1.1)}
+.habit.on .ic{animation:wig .5s}
+@keyframes wig{25%{transform:rotate(-14deg)}75%{transform:rotate(10deg)}}
+.blob{position:fixed;z-index:-1;border-radius:50%;opacity:.35;filter:blur(2px);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(60px,-80px) scale(1.2)}}
+.lvl .badge{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob" style="width:180px;height:180px;background:#ff8fc7;left:-40px;top:40%"></div><div class="blob" style="width:240px;height:240px;background:#8fe3cc;right:-60px;top:60%;animation-delay:-6s"></div><div class="blob" style="width:140px;height:140px;background:#9fd0ff;left:40%;top:85%;animation-delay:-12s"></div>
+
+<style>
+header{background:var(--sun);color:#1d1a2f;border-bottom:3px solid var(--edge);padding:14px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:34px}
+.lvl{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #1d1a2f;border-radius:16px;padding:6px 12px;box-shadow:3px 3px 0 #1d1a2f}
+.lvl .badge{font:700 15px Fredoka;background:var(--tom);color:#fff;border-radius:10px;padding:2px 9px}
+.lvl .xpb{width:110px;height:12px;border:2px solid #1d1a2f;border-radius:8px;overflow:hidden;background:#fff4e0}
+.lvl .xpb i{display:block;height:100%;width:0;background:var(--mint);transition:width .5s}
+.lvl small{font-size:13px}
+.tabs{display:flex;gap:6px}
+.tabs a{min-height:44px;padding:0 16px;border-radius:14px;border:3px solid #1d1a2f;background:#fff;display:grid;place-items:center;color:#1d1a2f;text-decoration:none;font:700 16px Fredoka;box-shadow:3px 3px 0 #1d1a2f}
+.tabs a[aria-selected=true]{background:#1d1a2f;color:var(--sun)}
+body.ins #vJ,body:not(.ins) #vI{display:none}
+</style>
+<header>
+  <div class="wrap">
+    <div class="brand"><h1>Sprout</h1>
+      <div class="lvl"><span class="badge" id="lvlN">Lv 1</span><div><small id="lvlName">Seed</small><div class="xpb"><i id="xpBar"></i></div></div><small id="xpTxt">0 XP</small></div>
+    </div>
+    <button class="mute" id="mute" aria-label="Sound on or off" aria-pressed="false"></button><nav class="tabs" role="tablist"><a href="#journal" id="tJ" role="tab">Today</a><a href="#insights" id="tI" role="tab">Insights</a></nav>
+  </div>
+</header>
+
+<div id="vJ">
+<style>
+.daybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 4px}
+.daybar .d{display:flex;align-items:center;gap:8px}
+.rb{min-width:44px;height:44px;border-radius:14px;border:3px solid var(--edge);background:var(--card);box-shadow:3px 3px 0 var(--edge);font:700 20px Fredoka}
+.rb:disabled{opacity:.35}
+#dateLbl{font:700 28px Fredoka;min-width:7em;text-align:center}
+.streak{display:flex;align-items:center;gap:6px;font:700 18px Fredoka;background:var(--card);border:3px solid var(--edge);border-radius:14px;padding:6px 12px;box-shadow:3px 3px 0 var(--edge)}
+#status{font-size:13px;color:var(--mute);width:100%}
+.hero{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;padding:14px 0 26px;align-items:start}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.pot{padding:16px;text-align:center;background:light-dark(#d9f4ff,#232b4a)}
+.pot svg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
+.pot h3{font-size:22px;margin-top:6px}
+.pot p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.leaf{transform-box:fill-box;transform-origin:center}
+.leaf.new{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.bloom{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.habits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.habit{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;text-align:left;border-radius:18px;border:3px solid var(--edge);background:var(--card);box-shadow:4px 4px 0 var(--edge);transition:transform .12s,box-shadow .12s,background .2s}
+.habit:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--edge)}
+.habit .ic{flex:none;width:40px;height:40px;border-radius:12px;border:3px solid var(--edge);display:grid;place-items:center;background:var(--bg)}
+.habit .ic svg{width:24px;height:24px}
+.habit b{display:block;font:600 17px/1.15 Fredoka}
+.habit small{color:var(--mute);font-size:13px;line-height:1.2;display:block}
+.habit.on{background:var(--c)}
+.habit.on b,.habit.on small{color:#1d1a2f}
+.habit.on .ic{background:#fff}
+</style>
+<section class="wrap">
+  <div class="daybar">
+    <div class="d"><button class="rb press" id="prev" aria-label="Previous day">‹</button><span id="dateLbl">Today</span><button class="rb press" id="next" aria-label="Next day">›</button></div>
+    <div class="streak"><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M11 1C13 7 20 9 20 17a9 9 0 0 1-18 0c0-5 4-7 4-11 3 2 4 4 4 6 2-3 2-7 1-11z" fill="#ff5d47" stroke="currentColor" stroke-width="2"/><path d="M11 13c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 2-3 4-7z" fill="#ffcf3f"/></svg><span id="streak">0</span> day streak</div>
+    <div id="status">Loading…</div>
+  </div>
+  <div class="hero">
+    <div class="card pot" id="pot"><div class="bubble" id="bubble" role="status"></div>
+      <svg id="plant" viewBox="0 0 200 230" aria-label="Your plant"></svg>
+      <h3 id="plantMsg">Plant a seed</h3>
+      <p id="plantSub">Tick a habit to make it grow</p>
+    </div>
+    <div>
+      <h2>Daily quests</h2>
+      <div class="habits" id="habits"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.boost{background:var(--sky);border-top:3px solid var(--edge);padding:28px 0}
+.boost h2{color:#fff}
+.b3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.bc{padding:18px;color:#1d1a2f;background:var(--c)!important;display:flex;flex-direction:column;gap:10px}
+.bc small{font:700 14px Fredoka;opacity:.75}
+.bc q{font:600 21px/1.3 Fredoka;quotes:none}
+.bc cite{font-style:normal;font-size:14px}
+.bc p{margin:0;font-size:17px;line-height:1.45}
+.bc .row{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.bc button{min-height:44px;padding:0 14px;border-radius:14px;border:3px solid #1d1a2f;background:#fff;color:#1d1a2f;font:700 15px Fredoka;box-shadow:3px 3px 0 #1d1a2f}
+.bc button.go{background:#1d1a2f;color:var(--sun)}
+.bc.done{position:relative}
+.bc.done::after{content:"DONE";position:absolute;right:14px;top:12px;font:700 15px Fredoka;color:#fff;background:var(--tom);border:2px solid #1d1a2f;border-radius:8px;padding:2px 8px;transform:rotate(8deg)}
+</style>
+<section class="boost">
+  <div class="wrap">
+    <h2>Daily boost</h2>
+    <div class="b3">
+      <div class="card bc" style="--c:#fff09a"><small>Quote of the day</small><q id="qText">Small steps every day add up to big change.</q><cite id="qBy"></cite><div class="row"><button class="press" id="qNew">Another one</button></div></div>
+      <div class="card bc" style="--c:#ffc2e0"><small>Fun fact</small><p id="fText">Loading a fun fact…</p><div class="row"><button class="press" id="fNew">Another fact</button></div></div>
+      <div class="card bc" id="chBox" style="--c:#8fe3cc"><small>Today's mini challenge, +15 XP</small><p id="chText"></p><div class="row"><button class="press go" id="chDone">I did it!</button><button class="press" id="chSwap">Swap</button></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.band{background:var(--mint);border-block:3px solid var(--edge);padding:28px 0}
+.band h2{color:#1d1a2f}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px}
+.band .card{padding:18px}
+.lab{font:600 17px Fredoka;margin:14px 0 8px}
+.faces{display:flex;gap:8px;flex-wrap:wrap}
+.face{width:58px;height:66px;border:3px solid transparent;border-radius:16px;background:none;padding:2px;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mute)}
+.face svg{width:42px;height:42px;transition:transform .2s}
+.face:hover svg{transform:scale(1.12) rotate(-6deg)}
+.face.on{border-color:var(--edge);background:var(--bg);color:var(--ink)}
+.face.on svg{transform:scale(1.15)}
+.dots{display:flex;gap:8px}
+.dots button{width:44px;height:44px;border-radius:50%;border:3px solid var(--edge);background:var(--bg);font:700 16px Fredoka}
+.dots button.on{background:var(--k);color:#1d1a2f}
+.times{display:flex;flex-wrap:wrap;gap:12px}
+.times label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
+.times input{height:44px;padding:0 10px;border-radius:12px;border:3px solid var(--edge);background:var(--bg);font-size:16px}
+.todoadd{display:flex;gap:8px}
+.todoadd input{flex:1;height:48px;padding:0 14px;border-radius:14px;border:3px solid var(--edge);background:var(--bg);font-size:16px}
+.todoadd button{height:48px;padding:0 18px;border-radius:14px;border:3px solid var(--edge);background:var(--tom);color:#fff;font:700 16px Fredoka;box-shadow:3px 3px 0 var(--edge)}
+#todos{list-style:none;padding:0;margin:12px 0 0}
+#todos li{display:flex;align-items:center;gap:6px;border-bottom:2px dashed light-dark(#e6dccb,#3d3860);min-height:50px}
+#todos .tk{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+#todos .tk span{width:26px;height:26px;border-radius:9px;border:3px solid var(--edge);display:grid;place-items:center;font-weight:800;transition:background .2s,transform .2s}
+#todos li.done .tk span{background:var(--sun);transform:rotate(-8deg)}
+#todos li.done .tx{text-decoration:line-through 3px var(--tom);color:var(--mute)}
+#todos .tx{flex:1;overflow-wrap:anywhere}
+#todos .del{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px}
+.empty{color:var(--mute);font-size:15px;padding:12px 0}
+</style>
+<section class="band">
+  <div class="wrap grid2">
+    <div class="card">
+      <h2>Vibe check</h2>
+      <div class="lab">Mood</div>
+      <div class="faces" id="mood"></div>
+      <div class="lab">Energy</div>
+      <div class="dots" id="energy" style="--k:var(--mint)"></div>
+      <div class="lab">Focus</div>
+      <div class="dots" id="focus" style="--k:var(--sky)"></div>
+      <div class="lab">Sleep</div>
+      <div class="times"><label>Slept at<input type="time" id="bed"></label><label>Woke at<input type="time" id="wake"></label></div>
+    </div>
+    <div class="card">
+      <h2>Side quests</h2>
+      <form class="todoadd" id="todoForm"><input id="todoIn" placeholder="What needs doing?" autocomplete="off" aria-label="New to-do"><button type="submit">Add</button></form>
+      <ul id="todos"></ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.notes{padding:30px 0}
+.dice{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:16px 18px;margin-bottom:22px;background:var(--pink)}
+.dice button{flex:none;width:58px;height:58px;border-radius:16px;border:3px solid var(--edge);background:#fff;box-shadow:3px 3px 0 var(--edge);display:grid;place-items:center}
+.dice button svg{width:36px;height:36px}
+.dice.roll button svg{animation:roll .5s}
+@keyframes roll{to{transform:rotate(360deg)}}
+.dice .qq{flex:1;min-width:200px;color:#1d1a2f}
+.dice .qq small{display:block;font-size:13px}
+.dice .qq b{font:600 20px/1.2 Fredoka}
+.dice textarea{flex-basis:100%}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.note{padding:16px;border-radius:6px 6px 22px 6px;border:3px solid var(--edge);box-shadow:5px 5px 0 var(--edge);background:var(--c);color:#1d1a2f;transform:rotate(var(--r));transition:transform .2s}
+.note:focus-within{transform:rotate(0) scale(1.02)}
+.note label{display:block;font:700 19px Fredoka}
+.note small{display:block;font-size:13px;margin-bottom:8px;opacity:.75}
+textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1d1a2f;border-radius:12px;padding:10px;background:#ffffffcc;color:#1d1a2f;font-size:16px;line-height:1.5}
+.note.wide{grid-column:1/-1}
+</style>
+<section class="wrap notes">
+  <div class="card dice" id="diceBox">
+    <button id="roll" aria-label="Roll a new question"><svg viewBox="0 0 36 36"><rect x="3" y="3" width="30" height="30" rx="8" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="3"/><circle cx="11" cy="11" r="3" fill="#1d1a2f"/><circle cx="25" cy="25" r="3" fill="#1d1a2f"/><circle cx="18" cy="18" r="3" fill="#1d1a2f"/><circle cx="25" cy="11" r="3" fill="#1d1a2f"/><circle cx="11" cy="25" r="3" fill="#1d1a2f"/></svg></button>
+    <div class="qq"><small>Roll a question</small><b id="diceQ">Tap the dice for today's deep question</b></div>
+    <textarea id="diceA" data-k="dice" aria-label="Answer to the dice question" placeholder="Your answer…"></textarea>
+  </div>
+  <h2>Journal stickies</h2>
+  <div class="qs" id="qs"></div>
+</section>
+
+<style>
+.wins{background:var(--pink);border-top:3px solid var(--edge);padding:28px 0}
+.wins h2{color:#1d1a2f}
+.wins .card{padding:18px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap}
+.addrow input{flex:1 1 140px;height:48px;padding:0 14px;border-radius:14px;border:3px solid var(--edge);background:var(--bg);font-size:16px}
+.addrow input.sm{flex:0 1 90px}
+.addrow button{height:48px;padding:0 18px;border-radius:14px;border:3px solid var(--edge);background:var(--sun);color:#1d1a2f;font:700 16px Fredoka;box-shadow:3px 3px 0 var(--edge)}
+.wall{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;max-height:340px;overflow:auto;padding:4px}
+.win{padding:10px 12px;border-radius:14px;border:2px solid #1d1a2f;color:#1d1a2f;background:var(--c);transform:rotate(var(--r));max-width:100%;font-size:15px;position:relative}
+.win small{display:block;font-size:11px;opacity:.7}
+.win button{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;border:2px solid #1d1a2f;background:#fff;font-size:14px;line-height:1;padding:0;display:none}
+.win:hover button,.win:focus-within button{display:block}
+.coins{display:flex;align-items:center;gap:8px;font:700 22px Fredoka;margin-bottom:12px}
+.coin{width:28px;height:28px;border-radius:50%;background:var(--sun);border:3px solid var(--edge);display:grid;place-items:center;font-size:13px}
+.shop{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.shop li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--edge);border-radius:14px;background:var(--bg)}
+.shop li span{flex:1;overflow-wrap:anywhere}
+.shop li em{font-style:normal;font:700 15px Fredoka;color:var(--tom)}
+.shop li button{min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--edge);background:var(--mint);color:#1d1a2f;font:700 14px Fredoka}
+.shop li button:disabled{opacity:.4}
+.shop li .x{background:none;border:0;font-size:18px;color:var(--mute);min-width:40px}
+.shop li small{display:block;font-size:12px;color:var(--mute)}
+</style>
+<section class="wins">
+  <div class="wrap grid2">
+    <div class="card">
+      <h2>Wins wall</h2>
+      <form class="addrow" id="winForm"><input id="winIn" placeholder="A win, big or tiny" autocomplete="off" aria-label="New win"><button type="submit">Pin it</button></form>
+      <div class="wall" id="wall"></div>
+    </div>
+    <div class="card">
+      <h2>Reward shop</h2>
+      <div class="coins"><span class="coin">₹</span><span id="coinN">0</span> coins to spend</div>
+      <form class="addrow" id="rwForm"><input id="rwIn" placeholder="Treat, e.g. bubble tea" autocomplete="off" aria-label="Reward name"><input class="sm" id="rwCost" type="number" min="10" step="10" placeholder="Cost" aria-label="Cost in coins"><button type="submit">Add</button></form>
+      <ul class="shop" id="shop"></ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.hist{background:#1d1a2f;color:#fff4e0;padding:26px 0 34px;border-top:3px solid var(--edge)}
+.hist h2{color:#fff4e0}
+.days{display:flex;gap:8px;align-items:flex-end;overflow-x:auto;padding:4px 4px 8px}
+.day{flex:none;width:40px;border:0;background:none;color:#b9b1d0;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 12px/1.2 Fredoka;padding:0}
+.day .bar{width:30px;height:96px;border-radius:10px;background:#2a2642;border:2px solid #3d3860;display:flex;align-items:flex-end;overflow:hidden}
+.day .bar i{display:block;width:100%;background:linear-gradient(var(--sun),var(--mint))}
+.day.sel{color:#fff}
+.day.sel .bar{border-color:var(--sun);border-width:3px}
+.day .m{width:16px;height:16px}
+.hist p{color:#b9b1d0;font-size:14px;margin:10px 0 0}
+</style>
+<section class="hist">
+  <div class="wrap">
+    <h2>Your last 3 weeks</h2>
+    <div class="days" id="days"></div>
+    <p>Taller bar means more quests done. Tap any day to open it.</p>
+  </div>
+</section>
+</div>
+
+<div id="vI">
+<style>
+.ins-top{padding:22px 0 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.ins-top h2{font-size:34px;margin:0}
+.range{display:flex;gap:8px}
+.range button{min-height:44px;padding:0 14px;border-radius:14px;border:3px solid var(--edge);background:var(--card);font:700 15px Fredoka;box-shadow:3px 3px 0 var(--edge)}
+.range button.on{background:var(--ink);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px;padding:12px 0 22px}
+.kpi{padding:14px 16px;background:var(--c)!important;color:#1d1a2f}
+.kpi .v{font:700 38px/1.05 Fredoka}
+.kpi .v small{font-size:17px}
+.kpi .l{font-size:14px}
+.ibox{padding:18px;margin-bottom:20px}
+.hrow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3em;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.hrow .tr{height:18px;background:var(--bg);border:2px solid var(--edge);border-radius:10px;overflow:hidden}
+.hrow .tr i{display:block;height:100%;background:var(--c)}
+.hrow b{text-align:right;font-family:Fredoka}
+.trend{width:100%;height:200px;display:block}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.mcal{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px}
+.mcal span{aspect-ratio:1;border-radius:10px;border:2px solid var(--edge);background:var(--bg);display:grid;place-items:center;font:600 11px Fredoka;color:#1d1a2f}
+.finds{display:grid;gap:10px}
+.find{padding:12px 14px;border-radius:14px;background:var(--bg);border:2px solid var(--edge)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.bdg{padding:12px;border-radius:16px;border:3px solid var(--edge);text-align:center;background:var(--bg)}
+.bdg svg{width:54px;height:54px}
+.bdg b{display:block;font:700 16px Fredoka}
+.bdg small{color:var(--mute);font-size:12px}
+.bdg.locked{opacity:.4;filter:grayscale(1)}
+</style>
+<section class="wrap">
+  <div class="ins-top"><h2 id="insTitle">How you're growing</h2>
+    <div class="range" id="range"><button data-r="7">7 days</button><button data-r="30" class="on">30 days</button><button data-r="90">90 days</button></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card ibox"><h2>Quest scoreboard</h2><div id="hbars"></div></div>
+  <div class="card ibox"><h2>Energy and focus</h2><svg class="trend" id="trend"></svg>
+    <div class="legend"><span><i style="background:var(--mint)"></i>Energy</span><span><i style="background:var(--sky)"></i>Focus</span><span><i style="background:var(--sun)"></i>Quests done (out of 5)</span></div></div>
+  <div class="card ibox"><h2>Mood calendar</h2><div class="mcal" id="mcal"></div><div class="legend" id="mleg"></div></div>
+  <div class="card ibox"><h2>What stands out</h2><div class="finds" id="finds"></div></div>
+  <div class="card ibox" style="margin-bottom:34px"><h2>Badges</h2><div class="badges" id="badges"></div></div>
+</section>
+</div>
+
+<style>
+.conf{position:fixed;width:10px;height:14px;border-radius:3px;pointer-events:none;z-index:50;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+.fx{position:fixed;pointer-events:none;z-index:51;font:700 18px Fredoka;color:var(--tom);-webkit-text-stroke:.5px #1d1a2f;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);z-index:60;background:#1d1a2f;color:var(--sun);border:3px solid var(--sun);border-radius:18px;padding:12px 20px;font:700 18px Fredoka;transition:transform .35s cubic-bezier(.3,1.5,.5,1);text-align:center;max-width:90vw}
+#toast.show{transform:translate(-50%,0)}
+</style>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const IC={
+ moon:'<path d="M17 4a8 8 0 1 0 3 12A7 7 0 0 1 17 4z" fill="#4d8bff" stroke="#1d1a2f" stroke-width="2"/>',
+ sun:'<circle cx="12" cy="12" r="5" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2" stroke="#1d1a2f" stroke-width="2" stroke-linecap="round"/>',
+ dumb:'<rect x="1" y="8" width="5" height="8" rx="1.5" fill="#ff5d47" stroke="#1d1a2f" stroke-width="2"/><rect x="18" y="8" width="5" height="8" rx="1.5" fill="#ff5d47" stroke="#1d1a2f" stroke-width="2"/><path d="M6 12h12" stroke="#1d1a2f" stroke-width="3"/>',
+ shoe:'<path d="M3 16l1-8 5 2 4 3 7 1a2 2 0 0 1 2 2v2H3z" fill="#2ec4a0" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/>',
+ egg:'<ellipse cx="12" cy="13" rx="7" ry="9" fill="#fff4e0" stroke="#1d1a2f" stroke-width="2"/><circle cx="12" cy="15" r="3" fill="#ffcf3f"/>',
+ drop:'<path d="M12 2C9 8 5 11 5 15a7 7 0 0 0 14 0c0-4-4-7-7-13z" fill="#4d8bff" stroke="#1d1a2f" stroke-width="2"/>',
+ phone:'<rect x="6" y="2" width="12" height="20" rx="3" fill="#ff8fc7" stroke="#1d1a2f" stroke-width="2"/><path d="M4 20L20 4" stroke="#ff5d47" stroke-width="3" stroke-linecap="round"/>',
+ brush:'<path d="M14 3l7 7-9 9-4-4z" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/><path d="M8 15c-3 0-5 2-5 6 4 0 6-2 6-5" fill="#ff5d47" stroke="#1d1a2f" stroke-width="2"/>',
+ mic:'<rect x="8" y="2" width="8" height="13" rx="4" fill="#2ec4a0" stroke="#1d1a2f" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" fill="none" stroke="#1d1a2f" stroke-width="2" stroke-linecap="round"/>',
+ bulb:'<path d="M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13z" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="2"/><path d="M9 21h6" stroke="#1d1a2f" stroke-width="2" stroke-linecap="round"/>'
+};
+const HABITS=[
+ ['sleep','Slept on time','Phone out of bedroom','moon','#9fbfff'],
+ ['wake','Woke on time','Same time daily','sun','#ffe17a'],
+ ['gym','Workout','Even 20 min counts','dumb','#ff9f8f'],
+ ['walk','Walk after meals','10 min, gut loves it','shoe','#8fe3cc'],
+ ['protein','Protein every meal','Eggs, paneer, dal, fish','egg','#ffd9a8'],
+ ['water','Enough water','Keep a bottle close','drop','#9fd0ff'],
+ ['insta','Insta under limit','Scroll less','phone','#ffc2e0'],
+ ['made','Made something','Script, photo, code','brush','#ffe17a'],
+ ['spoke','Spoke out loud 2 min','Explain, record, replay','mic','#8fe3cc'],
+ ['learn','Learnt a new thing','Write it below','bulb','#fff09a']
+];
+const MOODS=[['low','Low','#9fbfff'],['meh','Meh','#cfc8dc'],['okay','Okay','#ffe17a'],['good','Good','#8fe3cc'],['great','Great','#ff9f8f']];
+const MOUTH={low:'M14 33q8-7 16 0',meh:'M14 30h16',okay:'M14 29q8 4 16 0',good:'M13 27q9 9 18 0',great:'M12 26q10 14 20 0z'};
+const QS=[
+ ['learnt','Today I learnt…','One new idea, fact or skill','#fff09a','-1.5deg'],
+ ['feel','I am feeling…','Name it honestly, no judging','#ffc2e0','1deg'],
+ ['brave','One brave thing I did','Spoke up, started, asked, tried','#8fe3cc','-1deg'],
+ ['made','I made…','Anything you created','#9fd0ff','1.5deg'],
+ ['grateful','Grateful for','Three small things','#ffd9a8','-.8deg'],
+ ['body','Body check','Skin, gut, energy, sleep','#cfe9a8','1deg'],
+ ['remarks','Note to tomorrow-me','What went well, what to change','#ffe17a','-.5deg','wide']
+];
+const DICE=['What did younger you love doing that you stopped?','When did you last feel truly fearless? What was different?','What is one thing you are avoiding, and the smallest first step?','Who do you want to be in one year? Describe her Tuesday.','What drained you today, and what filled you up?','What would you do tomorrow if you were not scared?','What is a skill that would change everything if you got good at it?','What did you say yes to that you wanted to say no to?','What made you laugh today?','What is one belief about yourself you want to drop?','If your phone vanished for a week, what would you do instead?','What are you proud of this month, even if it is small?','Which conversation do you keep rehearsing in your head?','What does a perfect, calm morning look like for you?','What would you build if nobody would ever judge it?'];
+const CHAL=['Give someone a genuine compliment','Do 10 push-ups (knees are fine)','Drink a full glass of water right now','Text an old friend just to say hi','Take a 15-minute walk without your phone','Learn one new word and use it today','Tidy your desk for 5 minutes','Say no to one thing you do not want to do','Take a photo of something beautiful','Stretch for 5 minutes before bed','Eat one extra serving of veggies or fruit','Ask one question in a meeting or class','Write down 3 things you like about yourself','Hold a plank for 45 seconds','Explain a concept out loud for 2 minutes and record it','Do one task you have been putting off for days','Make your bed as soon as you wake up','No Insta until lunch','Sit in silence for 3 minutes, just breathing','Cook or help cook one meal at home','Read 10 pages of any book','Sketch or doodle something for 5 minutes','Smile at a stranger','Call your mom or dad just to chat','Take the stairs every time today','Write a 5-line idea for a sushikoou short','Do 20 squats','Thank someone who helped you recently','Spend 10 minutes learning something outside work','Go to bed 30 minutes earlier than usual','Speak first in a group conversation today','Skip sugar for the whole day','Organise one folder on your laptop','Dance to one full song','Write down one fear and one tiny step to face it'];
+const QUOTES=[['Small steps every day add up to big change.',''],['Discipline is choosing what you want most over what you want now.',''],['You do not have to be great to start, but you have to start to be great.','Zig Ziglar'],['We are what we repeatedly do.','Will Durant'],['The secret of getting ahead is getting started.',''],['Act as if what you do makes a difference. It does.','William James'],['What you do every day matters more than what you do once in a while.','Gretchen Rubin'],['Courage is not the absence of fear, but action in spite of it.',''],['It always seems impossible until it is done.','Nelson Mandela'],['Be so good they cannot ignore you.','Steve Martin'],['Energy and persistence conquer all things.','Benjamin Franklin'],['A year from now you will wish you had started today.','Karen Lamb'],['Do what you can, with what you have, where you are.','Theodore Roosevelt'],['Well done is better than well said.','Benjamin Franklin'],['Motivation gets you going. Habit keeps you going.','']];
+const FACTS=['Octopuses have three hearts and blue blood.','Honey never spoils. Edible honey has been found in ancient Egyptian tombs.','A day on Venus is longer than its year.','Bananas are berries, but strawberries are not.','Your brain uses about 20% of your body\u2019s energy.','Sea otters hold hands while sleeping so they do not drift apart.','The first computer bug was an actual moth found in a relay in 1947.','Walking after meals can help lower blood sugar spikes.','Wombat poop is cube-shaped.','Sleep helps your brain move memories from short-term to long-term storage.','There are more possible chess games than atoms in the observable universe.','Cows have best friends and get stressed when separated.','Learning a skill changes the physical structure of your brain.','A group of flamingos is called a flamboyance.','Writing things down by hand helps you remember them better than typing.'];
+const LV=['Seed','Sprout','Seedling','Sapling','Bloomer','Blossom','Young tree','Big tree','Forest','Legend'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const shift=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+const today=()=>key(new Date());
+const blank=k=>({date:k,habits:{},mood:'',energy:0,focus:0,bed:'',wake:'',todos:[],notes:{},diceQ:''});
+
+let meta={rewards:[],spent:0,claims:[]},wilted=false;
+let cur=today(),days={},col=null,mode='none',pending={},timers={},busy={},lastN=-1,lastLv=0,range=30;
+const get=k=>days[k]||(days[k]=blank(k));
+const count=d=>HABITS.filter(h=>d?.habits?.[h[0]]).length;
+const noteCount=d=>Object.values(d?.notes||{}).filter(v=>String(v).trim()).length;
+
+function faceSvg(id,col){return `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="${col}" stroke="#1d1a2f" stroke-width="3"/><circle cx="15" cy="18" r="2.6" fill="#1d1a2f"/><circle cx="29" cy="18" r="2.6" fill="#1d1a2f"/><path d="${MOUTH[id]}" fill="${id==='great'?'#1d1a2f':'none'}" stroke="#1d1a2f" stroke-width="3" stroke-linecap="round"/>${id==='great'||id==='good'?'<circle cx="10" cy="25" r="3" fill="#ff5d47" opacity=".45"/><circle cx="34" cy="25" r="3" fill="#ff5d47" opacity=".45"/>':''}</svg>`}
+
+/* static parts */
+$('qs').innerHTML=QS.map(([id,l,s,c,r,w])=>`<div class="note ${w||''}" style="--c:${c};--r:${r}"><label for="n_${id}">${l}</label><small>${s}</small><textarea id="n_${id}" data-k="${id}"></textarea></div>`).join('');
+$('mood').innerHTML=MOODS.map(([id,l,c])=>`<button class="face" data-v="${id}" aria-label="${l}">${faceSvg(id,c)}${l}</button>`).join('');
+['energy','focus'].forEach(f=>$(f).innerHTML=[1,2,3,4,5].map(n=>`<button class="press" data-v="${n}" aria-label="${f} ${n} of 5">${n}</button>`).join(''));
+
+/* XP */
+function xpOf(d){return count(d)*10+noteCount(d)*5+(d.todos||[]).filter(t=>t.done).length*3+(d.mood?2:0)+(d.notes?.dice?.trim()?5:0)+(d.challenge?15:0)+(d.wins||[]).length*5}
+function totalXp(){return Object.values(days).reduce((a,d)=>a+xpOf(d),0)}
+function levelOf(xp){let l=1;while(xp>=50*l*l)l++;return l}
+function renderXp(fromUser){
+  const xp=totalXp(),l=levelOf(xp),lo=l===1?0:50*(l-1)*(l-1),hi=50*l*l;
+  $('lvlN').textContent='Lv '+l;$('lvlName').textContent=LV[Math.min(l-1,LV.length-1)];
+  $('xpTxt').textContent=xp+' XP';$('xpBar').style.width=Math.round((xp-lo)/(hi-lo)*100)+'%';
+  if(fromUser&&lastLv&&l>lastLv){toast('Level up! You are now a '+LV[Math.min(l-1,LV.length-1)]);burst(innerWidth/2,innerHeight/2,70)}
+  lastLv=l;
+  $('coinN').textContent=Math.max(0,xp-(meta.spent||0));
+  renderShop();
+}
+function renderShop(){
+  const coins=totalXp()-(meta.spent||0),r=meta.rewards||[];
+  $('shop').innerHTML=r.length?r.map(x=>{const got=(meta.claims||[]).filter(c=>c.id===x.id).length;return `<li data-id="${esc(x.id)}"><span>${esc(x.n)}${got?`<small>Claimed ${got}×</small>`:''}</span><em>${+x.c}</em><button class="buy" ${coins<x.c?'disabled':''}>Claim</button><button class="x" aria-label="Remove reward">×</button></li>`}).join(''):'<li class="empty" style="border:0;background:none">Add treats you love. Earn coins from XP, then spend them guilt-free.</li>';
+}
+function renderWall(){
+  const all=Object.values(days).flatMap(d=>(d.wins||[]).map(w=>({...w,date:d.date}))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const C=['#fff09a','#8fe3cc','#9fd0ff','#ffd9a8','#cfe9a8','#ffe17a'];
+  $('wall').innerHTML=all.length?all.slice(0,60).map((w,i)=>`<div class="win" style="--c:${C[i%6]};--r:${(i%5-2)*.8}deg" data-id="${esc(w.id)}" data-d="${esc(w.date)}">${esc(w.t)}<small>${esc(label(w.date))}</small><button aria-label="Remove win">×</button></div>`).join(''):'<p class="empty">Nothing pinned yet. Even "drank water" counts.</p>';
+}
+function dayIdx(k){let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function renderBoost(){
+  const d=get(cur),i=(dayIdx(cur)+(d.chSwap||0))%CHAL.length;
+  $('chText').textContent=CHAL[i];
+  $('chBox').classList.toggle('done',!!d.challenge);
+  $('chDone').textContent=d.challenge?'Undo':'I did it!';
+}
+let qi=-1,fi=-1;
+async function getJSON(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
+async function newQuote(){
+  try{const j=await getJSON('https://dummyjson.com/quotes/random');if(!j.quote)throw 0;$('qText').textContent=j.quote;$('qBy').textContent=j.author?'— '+j.author:''}
+  catch(e){qi=qi<0?dayIdx(today())%QUOTES.length:(qi+1)%QUOTES.length;$('qText').textContent=QUOTES[qi][0];$('qBy').textContent=QUOTES[qi][1]?'— '+QUOTES[qi][1]:''}
+}
+async function newFact(){
+  try{const j=await getJSON('https://uselessfacts.jsph.pl/api/v2/facts/random?language=en');if(!j.text)throw 0;$('fText').textContent=j.text}
+  catch(e){fi=fi<0?dayIdx(today()+'f')%FACTS.length:(fi+1)%FACTS.length;$('fText').textContent=FACTS[fi]}
+}
+function lastActive(before){let k=shift(before,-1);for(let i=0;i<120;i++){const d=days[k];if(d&&(count(d)||d.mood||noteCount(d)))return i+1;k=shift(k,-1)}return 999}
+
+/* plant */
+function renderPlant(){
+  const n=count(get(cur)),grew=n>lastN&&lastN>=0;
+  const wilt=cur===today()&&n===0&&lastActive(cur)>=2&&lastActive(cur)<999;
+  const h=n?30+n*11:(wilt?60:0),top=168-h;let s='';
+  s+='<ellipse cx="100" cy="224" rx="62" ry="5" fill="#1d1a2f" opacity=".15"/>';
+  s+='<g id="sway">';
+  if(wilt){
+    s+='<path d="M100 168 C100 140 104 118 122 110 C136 104 142 116 136 126" fill="none" stroke="#9a8a4a" stroke-width="6" stroke-linecap="round"/>';
+    s+='<ellipse cx="84" cy="146" rx="15" ry="7" transform="rotate(40 84 146)" fill="#c9b26b" stroke="#1d1a2f" stroke-width="2.5"/><ellipse cx="116" cy="138" rx="15" ry="7" transform="rotate(-50 116 138)" fill="#b8a25a" stroke="#1d1a2f" stroke-width="2.5"/><circle cx="136" cy="128" r="6" fill="#c9b26b" stroke="#1d1a2f" stroke-width="2.5"/>';
+  }else if(n){s+=`<path d="M100 168 C${96+(n%2)*8} ${168-h*.5} ${104-(n%2)*8} ${top+20} 100 ${top}" fill="none" stroke="#2f9a63" stroke-width="6" stroke-linecap="round"/>`;
+    const L=Math.min(n,9);
+    for(let i=0;i<L;i++){const y=160-(i+1)*(h-10)/(L+1),side=i%2?1:-1,cx=100+side*17;
+      s+=`<g transform="rotate(${side*-28} ${cx} ${y})"><ellipse class="leaf ${grew&&i===L-1?'new':''}" cx="${cx}" cy="${y}" rx="17" ry="8" fill="${i%3===2?'#8fe3cc':'#2ec4a0'}" stroke="#1d1a2f" stroke-width="2.5"/></g>`}
+    if(n>=10){s+=`<g class="bloom">${[0,60,120,180,240,300].map(a=>`<ellipse cx="100" cy="${top-13}" rx="8" ry="13" transform="rotate(${a} 100 ${top})" fill="#ff8fc7" stroke="#1d1a2f" stroke-width="2.5"/>`).join('')}</g><circle cx="100" cy="${top}" r="9" fill="#ffcf3f" stroke="#1d1a2f" stroke-width="2.5"/>`}
+    else s+=`<circle class="leaf ${grew?'new':''}" cx="100" cy="${top}" r="${5+n*.6}" fill="#8fe3cc" stroke="#1d1a2f" stroke-width="2.5"/>`;
+  }else s+='<ellipse cx="100" cy="163" rx="9" ry="6" fill="#a0703c" stroke="#1d1a2f" stroke-width="2.5"/>';
+  s+='</g>';
+  s+=`<path d="M48 166h104l-12 56H60z" fill="${wilt?'#c9705f':'#ff5d47'}" stroke="#1d1a2f" stroke-width="3.5" stroke-linejoin="round"/><rect x="42" y="158" width="116" height="16" rx="6" fill="${wilt?'#d88a7a':'#ff7a66'}" stroke="#1d1a2f" stroke-width="3.5"/>`;
+  s+='<g id="eyes"><g class="eye"><circle cx="85" cy="192" r="8" fill="#fff" stroke="#1d1a2f" stroke-width="2.5"/><circle class="pupil" cx="85" cy="192" r="4" fill="#1d1a2f"/></g><g class="eye"><circle cx="115" cy="192" r="8" fill="#fff" stroke="#1d1a2f" stroke-width="2.5"/><circle class="pupil" cx="115" cy="192" r="4" fill="#1d1a2f"/></g><rect class="lid" x="75" y="183" width="50" height="0" fill="#ff5d47"/></g>';
+  const mouth=wilt?'M91 210q9-7 18 0':n>=5?'M88 204q12 12 24 0z':n?'M91 205q9 7 18 0':'M93 207h14';
+  s+=`<path d="${mouth}" fill="${n>=5&&!wilt?'#1d1a2f':'none'}" stroke="#1d1a2f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="70" cy="203" r="5" fill="#ff8fc7" opacity=".7"/><circle cx="130" cy="203" r="5" fill="#ff8fc7" opacity=".7"/>`;
+  if(wilt)s+='<path d="M128 182q4 6 0 9q-4-3 0-9z" fill="#9fd0ff" stroke="#1d1a2f" stroke-width="1.5"/>';
+  $('plant').innerHTML=s;
+  const msg=wilt?['I missed you…','Tick one quest to revive me']:n===0?['Plant a seed','Tick a quest to make it grow']:n<4?['It sprouted!',n+' of 10, keep going']:n<7?['Growing strong',n+' of 10, look at those leaves']:n<10?['Almost blooming',(10-n)+' more for a flower']:['Full bloom!','All 10 done. Legendary day'];
+  $('plantMsg').textContent=msg[0];$('plantSub').textContent=msg[1];
+  if(wilted&&!wilt&&n>0){toast('You revived me! Thank you');}
+  wilted=wilt;
+  lastN=n;
+}
+
+function label(k){const t=today();if(k===t)return 'Today';if(k===shift(t,-1))return 'Yesterday';return parse(k).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}
+function renderHabits(){
+  const d=get(cur);
+  $('habits').innerHTML=HABITS.map(([id,l,s,ic,c])=>{const on=!!d.habits[id];return `<button class="habit ${on?'on':''}" style="--c:${c}" data-h="${id}" aria-pressed="${on}"><span class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></span><span><b>${l}</b><small>${on?'Done, +10 XP':s}</small></span></button>`}).join('');
+  renderPlant();
+}
+function renderFeel(){
+  const d=get(cur);
+  document.querySelectorAll('#mood .face').forEach(b=>{const on=b.dataset.v===d.mood;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  ['energy','focus'].forEach(f=>document.querySelectorAll('#'+f+' button').forEach(b=>{const on=+b.dataset.v<=d[f]&&d[f]>0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',+b.dataset.v===d[f])}));
+  for(const f of['bed','wake'])if(document.activeElement!==$(f))$(f).value=d[f]||'';
+}
+function renderTodos(){
+  const t=get(cur).todos;
+  $('todos').innerHTML=t.length?t.map(x=>`<li class="${x.done?'done':''}" data-id="${esc(x.id)}"><button class="tk" aria-label="${x.done?'Mark not done':'Mark done'}"><span>${x.done?'✓':''}</span></button><span class="tx">${esc(x.t)}</span><button class="del" aria-label="Delete">×</button></li>`).join(''):'<li class="empty">No side quests yet. Add your top 3.</li>';
+}
+function renderNotes(force){
+  const d=get(cur);
+  document.querySelectorAll('textarea[data-k]').forEach(a=>{if(force||document.activeElement!==a)a.value=d.notes?.[a.dataset.k]||''});
+  $('diceQ').textContent=d.diceQ||'Tap the dice for a deep question';
+}
+function streakNow(){let s=0,k=today();if(!(count(days[k])>=6))k=shift(k,-1);while(count(days[k])>=6){s++;k=shift(k,-1)}return s}
+function renderHist(){
+  const t=today(),out=[];
+  for(let i=20;i>=0;i--){const k=shift(t,-i),d=days[k],n=count(d),m=MOODS.find(x=>x[0]===d?.mood),dt=parse(k);
+    out.push(`<button class="day ${k===cur?'sel':''}" data-d="${k}" aria-label="${label(k)}, ${n} quests"><span class="bar"><i style="height:${n*10}%"></i></span>${m?`<svg class="m" viewBox="0 0 44 44">${faceSvg(m[0],m[2]).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`:'<span class="m"></span>'}${dt.toLocaleDateString(undefined,{weekday:'narrow'})}<br>${dt.getDate()}</button>`)}
+  $('days').innerHTML=out.join('');
+  $('streak').textContent=streakNow();
+  const sel=$('days').querySelector('.sel');if(sel)$('days').scrollLeft=sel.offsetLeft-$('days').clientWidth/2;
+}
+function renderAll(force){
+  $('dateLbl').textContent=label(cur);$('next').disabled=cur>=today();
+  renderHabits();renderFeel();renderTodos();renderNotes(force);renderHist();renderBoost();renderWall();renderXp(false);
+  if(document.body.classList.contains('ins'))renderIns();
+}
+
+/* fun */
+const COLS=['#ff5d47','#2ec4a0','#4d8bff','#ffcf3f','#ff8fc7'];
+function burst(x,y,n){for(let i=0;i<n;i++){const e=document.createElement('i');e.className='conf';const a=Math.random()*Math.PI*2,r=60+Math.random()*180;
+  e.style.cssText=`left:${x}px;top:${y}px;background:${COLS[i%5]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-60}px;--rot:${Math.random()*720}deg`;document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}}
+function fx(x,y,t){const e=document.createElement('div');e.className='fx';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}
+let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),2600)}
+const at=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+
+/* saving */
+const status=t=>$('status').textContent=t;
+function save(k){get(k).updated=Date.now();pending[k]=1;clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),600);status('Saving…')}
+async function flush(k){
+  if(busy[k]){timers[k]=setTimeout(()=>flush(k),300);return}
+  busy[k]=1;delete pending[k];const data=JSON.parse(JSON.stringify(k==='_meta'?{...meta,date:'_meta'}:days[k]));
+  try{if(mode==='db')await col.doc(k).set(data);else{const all=JSON.parse(localStorage.getItem('sprout')||'{}');all[k]=data;localStorage.setItem('sprout',JSON.stringify(all))}
+    status(mode==='db'?'All saved, privately':'Saved on this device only')}
+  catch(e){status('Could not save. Check your connection.');pending[k]=1}
+  busy[k]=0;
+}
+
+/* events */
+const go=k=>{cur=k;lastN=-1;renderAll(true)};
+$('prev').onclick=()=>go(shift(cur,-1));
+$('next').onclick=()=>{if(cur<today())go(shift(cur,1))};
+$('days').onclick=e=>{const b=e.target.closest('.day');if(b){go(b.dataset.d);scrollTo({top:0,behavior:'smooth'})}};
+$('habits').onclick=e=>{const b=e.target.closest('.habit');if(!b)return;const d=get(cur),id=b.dataset.h;d.habits[id]=!d.habits[id];
+  const[x,y]=at(b);b.animate?.([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-2deg)'},{transform:'scale(1)'}],{duration:300});sfx(d.habits[id]?'pop':'down');if(d.habits[id]){burst(x,y,18);fx(x-20,y-30,'+10 XP');if(count(d)===10){toast('All 10 quests! Full bloom');sfx('win');setTimeout(()=>burst(innerWidth/2,innerHeight/3,90),200)}}
+  renderHabits();renderHist();renderXp(true);save(cur)};
+$('mood').onclick=e=>{const b=e.target.closest('.face');if(!b)return;const d=get(cur);d.mood=d.mood===b.dataset.v?'':b.dataset.v;if(d.mood){const[x,y]=at(b);burst(x,y,8);sfx('pop');b.animate?.([{transform:'rotate(0)'},{transform:'rotate(-15deg) scale(1.2)'},{transform:'rotate(10deg)'},{transform:'none'}],{duration:450})}renderFeel();renderHist();renderXp(true);save(cur)};
+['energy','focus'].forEach(f=>$(f).onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=get(cur),v=+b.dataset.v;d[f]=d[f]===v?0:v;sfx('pop');renderFeel();$(f).querySelectorAll('button.on').forEach((x,i)=>x.animate?.([{transform:'scale(.6)'},{transform:'scale(1.15)'},{transform:'none'}],{duration:300,delay:i*50}));save(cur)});
+['bed','wake'].forEach(f=>$(f).onchange=()=>{get(cur)[f]=$(f).value;save(cur)});
+$('todoForm').onsubmit=e=>{e.preventDefault();const v=$('todoIn').value.trim();if(!v)return;get(cur).todos.push({id:Date.now().toString(36),t:v,done:false});$('todoIn').value='';renderTodos();save(cur)};
+$('todos').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const d=get(cur),i=d.todos.findIndex(x=>x.id===li.dataset.id);if(i<0)return;
+  if(e.target.closest('.del'))d.todos.splice(i,1);else if(e.target.closest('.tk')){d.todos[i].done=!d.todos[i].done;if(d.todos[i].done){const[x,y]=at(e.target.closest('.tk'));burst(x,y,12);fx(x,y-24,'+3 XP');sfx('pop')}}else return;
+  renderTodos();renderXp(true);save(cur)};
+let typed={};
+document.querySelector('#vJ').addEventListener('input',e=>{const a=e.target;if(!a.dataset?.k)return;const d=get(cur);d.notes=d.notes||{};const was=!!(d.notes[a.dataset.k]||'').trim();d.notes[a.dataset.k]=a.value;
+  if(!was&&a.value.trim()&&!typed[cur+a.dataset.k]){typed[cur+a.dataset.k]=1;const[x,y]=at(a);fx(x,y-40,'+5 XP')}renderXp(true);save(cur)});
+$('roll').onclick=()=>{sfx('pop');const d=get(cur);let q;do q=DICE[Math.floor(Math.random()*DICE.length)];while(DICE.length>1&&q===d.diceQ);d.diceQ=q;
+  $('diceBox').classList.remove('roll');void $('diceBox').offsetWidth;$('diceBox').classList.add('roll');$('diceQ').textContent=q;save(cur)};
+
+
+const saveMeta=()=>{meta.updated=Date.now();pending._meta=1;clearTimeout(timers._meta);timers._meta=setTimeout(()=>flush('_meta'),600);status('Saving…')};
+$('chDone').onclick=e=>{const d=get(cur);d.challenge=!d.challenge;if(d.challenge){const[x,y]=at(e.currentTarget);burst(x,y,30);fx(x,y-30,'+15 XP');sfx('win');toast('Challenge crushed!')}renderBoost();renderXp(true);save(cur)};
+$('chSwap').onclick=()=>{const d=get(cur);d.chSwap=(d.chSwap||0)+1;$('chText').animate?.([{transform:'rotateX(90deg)'},{transform:'none'}],{duration:350});sfx('pop');renderBoost();save(cur)};
+$('qNew').onclick=()=>{sfx('pop');newQuote()};
+$('fNew').onclick=()=>{sfx('pop');newFact()};
+$('winForm').onsubmit=e=>{e.preventDefault();const v=$('winIn').value.trim();if(!v)return;const d=get(cur);d.wins=d.wins||[];d.wins.push({id:Date.now().toString(36),t:v});$('winIn').value='';
+  const[x,y]=at($('winIn'));burst(x,y,24);fx(x,y-30,'+5 XP');sfx('win');renderWall();renderXp(true);save(cur)};
+$('wall').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.closest('.win'),d=days[w.dataset.d];if(!d)return;d.wins=(d.wins||[]).filter(x=>x.id!==w.dataset.id);renderWall();renderXp(true);save(w.dataset.d)};
+$('rwForm').onsubmit=e=>{e.preventDefault();const n=$('rwIn').value.trim(),c=Math.max(10,Math.round(+$('rwCost').value||100));if(!n)return;meta.rewards=meta.rewards||[];meta.rewards.push({id:Date.now().toString(36),n,c});$('rwIn').value='';$('rwCost').value='';sfx('pop');renderShop();saveMeta()};
+$('shop').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const r=(meta.rewards||[]).find(x=>x.id===li.dataset.id);if(!r)return;
+  if(e.target.closest('.x')){meta.rewards=meta.rewards.filter(x=>x!==r);renderShop();saveMeta();return}
+  if(e.target.closest('.buy')&&totalXp()-(meta.spent||0)>=r.c){meta.spent=(meta.spent||0)+r.c;meta.claims=meta.claims||[];meta.claims.push({id:r.id,date:today()});const[x,y]=at(li);burst(x,y,60);sfx('win');toast('Enjoy your '+r.n+'! You earned it');renderXp(false);saveMeta()}};
+
+/* sound + haptics */
+let muted=false;try{muted=localStorage.getItem('sprout_mute')==='1'}catch(e){}
+let AC;
+function sfx(t){
+  try{navigator.vibrate?.(t==='win'?[20,40,30]:12)}catch(e){}
+  try{window.Capacitor?.Plugins?.Haptics?.impact({style:t==='win'?'MEDIUM':'LIGHT'})}catch(e){}
+  if(muted)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const now=AC.currentTime,notes=t==='win'?[523,659,784,1047]:t==='down'?[330,262]:[660+Math.random()*200];
+    notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=t==='down'?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,now+i*.07);g.gain.linearRampToValueAtTime(.18,now+i*.07+.01);g.gain.exponentialRampToValueAtTime(.001,now+i*.07+.18);o.connect(g).connect(AC.destination);o.start(now+i*.07);o.stop(now+i*.07+.2)})}catch(e){}
+}
+$('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('sprout_mute',muted?'1':'0')}catch(e){}$('mute').setAttribute('aria-pressed',muted);$('mute').innerHTML=muted?SPK0:SPK1;if(!muted)sfx('pop')};
+const SPK1='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d1a2f"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#1d1a2f" stroke-width="2" stroke-linecap="round"/></svg>',SPK0='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d1a2f"/><path d="M16 9l6 6M22 9l-6 6" stroke="#1d1a2f" stroke-width="2" stroke-linecap="round"/></svg>';
+$('mute').innerHTML=muted?SPK0:SPK1;
+
+/* plant pet: eyes follow, blink, talk */
+const TALK=['You are doing better than you think!','Water me with one more quest?','Proud of you, honestly.','Tiny steps still count!','Remember to drink water too!','Go do one brave thing today.','I believe in you, Pragati!','Less scrolling, more creating!','Sleep early tonight? For me?','You were made for big things.','Hehe, that tickles!','One more quest and I grow a leaf!'];
+document.addEventListener('pointermove',e=>{const svg=$('plant'),r=svg.getBoundingClientRect();if(!r.width)return;
+  svg.querySelectorAll('.pupil').forEach(p=>{const cx=+p.getAttribute('cx'),cy=+p.getAttribute('cy'),sx=r.left+cx/200*r.width,sy=r.top+cy/230*r.height,a=Math.atan2(e.clientY-sy,e.clientX-sx),dd=Math.min(3.5,Math.hypot(e.clientX-sx,e.clientY-sy)/40);
+    p.setAttribute('transform',`translate(${(Math.cos(a)*dd).toFixed(2)} ${(Math.sin(a)*dd).toFixed(2)})`)})},{passive:true});
+setInterval(()=>{const l=$('plant').querySelector('.lid');if(!l)return;l.setAttribute('height','18');setTimeout(()=>l.setAttribute('height','0'),140)},3800);
+$('plant').addEventListener('click',e=>{const pot=$('pot');pot.classList.remove('jump');void pot.offsetWidth;pot.classList.add('jump');sfx('pop');
+  const b=$('bubble');b.textContent=wilted?'I am thirsty… tick a quest!':TALK[Math.floor(Math.random()*TALK.length)];b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2600);
+  for(let i=0;i<5;i++){const hrt=document.createElement('span');hrt.className='heart';hrt.textContent='♥';hrt.style.cssText=`left:${e.clientX-10+Math.random()*30-15}px;top:${e.clientY-10}px;--dx:${Math.random()*80-40}px;animation-delay:${i*.06}s;color:${COLS[i%5]}`;document.body.appendChild(hrt);setTimeout(()=>hrt.remove(),1300)}});
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll('.card,.note,h2').forEach(el=>{el.classList.add('rv');io.observe(el)});
+
+/* notifications in the Android app */
+async function setupNotifs(){
+  const LN=window.Capacitor?.Plugins?.LocalNotifications;if(!LN)return;
+  try{let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();if(p.display!=='granted')return;
+    try{await LN.createChannel({id:'sprout',name:'Sprout reminders',importance:4,vibration:true})}catch(e){}
+    await LN.cancel({notifications:[{id:1},{id:2},{id:3}]});
+    await LN.schedule({notifications:[
+      {id:1,channelId:'sprout',title:'Good morning! Plan your quests',body:'Pick your side quests and today\u2019s mini challenge. Your plant is waiting.',schedule:{on:{hour:9,minute:0},allowWhileIdle:true}},
+      {id:2,channelId:'sprout',title:'Midday check-in',body:'Water? Walk after lunch? Insta under limit? Tick what you\u2019ve done.',schedule:{on:{hour:14,minute:0},allowWhileIdle:true}},
+      {id:3,channelId:'sprout',title:'Journal time',body:'What did you learn today? Fill your stickies and pin a win before bed.',schedule:{on:{hour:22,minute:0},allowWhileIdle:true}}
+    ]})}catch(e){console.warn(e)}
+}
+setupNotifs();
+newQuote();newFact();
+
+/* insights */
+const minOf=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+m};
+const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return (h%12||12)+':'+pad(mm)+(h<12?' am':' pm')};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function renderIns(){
+  const t=today(),ks=[];for(let i=range-1;i>=0;i--)ks.push(shift(t,-i));
+  const ds=ks.map(k=>days[k]).filter(Boolean),logged=ds.filter(d=>count(d)||d.mood||noteCount(d)||d.todos?.length);
+  const per=HABITS.map(h=>[h,ks.filter(k=>days[k]?.habits?.[h[0]]).length]).sort((a,b)=>b[1]-a[1]);
+  const moodV=d=>MOODS.findIndex(m=>m[0]===d.mood)+1;
+  const sleeps=ds.map(d=>{const b=minOf(d.bed),w=minOf(d.wake);if(b==null||w==null)return null;let x=w-b;if(x<=0)x+=1440;return x}).filter(x=>x!=null&&x<960);
+  const beds=ds.map(d=>{const b=minOf(d.bed);return b==null?null:(b<720?b+1440:b)}).filter(x=>x!=null);
+  const tds=ds.flatMap(d=>d.todos||[]),tdone=tds.filter(x=>x.done).length;
+  const learnt=ds.filter(d=>d.notes?.learnt?.trim()).length;
+  const kp=[
+    [logged.length+'<small>/'+range+'</small>','days you showed up','#ffe17a'],
+    [Math.round(avg(ks.map(k=>count(days[k])))*10)+'<small>%</small>','quests done','#8fe3cc'],
+    [streakNow()+'<small> days</small>','current streak','#ff9f8f'],
+    [sleeps.length?(avg(sleeps)/60).toFixed(1)+'<small> h</small>':'–','average sleep','#9fbfff'],
+    [tds.length?Math.round(tdone/tds.length*100)+'<small>%</small>':'–','side quests done','#ffc2e0'],
+    [learnt+'','new things learnt','#fff09a']
+  ];
+  $('kpis').innerHTML=kp.map(([v,l,c])=>`<div class="card kpi" style="--c:${c}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  $('hbars').innerHTML=per.map(([h,n])=>`<div class="hrow" style="--c:${h[4]}"><span>${h[1]}</span><span class="tr"><i style="width:${n/range*100}%"></i></span><b>${n}</b></div>`).join('');
+  $('mcal').innerHTML=ks.map(k=>{const m=MOODS.find(x=>x[0]===days[k]?.mood);return `<span title="${label(k)}${m?': '+m[1]:''}" style="${m?'background:'+m[2]:''}">${parse(k).getDate()}</span>`}).join('');
+  $('mleg').innerHTML=MOODS.map(m=>`<span><i style="background:${m[2]};height:12px;width:12px;border-radius:4px"></i>${m[1]}</span>`).join('');
+  const F=[];
+  if(!logged.length)F.push('Nothing logged in this range yet. Fill in today and come back, your stats will start showing up here.');
+  else{
+    if(per[0][1])F.push(`Your strongest habit is <b>${per[0][0][1]}</b>, done ${per[0][1]} of ${range} days.`);
+    const weak=per[per.length-1];F.push(`Your weakest is <b>${weak[0][1]}</b> (${weak[1]} days). Make it the one small focus this week.`);
+    const wm=ds.filter(d=>d.mood&&d.habits?.gym).map(moodV),nm=ds.filter(d=>d.mood&&!d.habits?.gym).map(moodV);
+    if(wm.length>=2&&nm.length>=2){const a=avg(wm),b=avg(nm);F.push(a>b?`Your mood is higher on workout days (${a.toFixed(1)} vs ${b.toFixed(1)} out of 5).`:`Your mood is not higher on workout days yet (${a.toFixed(1)} vs ${b.toFixed(1)}). Keep logging and see if it changes.`)}
+    const sm=ds.filter(d=>d.focus&&d.habits?.sleep).map(d=>d.focus),sn=ds.filter(d=>d.focus&&!d.habits?.sleep).map(d=>d.focus);
+    if(sm.length>=2&&sn.length>=2)F.push(`Focus is ${avg(sm).toFixed(1)} after sleeping on time, and ${avg(sn).toFixed(1)} when you didn't.`);
+    if(beds.length)F.push(`You usually fall asleep around <b>${hm(avg(beds))}</b>.`);
+  }
+  $('finds').innerHTML=F.map(f=>`<div class="find">${f}</div>`).join('');
+  const all=Object.values(days),best=(()=>{let b=0,s=0,k=shift(today(),-400);for(let i=0;i<=400;i++){if(count(days[k])>=6){s++;b=Math.max(b,s)}else s=0;k=shift(k,1)}return b})();
+  const B=[
+    ['First steps','Log your first day',all.some(d=>count(d)),'#8fe3cc'],
+    ['On a roll','3-day streak',best>=3,'#ffe17a'],
+    ['Week warrior','7-day streak',best>=7,'#ff9f8f'],
+    ['Full bloom','All 10 in one day',all.some(d=>count(d)===10),'#ff8fc7'],
+    ['Early bird','Woke on time 10 days',all.filter(d=>d.habits?.wake).length>=10,'#ffd9a8'],
+    ['Gym rat','15 workouts',all.filter(d=>d.habits?.gym).length>=15,'#ff9f8f'],
+    ['Big brain','Learnt 20 things',all.filter(d=>d.notes?.learnt?.trim()).length>=20,'#fff09a'],
+    ['Loud and proud','Spoke out 10 days',all.filter(d=>d.habits?.spoke).length>=10,'#9fd0ff'],
+    ['Maker','Made something 10 days',all.filter(d=>d.habits?.made).length>=10,'#cfe9a8'],
+    ['Deep thinker','Answer 5 dice questions',all.filter(d=>d.notes?.dice?.trim()).length>=5,'#ffc2e0']
+  ];
+  $('badges').innerHTML=B.map(([n,s,ok,c])=>`<div class="bdg ${ok?'':'locked'}"><svg viewBox="0 0 54 54"><path d="M27 3l6 6 8-1 1 8 7 5-4 7 4 7-7 5-1 8-8-1-6 6-6-6-8 1-1-8-7-5 4-7-4-7 7-5 1-8 8 1z" fill="${c}" stroke="#1d1a2f" stroke-width="2.5"/><path d="M19 28l6 6 11-12" fill="none" stroke="#1d1a2f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="${ok?1:0}"/><circle cx="27" cy="28" r="4" fill="#1d1a2f" opacity="${ok?0:.5}"/></svg><b>${n}</b><small>${ok?'Unlocked':s}</small></div>`).join('');
+  drawTrend(ks);
+}
+let trendKs=[];
+function drawTrend(ks){
+  if(ks)trendKs=ks;const svg=$('trend'),W=svg.clientWidth||600,H=200,p=24;if(!trendKs.length)return;
+  const n=trendKs.length,X=i=>p+(n===1?0:i*(W-2*p)/(n-1)),Y=v=>H-p-(v/5)*(H-2*p);
+  const line=(f,c)=>{let d='',on=false;trendKs.forEach((k,i)=>{const v=f(days[k]);if(v){d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);on=true}else on=false});return `<path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`};
+  let s=[1,2,3,4,5].map(v=>`<line x1="${p}" x2="${W-p}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/>`).join('');
+  const bw=Math.max(2,(W-2*p)/n*.6);
+  s+=trendKs.map((k,i)=>{const c=count(days[k])/2;return c?`<rect x="${X(i)-bw/2}" y="${Y(c)}" width="${bw}" height="${H-p-Y(c)}" rx="3" fill="#ffcf3f" opacity=".55"/>`:''}).join('');
+  s+=line(d=>d?.energy,'#2ec4a0')+line(d=>d?.focus,'#4d8bff');
+  s+=`<text x="${p}" y="${H-4}" font-size="12" fill="currentColor" opacity=".6">${esc(label(trendKs[0]))}</text><text x="${W-p}" y="${H-4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">Today</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+const ro=new ResizeObserver(()=>drawTrend());ro.observe($('trend'));
+$('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.r;document.querySelectorAll('#range button').forEach(x=>x.classList.toggle('on',x===b));renderIns()};
+
+/* routing */
+function route(){const ins=location.hash==='#insights';document.body.classList.toggle('ins',ins);$('tI').setAttribute('aria-selected',ins);$('tJ').setAttribute('aria-selected',!ins);if(ins)renderIns()}
+addEventListener('hashchange',route);
+
+/* load */
+function useLocal(){if(mode!=='none')return;mode='local';try{days=JSON.parse(localStorage.getItem('sprout')||'{}')}catch(e){days={}}if(days._meta){meta=days._meta;delete days._meta}status('Saving on this device only');renderAll(true)}
+renderAll(true);route();
+const fail=setTimeout(useLocal,10000);
+(async()=>{
+  try{
+    const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
+    if(!db||!user){clearTimeout(fail);useLocal();return}
+    const id=await user.id();if(mode!=='none')return;
+    col=db.collection('data/users/'+id);
+    col.onSnapshot(snap=>{
+      clearTimeout(fail);if(mode==='none')mode='db';if(mode!=='db')return;
+      let ch=false;
+      snap.docs.forEach(s=>{const v=s.data(),k=v&&v.date;if(!k||pending[k]||busy[k])return;if(k==='_meta'){if(!(meta.updated>v.updated))meta=JSON.parse(JSON.stringify(v));return}const mine=days[k];if(mine?.updated&&v.updated&&mine.updated>v.updated)return;days[k]=JSON.parse(JSON.stringify(v));if(k===cur)ch=true});
+      status('All saved, privately');
+      if(ch){renderHabits();renderFeel();renderTodos();renderNotes(false)}
+      renderHist();renderWall();renderXp(false);if(document.body.classList.contains('ins'))renderIns();
+    },()=>{clearTimeout(fail);useLocal()});
+  }catch(e){clearTimeout(fail);useLocal()}
+})();
+}
+</script>
+</body>
+</html>

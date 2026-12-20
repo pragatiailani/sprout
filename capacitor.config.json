@@ -1,0 +1,14 @@
+{
+  "appId": "com.pragati.sprout",
+  "appName": "Sprout",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#2ec4a0",
+      "smallIcon": "ic_stat_sprout"
+    }
+  },
+  "android": {
+    "backgroundColor": "#fff4e0"
+  }
+}
