@@ -472,7 +472,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
     <div class="card pot" id="pot" data-w="today:plant"><div class="bubble" id="bubble" role="status"></div>
       <div class="gscroll" id="gScrollQ"><svg id="plant" viewBox="0 0 400 262" aria-label="Your garden. Tap a flower to see that day."></svg></div><small class="ghint" id="gHint" hidden>‹ Swipe the garden to see past days</small>
       <h3 id="plantMsg">Plant a seed</h3>
-      <p id="plantSub">Tick a habit to make it grow</p>
+      <button class="meetf" id="meetF"></button><p id="plantSub">Tick a habit to make it grow</p>
     </div>
     <div>
       <div class="qh"><h2>Daily quests</h2><button class="edit press" id="edOpen">Edit quests</button></div>
@@ -869,6 +869,7 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1A1D1A;bor
 </style>
 <div class="ov lbx" id="lbx" hidden><button class="ovx" id="lbxX" aria-label="Close">×</button><div id="lbxIn"></div></div>
 <div class="ov" id="memoOv" hidden><div class="memo" id="memo"></div></div>
+<div class="ov dayov" id="flOv" hidden><div class="daysheet flsheet" id="flIn"></div></div>
 <div class="ov dayov" id="dayOv" hidden><div class="daysheet" id="dayIn"></div></div>
 <div class="ov" id="giftOv" hidden><div class="memo" id="giftIn"></div></div>
 
@@ -1000,6 +1001,19 @@ input:not([type=range]),textarea,select{border:1px solid var(--edge)!important;b
 .crph{display:grid;gap:10px}.crph .minl{border-radius:16px;overflow:hidden;border:1px solid var(--edge)}.crph .minl img{display:block;width:100%;max-height:360px;object-fit:contain;background:#fff}
 .crpick{min-height:160px;border-radius:16px;border:2px dashed var(--edge);background:var(--card);color:var(--mute);font:700 15px 'DM Sans',sans-serif}.crpick.small{min-height:44px;border-style:solid;border-width:1px;border-radius:999px}
 #crDraw[hidden],#crPhoto[hidden]{display:none!important}
+.meetf{display:flex;align-items:center;gap:8px;margin:8px auto 2px;padding:8px 14px;border-radius:999px;border:1px solid var(--edge);background:var(--card);color:var(--ink);font:600 14px 'DM Sans',sans-serif;max-width:100%}
+.meetf span{color:var(--mute)}.meetf b{font-weight:800}.meetf i{font-style:normal;color:var(--mint);font-weight:800;white-space:nowrap}
+.dmeet{margin-top:6px;border:0;background:none;color:var(--mint);font:800 14px 'DM Sans',sans-serif;padding:0}
+#flOv{z-index:85}
+.flsheet h3{font-size:26px!important;margin:0}.flsheet .fk{color:var(--mint);font-weight:800}
+.fpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fpair figure{margin:0;display:grid;gap:6px}
+.fpair svg,.fpair img,.fpair .freal{width:100%;aspect-ratio:1;border-radius:20px;object-fit:cover;background:linear-gradient(#DDF3FF,#E3F6DA)}
+.fpair svg{padding:10px}
+.freal{display:grid;place-items:center;text-align:center;padding:14px;color:var(--mute);font-size:13px;font-weight:600;background:var(--card)!important;border:1px dashed var(--edge)}
+.fpair figcaption{font-size:12px;color:var(--mute);font-weight:700;text-align:center}
+.ffact{margin:0;font-size:16px;line-height:1.5}
+.fwiki{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--edge)}.fwiki p{margin:0 0 6px;font-size:14px;color:var(--mute)}.fwiki a{color:var(--mint);font-weight:800}
 </style>
 <script>
 {
@@ -1200,6 +1214,7 @@ function renderPlant(){
   const T=HABITS.length||1,n=count(days[cur]),st=stageFor(n,T),left=T-n,isT=cur===today();
   const msg=isT?(n===0?["Plant today's seed",'Finish a quest and it sprouts']:n<T?[STAGES[st],`${left} more quest${left>1?'s':''} to full bloom`]:['Full bloom!','Tonight it joins your garden']):[n===T?'Bloomed':STAGES[st],`${n} of ${T} quests done this day`];
   $('plantMsg').textContent=msg[0];$('plantSub').textContent=msg[1];$('gHint').hidden=true;
+  const fo=flowerOf(cur);$('meetF').innerHTML=`<span>${isT?(n?'Growing today':'Today\u2019s seed'):'This day\u2019s flower'}</span><b>${esc(fo.name)}</b><i>Meet it ›</i>`;
   wilted=n===0&&isT&&lastActive(today())>=2&&lastActive(today())<999;lastN=st;
 }
 function gardenTap(e,svgEl,wrap,bub){const gp=e.target.closest('.gp');if(gp){sfx('pop');openDay(gp.dataset.d);return}petTap(e,wrap,bub)}
@@ -1232,13 +1247,14 @@ function openDay(k){
   const todos=(d.todos||[]).map(x=>`<span class="dchip ${x.done?'ok':''}">${x.done?'✓ ':''}${esc(x.t)}</span>`).join('');
   $('dayIn').innerHTML=`<button class="ovx" id="dayX" aria-label="Close">×</button>
    <div class="dhead"><svg viewBox="-34 -86 68 92" class="dplant"><defs><radialGradient id="seed2"><stop offset="0" stop-color="#8A5A2B"/><stop offset="1" stop-color="#4A2E17"/></radialGradient></defs>${plantDraw(st,speciesFor(k),false).replace(/url\(#seed\)/g,'url(#seed2)')}</svg>
-   <div><small>${verb}</small><h3>${full}</h3><p>${STAGES[st]} · ${n} of ${T} quests</p></div></div>
+   <div><small>${verb} · ${esc(flowerOf(k).name)}</small><h3>${full}</h3><p>${STAGES[st]} · ${n} of ${T} quests</p><button class="dmeet" id="dMeet">Meet this flower ›</button></div></div>
    <div class="dchips">${chips.join('')}</div>
    ${sec('Quests',`<div class="dqs">${quests}</div>`)}${sec('Wins',wins)}${sec('Moments',moms)}${sec('Journal',notes)}${sec('Good things',good?`<div class="dchips">${good}</div>`:'')}${sec('Word of the day',word)}${sec('Creations',crea)}${sec('To-dos',todos?`<div class="dchips">${todos}</div>`:'')}${sec('Meals',meals?`<div class="dchips">${meals}</div>`:'')}
    ${n||Object.keys(d).length>3?'':'<p class="mini">Nothing was logged this day.</p>'}
    <button class="pill" id="dayGo" style="width:100%;margin-top:6px">${isT?'Go to today\u2019s quests':'Open this day'}</button>`;
   $('dayOv').hidden=false;$('dayIn').scrollTop=0;
   $('dayX').onclick=()=>$('dayOv').hidden=true;
+  $('dMeet').onclick=()=>openFlower(k);
   $('dayGo').onclick=()=>{$('dayOv').hidden=true;location.hash='#today';setTimeout(()=>go(k),60)};
 }
 
@@ -1678,7 +1694,7 @@ $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.string
 let homeSpark=null;
 function partOfDay(){const h=new Date().getHours();return h<5?'night':h<9?'dawn':h<17?'day':h<20?'eve':'night'}
 function renderCont(){const n=count(tdy()),T=HABITS.length||1,st=stageFor(n,T);
-  $('hCont').innerHTML=`<div class="contc"><div class="ctop"><div><small>Today's sprout</small><b>${STAGES[st]}</b><p>${n===T?'All quests done. Beautiful day!':`${n} of ${T} quests · ${T-n} to full bloom`}</p></div><svg viewBox="-30 -80 60 86" class="cplant">${plantDraw(st,speciesFor(today()),false)}</svg></div><div class="cbar"><i style="width:${n/T*100}%"></i></div><a class="cbtn" href="#today">${n?'Continue':'Start today'}</a></div>`}
+  $('hCont').innerHTML=`<div class="contc"><div class="ctop"><div><small>Today's sprout · ${esc(flowerOf(today()).name)}</small><b>${STAGES[st]}</b><p>${n===T?'All quests done. Beautiful day!':`${n} of ${T} quests · ${T-n} to full bloom`}</p></div><svg viewBox="-30 -80 60 86" class="cplant">${plantDraw(st,speciesFor(today()),false)}</svg></div><div class="cbar"><i style="width:${n/T*100}%"></i></div><a class="cbtn" href="#today">${n?'Continue':'Start today'}</a></div>`}
 function renderHome(){
   const st=S(),d=tdy(),T=HABITS.length||1,n=count(d),pod=partOfDay();
   $('scene').className='scene '+pod;
@@ -1961,6 +1977,39 @@ document.addEventListener('input',e=>{if(!e.target.classList?.contains('wIn'))re
 document.addEventListener('click',e=>{const u=e.target.closest('[data-wused]'),r=e.target.closest('[data-wrev]');
   if(u){const d=tdy();d.word={...(d.word||{}),w:todayWord()[0]};d.word.used=!d.word.used;document.querySelectorAll('[data-wused]').forEach(x=>x.classList.toggle('on',d.word.used));if(d.word.used){const[x,y]=at(u);burst(x,y,20);fx(x,y-30,'+5 XP');sfx('win');autoTick('spoke','Speaking quest ticked!')}save(today());renderXp(true)}
   if(r){const p=r.parentElement.querySelector('.wans');p.hidden=false;r.remove();sfx('pop')}});
+
+/* ===== name your flower + real photo from Wikipedia ===== */
+const FLOWER_INFO={
+ sunflower:['sunflower','Helianthus_annuus','Young sunflowers turn to follow the sun across the sky, and a single big head can hold more than a thousand seeds.'],
+ tulip:['tulip','Tulip','Tulips came to Europe from Central Asia, and in 1600s Holland a single rare bulb could cost more than a house.'],
+ daisy:['daisy','Bellis_perennis','A daisy is really hundreds of tiny flowers packed together. Its name comes from "day\u2019s eye" because it opens at dawn.'],
+ lavender:['lavender','Lavandula','Lavender belongs to the mint family. Its calming scent has been used in soaps, oils and teas for over 2,000 years.'],
+ round:['hydrangea','Hydrangea','Some hydrangeas change colour with the soil: blue in acidic soil and pink in alkaline soil.'],
+ rose:['rose','Rose','Roses are older than people. Fossils show they bloomed around 35 million years ago.'],
+ poppy:['poppy','Papaver_rhoeas','Poppy seeds can wait in the soil for years and bloom when the ground is finally turned over.'],
+ tree:['orange tree','Orange_(fruit)','An orange tree can flower and carry ripe fruit at the same time, and it can live for over 100 years.'],
+ bell:['bluebell','Hyacinthoides_non-scripta','Bluebells grow slowly. A carpet of them in a forest can be hundreds of years old.'],
+ marigold:['marigold','Tagetes','Marigolds are strung into garlands at Indian festivals and weddings, and gardeners plant them to keep pests away.']
+};
+const COLN={'#FFCE3A':'yellow','#FF9F1C':'golden','#FFE07A':'golden','#FF6B2C':'orange','#FF8FB8':'pink','#8B5CF6':'purple','#C4B0FF':'lilac','#7C5CE6':'violet','#4DA3FF':'blue','#9CCCFF':'sky blue','#FFFFFF':'white','#F2553D':'red','#2FB45A':'','#6CCB5F':'','#A6E58A':'','#FFF0B3':'cream'};
+function flowerOf(k){const [sp,c1]=speciesFor(k),inf=FLOWER_INFO[sp]||[sp,sp,''],col=COLN[(c1||'').toUpperCase()]??'';const name=(col&&!(sp==='sunflower'&&col==='yellow')&&sp!=='tree'?col+' ':'')+inf[0];return {sp,name:name[0].toUpperCase()+name.slice(1),title:inf[1],fact:inf[2]}}
+async function wikiFlower(title){const key='sprout_wiki_'+title;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c)return c}catch(e){}
+  try{const j=await getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title));const r={img:j.thumbnail?.source||'',extract:(j.extract||'').split('. ').slice(0,2).join('. ').replace(/\.?$/,'.'),url:j.content_urls?.mobile?.page||('https://en.wikipedia.org/wiki/'+title),label:j.title||title};try{localStorage.setItem(key,JSON.stringify(r))}catch(e){}return r}catch(e){return null}}
+async function openFlower(k){
+  const f=flowerOf(k),T=HABITS.length||1,st=stageFor(count(days[k]),T),isT=k===today();
+  $('flIn').innerHTML=`<button class="ovx" id="flX" aria-label="Close">×</button>
+   <small class="fk">${isT?'Your flower today':esc(label(k))}</small><h3>${esc(f.name)}</h3>
+   <div class="fpair"><figure><svg viewBox="-34 -86 68 92"><defs><radialGradient id="seed3"><stop offset="0" stop-color="#8A5A2B"/><stop offset="1" stop-color="#4A2E17"/></radialGradient></defs>${plantDraw(5,speciesFor(k),false).replace(/url\(#seed\)/g,'url(#seed3)')}</svg><figcaption>In your garden</figcaption></figure>
+   <figure id="flReal"><div class="freal">Real photo loads in the Sprout app</div><figcaption>In real life</figcaption></figure></div>
+   <p class="ffact">${esc(f.fact)}</p><div id="flWiki"></div>
+   <p class="mini">${isT?(st<5?`It is ${STAGES[st].toLowerCase()} now. Finish your quests to see it bloom.`:'It is in full bloom. Beautiful work today.'):`It reached ${STAGES[st].toLowerCase()} this day.`}</p>`;
+  $('flOv').hidden=false;$('flX').onclick=()=>$('flOv').hidden=true;
+  const w=await wikiFlower(f.title);if(!w||$('flOv').hidden)return;
+  if(w.img)$('flReal').innerHTML=`<img src="${esc(w.img)}" alt="${esc(w.label)}" onerror="this.parentElement.querySelector('img').replaceWith(Object.assign(document.createElement('div'),{className:'freal',textContent:'Photo unavailable'}))"><figcaption>In real life · Wikimedia</figcaption>`;
+  if(w.extract)$('flWiki').innerHTML=`<div class="fwiki"><p>${esc(w.extract)}</p><a href="${esc(w.url)}" target="_blank" rel="noopener">Read more on Wikipedia</a></div>`;
+}
+$('meetF').onclick=()=>{sfx('pop');openFlower(cur)};
+$('flOv').onclick=e=>{if(e.target.id==='flOv')$('flOv').hidden=true};
 
 /* ===== organise layout ===== */
 const TGROUPS=[['Good for you','Backed by research',[['goodCard','Good things','#D4F2C4','sun'],['wordCard','Word of the day','#FFF0B3','book']]],['Mind','Think, focus, create',[['creaCard','Create','#FF8FB8','brush'],['focusCard','Focus','#B9C8FF','moon'],['breathCard','Breathe','#A6E58A','leaf'],['gameCard','Brain games','#FFE07A','bulb']]],
