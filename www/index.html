@@ -1150,9 +1150,9 @@ function flower(sp,c1,c2,r,pv=0){
     case'sunflower':return ring(12+pv*2,15).map(a=>`<path d="${petal(r*.28,r*1.15)}" transform="rotate(${a})" fill="${d1}"/>`).join('')+ring(12+pv*2).map(a=>`<path d="${petal(r*.26,r*1.05)}" transform="rotate(${a})" fill="${c1}"/>`).join('')+`<circle r="${r*.48}" fill="#6B4423"/><circle r="${r*.48}" fill="url(#seed)"/><circle cx="${-r*.12}" cy="${-r*.12}" r="${r*.18}" fill="#8A5A2B" opacity=".6"/>`;
     case'tulip':return `<path d="M${-r*.75} ${-r*.1} C${-r*.95} ${-r*1.1} ${-r*.45} ${-r*1.55} ${-r*.15} ${-r*1.15} L0 ${-r*1.5} L${r*.15} ${-r*1.15} C${r*.45} ${-r*1.55} ${r*.95} ${-r*1.1} ${r*.75} ${-r*.1} C${r*.4} ${r*.35} ${-r*.4} ${r*.35} ${-r*.75} ${-r*.1}Z" fill="${c1}"/><path d="M${-r*.3} ${-r*.05} C${-r*.45} ${-r*.8} ${-r*.1} ${-r*1.3} 0 ${-r*1.45} C${r*.1} ${-r*1.3} ${r*.45} ${-r*.8} ${r*.3} ${-r*.05} C${r*.15} ${r*.15} ${-r*.15} ${r*.15} ${-r*.3} ${-r*.05}Z" fill="${l1}" opacity=".55"/>`;
     case'daisy':return ring(10+pv*2).map(a=>`<path d="${petal(r*.22,r*1.05)}" transform="rotate(${a})" fill="#FFFFFF"/><path d="${petal(r*.1,r*.9)}" transform="rotate(${a})" fill="#EEF0F5"/>`).join('')+`<circle r="${r*.36}" fill="${c2}"/><circle cx="${-r*.08}" cy="${-r*.1}" r="${r*.14}" fill="${shade(c2,.4)}"/>`;
-    case'lavender':return Array.from({length:7},(_,i)=>{const s=1-i*.09;return `<ellipse cx="${(i%2?1:-1)*r*.18*s}" cy="${-i*r*.36}" rx="${r*.28*s}" ry="${r*.34*s}" fill="${i%2?c1:shade(c1,.2)}"/>`}).join('');
+    case'lavender':return Array.from({length:11},(_,i)=>{const s2=1-i*.05,y=-i*r*.2;return `<ellipse cx="${-r*.1*s2}" cy="${y}" rx="${r*.09*s2}" ry="${r*.15*s2}" transform="rotate(-18 ${-r*.1*s2} ${y})" fill="${i%2?c1:shade(c1,.18)}"/><ellipse cx="${r*.1*s2}" cy="${y-r*.08}" rx="${r*.09*s2}" ry="${r*.15*s2}" transform="rotate(18 ${r*.1*s2} ${y-r*.08})" fill="${i%2?shade(c1,.18):c1}"/>`}).join('')+`<path d="M0 ${r*.1} L0 ${-r*2.1}" stroke="#7A9C74" stroke-width="${r*.04}"/>`;
     case'round':return [[0,0],[-.48,-.25],[.48,-.25],[-.3,-.72],[.3,-.72],[0,-.42],[0,-.95]].map(([x,y],i)=>`<g transform="translate(${x*r} ${y*r})">${ring(4,45).map(a=>`<path d="${petal(r*.16,r*.32)}" transform="rotate(${a})" fill="${i%2?c1:l1}"/>`).join('')}<circle r="${r*.06}" fill="${d1}"/></g>`).join('');
-    case'rose':return `<circle r="${r*.95}" fill="${d1}"/><circle cy="${-r*.06}" r="${r*.78}" fill="${c1}"/><path d="M${-r*.55} ${-r*.05} C${-r*.4} ${-r*.75} ${r*.45} ${-r*.75} ${r*.5} ${-r*.1}" fill="none" stroke="${d1}" stroke-width="${r*.14}" stroke-linecap="round"/><path d="M${-r*.25} ${-r*.15} C${-r*.1} ${-r*.5} ${r*.3} ${-r*.4} ${r*.18} ${-r*.08}" fill="none" stroke="${d1}" stroke-width="${r*.12}" stroke-linecap="round"/><circle cx="${-r*.3}" cy="${-r*.45}" r="${r*.16}" fill="${l1}" opacity=".6"/>`;
+    case'rose':return ring(5,12).map(a=>`<path d="${roundP(r*.5,r*1.02)}" transform="rotate(${a})" fill="${d1}"/>`).join('')+ring(5,48).map(a=>`<path d="${roundP(r*.42,r*.8)}" transform="rotate(${a})" fill="${c1}"/>`).join('')+`<circle r="${r*.46}" fill="${l1}"/><path d="M${-r*.38} ${r*.05} A${r*.4} ${r*.36} 0 0 1 ${r*.36} ${-r*.12}" fill="none" stroke="${d1}" stroke-width="${r*.07}" stroke-linecap="round"/><path d="M${-r*.22} ${-r*.12} A${r*.24} ${r*.22} 0 0 1 ${r*.22} ${r*.02}" fill="none" stroke="${d1}" stroke-width="${r*.06}" stroke-linecap="round"/><path d="M${-r*.08} ${r*.04} A${r*.1} ${r*.1} 0 0 1 ${r*.08} ${-r*.1}" fill="none" stroke="${d1}" stroke-width="${r*.05}" stroke-linecap="round"/>`;
     case'poppy':return ring(4+pv%2,20).map(a=>`<ellipse cx="0" cy="${-r*.55}" rx="${r*.62}" ry="${r*.58}" transform="rotate(${a})" fill="${c1}"/>`).join('')+ring(4+pv%2,20).map(a=>`<ellipse cx="0" cy="${-r*.5}" rx="${r*.3}" ry="${r*.35}" transform="rotate(${a})" fill="${l1}" opacity=".35"/>`).join('')+`<circle r="${r*.28}" fill="#2D2A32"/>`+ring(8).map(a=>`<circle cx="0" cy="${-r*.36}" r="${r*.06}" transform="rotate(${a})" fill="#2D2A32"/>`).join('');
     case'bell':return `<path d="M0 ${-r*.2} Q${-r*.4} ${-r*.9} ${-r*.75} ${r*.05} M0 ${-r*.2} Q${r*.4} ${-r*.9} ${r*.75} ${r*.05} M0 ${-r*.2} L0 ${-r*.45}" fill="none" stroke="#2E9E55" stroke-width="${r*.12}" stroke-linecap="round"/>`+[-1,0,1].map(i=>`<g transform="translate(${i*r*.75} ${Math.abs(i)*r*.45+(i?0:-r*.25)})"><path d="M${-r*.38} 0 C${-r*.4} ${-r*.7} ${r*.4} ${-r*.7} ${r*.38} 0 L${r*.5} ${r*.18} L${-r*.5} ${r*.18}Z" fill="${c1}"/><path d="M${-r*.15} ${-r*.05} C${-r*.15} ${-r*.45} ${r*.05} ${-r*.5} ${r*.1} ${-r*.3}" fill="none" stroke="${l1}" stroke-width="${r*.08}" stroke-linecap="round" opacity=".7"/></g>`).join('');
     case'marigold':return [1,.75,.5].map((k,j)=>ring(10+pv*2,j*12).map(a=>`<path d="${petal(r*.24*k,r*1*k)}" transform="rotate(${a})" fill="${j===1?c2:j===2?shade(c1,.25):c1}"/>`).join('')).join('')+`<circle r="${r*.16}" fill="${d1}"/>`;
@@ -1160,16 +1160,6 @@ function flower(sp,c1,c2,r,pv=0){
 const leaf=(x,y,s,rot,c)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 0 C3 -5 10 -6 14 -2 C10 2 3 3 0 0Z" fill="${c}"/><path d="M1 -.4 C5 -2.6 9 -2.8 12.5 -1.9" fill="none" stroke="${shade(c,.3)}" stroke-width=".6" stroke-linecap="round" opacity=".8"/></g>`;
 function speciesForV1(k){const h=dayIdx(k),h2=dayIdx(k+'v'),[sp,cols]=SPECIES[h%SPECIES.length],[c1,c2]=cols[h2%cols.length];return [sp,c1,c2,{bend:(h2>>3)%9-4,leaf:.8+((h2>>6)%5)*.1,petal:((h2>>9)%3),tall:.9+((h2>>11)%4)*.07,tilt:((h2>>13)%11)-5}]}
 const stageFor=(n,T)=>n<=0?0:Math.max(1,Math.min(5,Math.round(n/(T||1)*5)));
-function plantDraw(st,[sp,c1,c2,v],droop){
-  v=v||{bend:0,leaf:1,petal:0,tall:1,tilt:0};const H=Math.round([0,16,28,40,50,60][st]*v.tall),L=[0,2,4,6,6,8][st]+(st>=2?v.petal%2:0),fl=(a,b,r)=>flower(a,b,c2,r,v.petal);
-  let g=`<ellipse cx="0" cy="1.5" rx="${9+st*2}" ry="3" fill="#000" opacity=".12"/>`;
-  if(st===0)return g+`<ellipse cx="0" cy="-1" rx="8" ry="4.5" fill="#A9784A"/><ellipse cx="-2" cy="-2.5" rx="4" ry="1.6" fill="#C08B58"/><ellipse cx="1" cy="-4.5" rx="2.4" ry="1.8" fill="#6B4423"/>`;
-  const TP=SPEC2[sp]?.tree?SPEC2[sp]:null;if(sp==='tree'||TP){const cr=5+st*2.6,ty=-H*.62;if(TP)c1=TP.crown;return g+`<path d="M-2.4 0 L-1.4 ${ty} L1.4 ${ty} L2.4 0z" fill="#9A6B3F"/><circle cx="0" cy="${ty-cr*.6}" r="${cr}" fill="${shade(c1,-.12)}"/><circle cx="${-cr*.62}" cy="${ty-cr*.15}" r="${cr*.72}" fill="${c1}"/><circle cx="${cr*.62}" cy="${ty-cr*.25}" r="${cr*.76}" fill="${shade(c1,-.05)}"/><circle cx="${-cr*.2}" cy="${ty-cr*.9}" r="${cr*.55}" fill="${shade(c1,.12)}"/><circle cx="${-cr*.35}" cy="${ty-cr*1.05}" r="${cr*.22}" fill="#fff" opacity=".25"/>${st>=(TP?3:4)?(TP?.many?[[-.45,-.8],[.5,-.55],[0,-.2],[.2,-1.1],[-.8,-.2],[.85,-.1],[-.1,-.6],[.4,-.9],[-.6,-1],[.65,-.95]]:[[-.45,-.8],[.5,-.55],[0,-.2],[.2,-1.1],[-.7,-.3],[.75,-.2]]).map(([a,b])=>`<circle cx="${a*cr}" cy="${ty-cr*.6+b*cr*.6}" r="${TP?2.8:2.4}" fill="${TP?TP.blos:'#FF6B2C'}"/><circle cx="${a*cr-.6}" cy="${ty-cr*.6+b*cr*.6-.6}" r=".8" fill="#fff" opacity=".6"/>`).join(''):''}`}
-  const tx=v.bend*.6;g+=`<path d="M0 0 Q${v.bend*2} ${-H/2} ${tx} ${-H}" fill="none" stroke="#2E9E55" stroke-width="2.4" stroke-linecap="round"/>`;
-  for(let j=0;j<L;j++){const yy=-3-j*(H-8)/Math.max(L,1),s=j%2?1:-1,c=j%3===2?'#8EDC74':j%2?'#3FB868':'#2FA85A';g+=leaf(s*.8,yy,v.leaf*(1.05-j*.05),s>0?-25+v.tilt:205+v.tilt,c)}
-  const hd=st<=2?`<path d="M${tx} ${-H} c-4-3-5-8-1-10 c2 3 2 7 1 10z" fill="#8EDC74"/><path d="M${tx} ${-H} c4-3 5-8 1-10 c-2 3-2 7-1 10z" fill="#3FB868"/>`:st===3?`<g transform="translate(${tx} ${-H})"><path d="M0 0 C-4 -3 -4 -9 0 -12 C4 -9 4 -3 0 0Z" fill="${c1}"/><path d="M0 0 C-3 -2 -4 -5 -3 -7 L0 -3 L3 -7 C4 -5 3 -2 0 0Z" fill="#2FA85A"/></g>`:st===4?`<g transform="translate(${tx} ${-H-4})">${fl(sp,c1,7.5)}</g>`:SPEC2[sp]?.k==='spike'?`<g transform="translate(${tx} ${-H-2})">${fl(sp,c1,11)}</g>`:`<g transform="translate(${tx} ${-H-5})">${fl(sp,c1,9.5)}</g><g transform="translate(-9 ${-H*.62}) scale(.62)">${fl(sp,c1,7)}</g><g transform="translate(9 ${-H*.45}) scale(.56)">${fl(sp,c1,7)}</g>`;
-  return g+`<g ${droop?`transform="rotate(22 0 ${-H*.6})"`:''}>${hd}</g>`;
-}
 function butterfly(x,y,s,c1,c2,cls){return `<g class="bfly ${cls||''}"><g transform="translate(${x} ${y}) scale(${s})"><g class="wl"><path d="M0 -1 C-6 -14 -20 -14 -19 -4 C-18 3 -8 3 0 0Z" fill="${c1}"/><path d="M0 1 C-5 3 -14 6 -12 13 C-9 17 -3 11 0 2Z" fill="${shade(c1,-.12)}"/><circle cx="-11" cy="-6" r="2.4" fill="${c2}"/><circle cx="-7" cy="8" r="1.4" fill="${c2}"/></g><g class="wr"><path d="M0 -1 C6 -14 20 -14 19 -4 C18 3 8 3 0 0Z" fill="${c1}"/><path d="M0 1 C5 3 14 6 12 13 C9 17 3 11 0 2Z" fill="${shade(c1,-.12)}"/><circle cx="11" cy="-6" r="2.4" fill="${c2}"/><circle cx="7" cy="8" r="1.4" fill="${c2}"/></g><ellipse cx="0" cy="1" rx="1.4" ry="7" fill="#2D2A32"/><path d="M-.5 -6 C-2 -10 -4 -11 -5 -12 M.5 -6 C2 -10 4 -11 5 -12" fill="none" stroke="#2D2A32" stroke-width=".7" stroke-linecap="round"/></g></g>`}
 function hillPath(W,y,amp,seed){let d=`M-10 ${y}`;for(let x=0;x<=W+200;x+=200){const a=amp*Math.sin((x+seed)/97),b=amp*Math.cos((x+seed)/71);d+=` S${x+100} ${y+a} ${x+200} ${y+b}`}return d+` V320 H-10z`}
 function gardenSvg(){
@@ -2076,7 +2066,7 @@ function flower2(sp,c1,c2,r,pv){
     if(P.v==='frangi')return ring(5).map(a=>`<path d="M0 0 C${-r*.15} ${-r*.4} ${-r*.75} ${-r*.95} ${-r*.1} ${-r*1.05} C${r*.4} ${-r*1.05} ${r*.35} ${-r*.3} 0 0Z" transform="rotate(${a})" fill="${c1}"/>`).join('')+ring(5).map(a=>`<path d="${pointP(r*.12,r*.5)}" transform="rotate(${a+10})" fill="${c2}" opacity=".8"/>`).join('')}
   if(P.k==='spike'){let o=`<path d="M0 0 L0 ${-r*2.2}" stroke="#2E9E55" stroke-width="${r*.12}" stroke-linecap="round"/>`;
     const ol=shade(c1,-.14);for(let i=0;i<6;i++){const y=-i*r*.36,s=1.45-i*.12,x=(i%2?1:-1)*r*.24;
-      if(P.v==='fox')o+=`<g transform="translate(${x} ${y}) rotate(${i%2?25:-25})"><path d="M0 0 C${-r*.28*s} ${r*.1} ${-r*.3*s} ${r*.55*s} 0 ${r*.6*s} C${r*.3*s} ${r*.55*s} ${r*.28*s} ${r*.1} 0 0Z" fill="${c1}"/><circle cy="${r*.42*s}" r="${r*.05}" fill="${c2}"/></g>`;
+      if(P.v==='fox')o+=`<g transform="translate(${x*.6} ${y}) rotate(${i%2?150:-150})"><path d="${roundP(r*.2*s,r*.62*s)}" fill="${c1}"/><ellipse cy="${-r*.6*s}" rx="${r*.19*s}" ry="${r*.08*s}" fill="${shade(c1,-.35)}"/>${[-.06,0,.06].map(dx=>`<circle cx="${dx*r*s}" cy="${-r*.48*s}" r="${r*.025}" fill="${c2}"/>`).join('')}</g>`;
       else if(P.v==='snap')o+=`<g transform="translate(${x} ${y})"><ellipse rx="${r*.3*s}" ry="${r*.22*s}" fill="${c1}"/><ellipse cy="${r*.12*s}" rx="${r*.2*s}" ry="${r*.1*s}" fill="${c2}"/></g>`;
       else o+=`<g transform="translate(${x} ${y})">${ring(6).map(a=>`<path d="${pointP(r*.09*s,r*.28*s)}" transform="rotate(${a})" fill="${c1}" stroke="#D9DDD2" stroke-width=".35"/>`).join('')}<circle r="${r*.05}" fill="#E8D58A"/></g>`}
     return o}
@@ -2088,6 +2078,110 @@ function flower2(sp,c1,c2,r,pv){
   if(P.k==='pansy')return `<path d="${roundP(r*.42,r*.95)}" transform="rotate(-35)" fill="${l1}"/><path d="${roundP(r*.42,r*.95)}" transform="rotate(35)" fill="${l1}"/><path d="${roundP(r*.4,r*.8)}" transform="rotate(-110)" fill="${c1}"/><path d="${roundP(r*.4,r*.8)}" transform="rotate(110)" fill="${c1}"/><path d="${roundP(r*.48,r*.85)}" transform="rotate(180)" fill="${c1}"/><circle cy="${r*.12}" r="${r*.32}" fill="${c2}"/><circle cy="${r*.05}" r="${r*.1}" fill="#FFCE3A"/>`;
   if(P.k==='pea')return `<path d="M0 0 C${-r*1.1} ${-r*.3} ${-r*.8} ${-r*1.3} 0 ${-r*1.05} C${r*.8} ${-r*1.3} ${r*1.1} ${-r*.3} 0 0Z" fill="${c1}"/><path d="M0 0 C${-r*.55} ${r*.1} ${-r*.6} ${-r*.55} 0 ${-r*.35} C${r*.6} ${-r*.55} ${r*.55} ${r*.1} 0 0Z" fill="${c2}"/><path d="M${r*.1} 0 q${r*.6} ${r*.2} ${r*.5} ${r*.6}" fill="none" stroke="#2E9E55" stroke-width="${r*.06}"/>`;
   return '';
+}
+
+
+/* ===== realistic plant renderer ===== */
+const GD=new Set();let gdefsEl=null;
+function gdefs(){if(!gdefsEl){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','0');s.setAttribute('height','0');s.setAttribute('aria-hidden','true');s.style.cssText='position:absolute;width:0;height:0;overflow:hidden;left:-9px';
+  s.innerHTML='<defs><radialGradient id="seed"><stop offset="0" stop-color="#8A5A2B"/><stop offset="1" stop-color="#4A2E17"/></radialGradient><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9DDF5"/><stop offset="1" stop-color="#5AAEDC"/></linearGradient><linearGradient id="bark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B07A48"/><stop offset=".6" stop-color="#8A5A2B"/><stop offset="1" stop-color="#6B4423"/></linearGradient></defs>';document.body.appendChild(s);gdefsEl=s.firstChild}return gdefsEl}
+function G(c,k){if(!/^#[0-9a-f]{6}$/i.test(c))return c;k=k||'p';const id=k+c.slice(1).toLowerCase();if(!GD.has(id)){GD.add(id);let g;
+  if(k==='l')g=`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(c,.22)}"/><stop offset=".48" stop-color="${c}"/><stop offset=".52" stop-color="${shade(c,-.12)}"/><stop offset="1" stop-color="${shade(c,-.28)}"/></linearGradient>`;
+  else if(k==='r')g=`<radialGradient id="${id}" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.32)}"/></radialGradient>`;
+  else g=`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,.32)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.3)}"/></linearGradient>`;
+  gdefs().insertAdjacentHTML('beforeend',g)}return `url(#${id})`}
+let RS2=1;const rr=()=>{RS2=(RS2*16807)%2147483647;return (RS2-1)/2147483646};
+function bloom(sp,c1,c2,r,pv){const raw=flower(sp,c1,c2,r,pv);
+  return raw.replace(/fill="(#[0-9A-Fa-f]{6})"/g,(m,c)=>`fill="${G(c,/^#(2D2A32|3A2A1E|6B4423|4A2E17)$/i.test(c)?'r':'p')}" stroke="${shade(c,-.35)}" stroke-width=".2" stroke-opacity=".5"`)}
+const GREENS=['#2E9E55','#3FB868','#2A8F4C','#4CC174'];
+function leafD(t,len,w){switch(t){
+  case'strap':return `M${-w} 0 Q${-w*1.05} ${-len*.55} ${w*.35} ${-len} Q${w*.95} ${-len*.5} ${w} 0Z`;
+  case'sword':return `M${-w} 0 L${-w*.6} ${-len*.7} L${w*.2} ${-len} L${w*.9} ${-len*.6} L${w} 0Z`;
+  case'heart':return `M0 0 C${-w*.25} ${-len*.02} ${-w*1.15} ${-len*.2} ${-w} ${-len*.55} C${-w*.8} ${-len*.85} ${-w*.2} ${-len*.95} 0 ${-len} C${w*.2} ${-len*.95} ${w*.8} ${-len*.85} ${w} ${-len*.55} C${w*1.15} ${-len*.2} ${w*.25} ${-len*.02} 0 0Z`;
+  case'serr':{let p='M0 0';const n=7,pts=[];for(let i=0;i<=n;i++){const t2=i/n,y=-len*t2,x=w*Math.sin(Math.PI*Math.pow(t2,.85))*1.05;pts.push([x,y])}
+    pts.slice(1).forEach(([x,y],i)=>{p+=` L${-x-.5} ${y+len*.05} L${-x*.9} ${y}`});p+=` L0 ${-len}`;pts.slice(1,-1).reverse().forEach(([x,y])=>{p+=` L${x*.9} ${y} L${x+.5} ${y+len*.05}`});return p+' Z'}
+  case'round':return `M0 0 C${-w*1.2} ${-len*.05} ${-w*1.2} ${-len} 0 ${-len} C${w*1.2} ${-len} ${w*1.2} ${-len*.05} 0 0Z`;
+  case'needle':return `M${-w*.35} 0 Q${-w*.45} ${-len*.6} 0 ${-len} Q${w*.45} ${-len*.6} ${w*.35} 0Z`;
+  default:return `M0 0 C${w*1.05} ${-len*.18} ${w} ${-len*.72} 0 ${-len} C${-w} ${-len*.72} ${-w*1.05} ${-len*.18} 0 0Z`}}
+function LF(t,x,y,rot,len,w,c){c=c||GREENS[Math.floor(rr()*4)];const lc=shade(c,.4);
+  const veins=(t==='strap'||t==='needle'||t==='sword')?`<path d="M0 ${-len*.04} Q${w*.08} ${-len*.5} ${w*(t==='sword'?.15:.3)} ${-len*.94}" stroke="${lc}" stroke-width=".35" fill="none" opacity=".75"/>`
+    :`<path d="M0 0 L0 ${-len*.94}" stroke="${lc}" stroke-width=".45" opacity=".85"/>`+[.28,.48,.68].map(f=>`<path d="M0 ${-len*f} q${-w*.3} ${-len*.04} ${-w*.62} ${-len*.14} M0 ${-len*f} q${w*.3} ${-len*.04} ${w*.62} ${-len*.14}" stroke="${lc}" stroke-width=".28" fill="none" opacity=".6"/>`).join('');
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})"><path d="${leafD(t,len,w)}" fill="${G(c,'l')}" stroke="${shade(c,-.3)}" stroke-width=".25" stroke-opacity=".6"/>${veins}</g>`}
+function FEATHER(x,y,rot,len,c){c=c||'#3FB868';let o=`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 Q1 ${-len*.5} 0 ${-len}" stroke="${shade(c,-.15)}" stroke-width=".8" fill="none"/>`;
+  for(let i=1;i<7;i++){const yy=-len*i/7,l=len*.3*(1-i/9);o+=`<path d="M0 ${yy} q${-l*.5} ${-l*.15} ${-l} ${-l*.55} M0 ${yy} q${l*.5} ${-l*.15} ${l} ${-l*.55}" stroke="${c}" stroke-width=".75" fill="none" stroke-linecap="round"/>`}return o+'</g>'}
+function STEM(x0,y0,x1,y1,b,w,c){c=c||'#2E9E55';const mx=(x0+x1)/2+b,my=(y0+y1)/2;return `<path d="M${x0} ${y0} Q${mx} ${my} ${x1} ${y1}" stroke="${shade(c,-.12)}" stroke-width="${w}" fill="none" stroke-linecap="round"/><path d="M${x0-w*.18} ${y0} Q${mx-w*.18} ${my} ${x1-w*.18} ${y1}" stroke="${shade(c,.3)}" stroke-width="${w*.3}" fill="none" stroke-linecap="round" opacity=".6"/>`}
+function BUD(x,y,rot,s,c){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 0 C-3.4 -2 -3.6 -8.5 0 -12 C3.6 -8.5 3.4 -2 0 0Z" fill="${G(c)}"/><path d="M0 .5 C-3 -1 -4 -4.5 -3.2 -7 L-.6 -3.2 L0 -6.5 L.6 -3.2 L3.2 -7 C4 -4.5 3 -1 0 .5Z" fill="${G('#2E9E55','l')}"/></g>`}
+function H(sp,c1,c2,x,y,r,rot,pv){return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(rot||0).toFixed(1)})">${bloom(sp,c1,c2,r,pv)}</g>`}
+function PAD(x,y,rx,c){const ry=rx*.34,P=a=>[(rx*Math.cos(a*Math.PI/180)).toFixed(1),(ry*Math.sin(a*Math.PI/180)).toFixed(1)];const a=P(78),b=P(102);
+  return `<g transform="translate(${x} ${y})"><path d="M0 0 L${a[0]} ${a[1]} A${rx} ${ry} 0 1 0 ${b[0]} ${b[1]} Z" fill="${G(c,'r')}" stroke="${shade(c,-.3)}" stroke-width=".3"/>${[0,40,140,180,220,320].map(d=>{const p=P(d);return `<path d="M0 0 L${p[0]*.85} ${p[1]*.85}" stroke="${shade(c,.35)}" stroke-width=".3" opacity=".7"/>`}).join('')}</g>`}
+const HAB={sunflower:'tall',zinnia:'tall',dahlia:'tall',cosmos:'tallF',chrysanthemum:'bushF',aster:'bushF',marigold:'bushF',chamomile:'bushF',poppy:'single',anemone:'single',
+  tulip:'basal',daffodil:'basal',gerbera:'rosetteBig',crocus:'basalLow',iris:'sword',calla:'basalHeart',lily:'leafy',bell:'basalBell',tuberose:'basalSpike',
+  lotus:'water',hibiscus:'bush',camellia:'bush',magnolia:'bush',peony:'bush',bougain:'bush',jasmine:'bushS',periwinkle:'bushS',forgetme:'bushS',rose:'bushR',round:'bushBall',lavender:'clump',
+  orchid:'arch',foxglove:'spike',snapdragon:'spike',mglory:'vine',sweetpea:'vine',tree:'tree',cherry:'tree',gulmohar:'tree',frangipani:'smalltree',daisy:'rosette',pansy:'low',carnation:'grassy'};
+function plantDraw(st,[sp,c1,c2,v],droop){
+  v=v||{bend:0,leaf:1,petal:0,tall:1,tilt:0};RS2=1+Math.abs(Math.round((v.bend+5)*131+(v.tilt+7)*17+v.petal*7+v.leaf*100+v.tall*1000))%2147483000;
+  const hab=HAB[sp]||'tall',gs=[0,.35,.62,.82,1,1][st],pv=v.petal,lk=v.leaf,b=v.bend,T=v.tall,dr=droop?24:0;
+  let g=`<ellipse cx="0" cy="1.5" rx="${10+st*3}" ry="3" fill="#000" opacity=".12"/>`;
+  if(st===0)return g+`<ellipse cx="0" cy="-1" rx="8" ry="4.5" fill="#A9784A"/><ellipse cx="-2" cy="-2.5" rx="4" ry="1.6" fill="#C08B58"/><ellipse cx="1" cy="-4.5" rx="2.4" ry="1.8" fill="url(#seed)"/>`;
+  if(st===1){if(hab==='water')return g+`<ellipse cx="0" cy="0" rx="16" ry="4" fill="url(#water)"/>`+PAD(0,-1,8,'#3FB868');
+    return g+STEM(0,0,b*.3,-9,b*.4,1.4)+LF('oval',b*.3,-8,-60,8*lk,3.6,'#4CC174')+LF('oval',b*.3,-8,60,8*lk,3.6,'#3FB868')}
+  const bud=st===3,one=st===4,full=st===5;
+  const head=(x,y,r,rot)=>bud?BUD(x,y,rot||0,r/9,c1):H(sp,c1,c2,x,y,r,(rot||0)+dr,pv);
+  switch(hab){
+  case'tall':{const h=(sp==='sunflower'?78:64)*gs*T,lt=sp==='sunflower'?'heart':'oval',ls=sp==='sunflower'?15:11;
+    g+=STEM(0,0,b*.6,-h,b*2,sp==='sunflower'?2.6:1.8);const n=Math.round(3+gs*3);for(let i=0;i<n;i++){const f=(i+.6)/(n+.6),s=i%2?1:-1;g+=LF(lt,b*f*.8+s*.6,-h*f*.85,s*(55-i*4)+v.tilt,ls*lk*(1-f*.35)*gs+4,ls*.45*lk*gs+1.5)}
+    if(full&&sp!=='sunflower'){g+=STEM(b*.3,-h*.55,-12,-h*.82,-2,1.1)+head(-12,-h*.82-2,7,-18)+STEM(b*.4,-h*.65,12,-h*.9,2,1.1)+head(12,-h*.9-2,6.5,15)}
+    if(full&&sp==='sunflower')g+=STEM(b*.3,-h*.6,13,-h*.78,2,1.4)+head(13,-h*.78-3,7,25);
+    return g+head(b*.6,-h-(bud?0:3),sp==='sunflower'?13:10,b*2)}
+  case'tallF':{const h=66*gs*T;g+=STEM(0,0,b*.6,-h,b*2,1.4);for(let i=0;i<5;i++){const f=(i+.5)/5.5,s=i%2?1:-1;g+=FEATHER(b*f*.8,-h*f*.8,s*50,14*gs*lk+3)}
+    if(full)g+=STEM(b*.3,-h*.5,-13,-h*.85,-3,1)+head(-13,-h*.85-2,8,-12)+STEM(b*.3,-h*.6,12,-h*.78,3,1)+BUD(12,-h*.78,20,.6,c1);return g+head(b*.6,-h-2,10,b*2)}
+  case'single':{const h=56*gs*T;for(let i=0;i<4;i++)g+=LF('serr',(i-1.5)*3,0,(i-1.5)*32,12*gs*lk+3,4.5*gs+1.2);g+=STEM(0,0,b,-h,b*3+4,1.3);
+    if(full)g+=STEM(1,0,14,-h*.7,8,1.1)+head(14,-h*.7-2,8,18)+STEM(-1,0,-10,-h*.6,-4,1)+`<g transform="translate(-10 ${-h*.6}) rotate(160)">${BUD(0,0,0,.65,c1)}</g>`;return g+head(b,-h-2,11,b*2)}
+  case'basal':case'basalHeart':case'basalSpike':case'basalBell':{const h=(hab==='basalSpike'?62:hab==='basalBell'?44:50)*gs*T,lt=hab==='basalHeart'?'heart':'strap';
+    const nl=hab==='basalHeart'?3:4;for(let i=0;i<nl;i++){const a=(i-(nl-1)/2)*(hab==='basalHeart'?40:22)+v.tilt;g+=hab==='basalHeart'?STEM(0,0,a*.35,-h*.45,0,1)+LF('heart',a*.35,-h*.45,a*.6,16*gs*lk+4,8*gs+2):LF(lt,(i-1.5)*2.2,0,a,(sp==='daffodil'||hab==='basalSpike'?40:32)*gs*lk+6,(sp==='tulip'?5.2:3)*gs+1)}
+    g+=STEM(0,0,b*.5,-h,b*2,1.4);if(full&&hab==='basal')g+=STEM(2,0,11,-h*.78,4,1.2)+head(11,-h*.78-2,8,12);
+    return g+head(b*.5,-h-(hab==='basalSpike'?0:2),hab==='basalSpike'?9:hab==='basalBell'?8:10,b*2)}
+  case'basalLow':{const h=18*gs;for(let i=0;i<5;i++)g+=LF('needle',(i-2)*1.5,0,(i-2)*14,22*gs+4,2.4);g+=STEM(0,0,b*.3,-h,1,1.2);if(full)g+=STEM(1,0,7,-h*.8,2,1)+head(7,-h*.8-1,6.5,10);return g+head(b*.3,-h-1,8,0)}
+  case'sword':{const h=62*gs*T;for(let i=0;i<5;i++)g+=LF('sword',(i-2)*2.4,0,(i-2)*10+v.tilt*.5,(48-Math.abs(i-2)*8)*gs*lk+6,3.4*gs+1,i%2?'#4F9E6B':'#3B8A5A');g+=STEM(0,0,b*.4,-h,b*1.5,1.5);if(full)g+=STEM(1,-h*.4,10,-h*.85,3,1.1)+head(10,-h*.85-2,8,12);return g+head(b*.4,-h-2,11,0)}
+  case'rosetteBig':case'rosette':{const big=hab==='rosetteBig',h=(big?46:24)*gs*T;for(let i=0;i<6;i++){const a=-75+i*30;g+=LF(big?'serr':'round',0,0,a,(big?16:9)*gs*lk+3,(big?6:3.6)*gs+1.2)}
+    g+=STEM(0,0,b*.5,-h,b*2,big?1.5:1);if(full){g+=STEM(0,0,-9,-h*.75,-3,1)+head(-9,-h*.75-1,big?8:5.5,-12)+STEM(0,0,10,-h*.65,4,1)+head(10,-h*.65-1,big?7.5:5,14)}return g+head(b*.5,-h-1,big?11:7,0)}
+  case'leafy':{const h=66*gs*T;g+=STEM(0,0,b*.5,-h,b*1.5,1.7);for(let i=0;i<9;i++){const f=(i+.5)/9.5,s=i%3-1;g+=LF('strap',b*f*.5,-h*f*.8,s*55+(i%2?10:-10),10*gs*lk+2,1.8*gs+.6)}
+    const tops=full?[[-8,-h-2,-35],[b*.5,-h-6,0],[8,-h-1,35]]:[[b*.5,-h-3,0]];return g+tops.map(([x,y,r2])=>(x!==b*.5?STEM(b*.5,-h+4,x,y+4,0,1):'')+head(x,y,9,r2+20*(x?Math.sign(x):0))).join('')}
+  case'water':{const h=14*gs;g=`<ellipse cx="0" cy="1" rx="${22+st*3}" ry="5.5" fill="url(#water)"/><ellipse cx="-6" cy="0" rx="${10+st}" ry="1.4" fill="#fff" opacity=".35"/>`;
+    g+=PAD(-9,-1,9*gs+3,'#3FB868')+PAD(10,1,8*gs+3,'#2E9E55')+(st>=3?PAD(-1,2,6*gs+2,'#4CC174'):'');g+=STEM(1,0,b*.2+1,-h,b*.5,1.4,'#6CA65A');
+    if(full)g+=STEM(-3,0,-14,-h*.55,-1,1.1,'#6CA65A')+BUD(-14,-h*.55,-15,.7,c1);return g+head(b*.2+1,-h-1,11,0)}
+  case'bush':case'bushS':case'bushR':case'bushF':case'bushBall':{const small=hab==='bushS',h=(hab==='bushBall'?46:small?34:44)*gs*T,ns=small?5:4,lt=hab==='bushR'?'serr':hab==='bushBall'?'heart':'oval';
+    const tips=[];for(let i=0;i<ns;i++){const a=(i-(ns-1)/2)/((ns-1)/2),x=a*(small?13:15)+b*.3,y=-h*(1-Math.abs(a)*.28);g+=STEM(0,0,x,y,a*4,small?1:1.3,hab==='bushR'?'#3E7D3E':'#2E9E55');tips.push([x,y,a]);
+      if(hab==='bushR')for(let t=1;t<4;t++)g+=`<path d="M${x*t/4} ${y*t/4} l${a>0?1.4:-1.4} -.3 l${a>0?-1:1} -1z" fill="#8A3A3A"/>`;
+      const nl=small?3:3;for(let j=0;j<nl;j++){const f=.35+j*.2,s=j%2?1:-1;g+=hab==='bushF'?FEATHER(x*f,y*f,a*30+s*45,10*gs+2):LF(lt,x*f,y*f,a*30+s*50+v.tilt,(small?7:hab==='bushBall'?11:10)*gs*lk+2.5,(small?2.6:hab==='bushBall'?5.5:4)*gs+1)}}
+    const showN=bud?Math.min(2,ns):one?1:ns;const order=[Math.floor(ns/2),0,ns-1,1,ns-2];
+    order.slice(0,showN).forEach(i=>{const [x,y,a]=tips[i];g+=head(x,y-1,small?5.2:hab==='bushBall'?11:8.5,a*18)});
+    if(full&&!small)g+=BUD(tips[1][0]*.6,tips[1][1]*.7,-25,.55,c1);return g}
+  case'clump':{const h=58*gs*T;for(let i=0;i<4;i++)g+=LF('needle',(i-1.5)*3,0,(i-1.5)*35,9*gs+3,2.2,'#7FAF8A');const n=full?6:one?3:bud?3:2;
+    for(let i=0;i<n;i++){const a=(i-(n-1)/2)/Math.max(1,(n-1)/2),x=a*12+b*.3,y=-h*(1-Math.abs(a)*.18);g+=STEM(0,0,x,y,a*3,.9,'#6E9C72')+(bud?`<path d="M${x} ${y} l0 -9" stroke="${shade(c1,-.2)}" stroke-width="2.2" stroke-linecap="round"/>`:H(sp,c1,c2,x,y,6.5,a*6,pv))}return g}
+  case'arch':{const h=40*gs*T;g+=LF('oval',-2,0,-70,14*gs*lk+4,5.5*gs+1.5,'#3E8E57')+LF('oval',2,0,72,15*gs*lk+4,5.8*gs+1.5,'#2E7D4A')+LF('oval',0,0,-10,11*gs+3,4.8*gs+1,'#46A363');
+    g+=`<path d="M0 0 C${b} ${-h} ${18} ${-h*1.25} ${28} ${-h*.9}" stroke="#5E7F4A" stroke-width="1.1" fill="none"/>`;const pts=[[.45,8,-h*1.02],[.65,16,-h*1.08],[.82,23,-h*1.0],[.95,28,-h*.9]];
+    const n=bud?2:one?1:4;pts.slice(0,n).forEach(([f,x,y],i)=>{g+=(bud||i>=3)?BUD(x,y+3,30,.5,c1):H(sp,c1,c2,x,y+4,7,10+i*6,pv)});return g}
+  case'spike':{const h=34*gs*T;for(let i=0;i<5;i++)g+=LF('oval',(i-2)*2,0,(i-2)*30,12*gs*lk+3,4.6*gs+1);g+=STEM(0,0,b*.3,-h,b,1.6);
+    return g+(bud?`<path d="M${b*.3} ${-h} l0 -16" stroke="${shade(c1,-.15)}" stroke-width="3" stroke-linecap="round"/>`:H(sp,c1,c2,b*.3,-h,full?11:8,0,pv))}
+  case'vine':{const h=62*gs*T;g+=`<path d="M3 2 L3 ${-h-6}" stroke="#C69C6D" stroke-width="1.6"/><path d="M0 0 C-6 ${-h*.2} 9 ${-h*.35} 2 ${-h*.5} S-5 ${-h*.8} 3 ${-h}" stroke="#3E8E57" stroke-width="1.1" fill="none"/>`;
+    const lt=sp==='mglory'?'heart':'oval';[[-3,-h*.2,-60],[6,-h*.35,60],[-3,-h*.55,-55],[5,-h*.75,55],[-1,-h*.92,-40]].forEach(([x,y,r2])=>{g+=LF(lt,x,y,r2,9*gs*lk+3,(lt==='heart'?6:3.4)*gs+1.2)});
+    if(sp==='sweetpea')g+=`<path d="M6 ${-h*.4} q4 -2 3 -5 q-1 -2 1 -3" stroke="#5DAA6E" stroke-width=".5" fill="none"/><path d="M-4 ${-h*.65} q-4 -2 -3 -5 q1 -2 -1 -3" stroke="#5DAA6E" stroke-width=".5" fill="none"/>`;
+    const fl=[[3,-h-2,0],[8,-h*.6,20],[-6,-h*.42,-20]].slice(0,bud?2:one?1:3);return g+fl.map(([x,y,r2])=>head(x,y,sp==='mglory'?8:7,r2)).join('')}
+  case'grassy':{const h=48*gs*T;for(let i=0;i<7;i++)g+=LF('needle',(i-3)*1.4,0,(i-3)*12,(16+(i%3)*4)*gs+3,1.6,'#6E9C8F');
+    g+=STEM(0,0,b*.5,-h,b*1.5,1,'#6E9C8F');if(full)g+=STEM(0,0,-9,-h*.8,-2,.9,'#6E9C8F')+head(-9,-h*.8-1,7,-10)+STEM(0,0,10,-h*.7,3,.9,'#6E9C8F')+BUD(10,-h*.7,15,.55,c1);return g+head(b*.5,-h-1,9,0)}
+  case'low':{for(let i=0;i<7;i++)g+=LF('round',0,0,-80+i*27,9*gs*lk+3,4.2*gs+1.2);const h=14*gs;g+=STEM(0,0,-3,-h,-1,1)+STEM(0,0,5,-h*.8,1,1);
+    return g+head(-3,-h-1,8,-8)+(full?head(6,-h*.8,7,12):'')}
+  case'tree':case'smalltree':{const TP=SPEC2[sp]?.tree?SPEC2[sp]:null,small=hab==='smalltree',cr=(small?5:6)+st*(small?2:2.8),ty=-(small?26:34)*gs*T;
+    g+=`<path d="M-2.6 0 C-2 ${ty*.4} -1.6 ${ty*.8} -1.3 ${ty} L1.3 ${ty} C1.6 ${ty*.8} 2 ${ty*.4} 2.6 0Z" fill="url(#bark)"/>`+(st>=3?`<path d="M0 ${ty*.75} Q${-cr*.5} ${ty-cr*.2} ${-cr*.75} ${ty-cr*.6}" stroke="#8A5A2B" stroke-width="1.4" fill="none"/><path d="M0 ${ty*.85} Q${cr*.4} ${ty-cr*.3} ${cr*.7} ${ty-cr*.7}" stroke="#8A5A2B" stroke-width="1.2" fill="none"/>`:'');
+    if(small){const tipsT=[[-cr*.75,ty-cr*.6],[cr*.7,ty-cr*.7],[0,ty-cr*.2]];return g+tipsT.map(([x,y],i)=>[0,1,2,3,4].map(k=>LF('oval',x,y,-70+k*35,9*gs+3,3*gs+1)).join('')+((st>=4&&(i<2||full))?[[-2,-3],[2.5,-2],[0,-5.5]].map(([dx,dy])=>H(sp,c1,c2,x+dx,y+dy,4.2,dx*20,pv)).join(''):bud?BUD(x,y-2,0,.4,c1):'')).join('')}
+    const crown=TP?TP.crown:c1,blob=[[0,-.6,1],[-.62,-.15,.72],[.62,-.25,.76],[-.2,-.95,.55],[.35,-.85,.5],[-.55,-.7,.5],[.7,-.65,.45]];
+    g+=blob.map(([x,y,s])=>`<circle cx="${x*cr}" cy="${ty-cr*.4+y*cr}" r="${cr*s}" fill="${G(crown,'r')}"/>`).join('');
+    if(sp==='gulmohar')g+=Array.from({length:14},(_,i)=>`<path d="M${(rr()-.5)*cr*1.8} ${ty-cr*.4+(rr()-.75)*cr*1.4} l1.5 -.5 l-.8 1.2z" fill="#1E7D40" opacity=".7"/>`).join('');
+    if(st>=4||(st>=3&&TP)){const n=TP?(TP.many?22:16):(full?8:4),bc=TP?TP.blos:'#FF8A2B';
+      g+=Array.from({length:n},()=>{const x=(rr()-.5)*cr*1.7,y=ty-cr*.4+(rr()-.8)*cr*1.3,s=TP?1.6+rr()*.9:2.3;return TP?`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${ring(5,rr()*70).map(a=>`<ellipse cy="${-s*.55}" rx="${s*.42}" ry="${s*.6}" transform="rotate(${a.toFixed(0)})" fill="${G(bc)}"/>`).join('')}<circle r="${s*.25}" fill="${sp==='cherry'?'#E06A9B':'#FFCE3A'}"/></g>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s}" fill="${G(bc,'r')}"/><path d="M${x.toFixed(1)} ${(y-s).toFixed(1)} l.8 -1" stroke="#2E7D4A" stroke-width=".6"/>`}).join('')}
+    return g}}
+  return g;
 }
 
 async function wikiFlower(title){const key='sprout_wiki_'+title;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c)return c}catch(e){}
