@@ -2381,6 +2381,16 @@ const VIEWS={'#wins':'wins','#shop':'shop','#home':'home','#today':'today','#jou
 function route(){const v=VIEWS[location.hash]||'home';document.body.dataset.view=v;if($('pgTitle'))$('pgTitle').textContent=TITLES[v]||'Sprout';document.querySelectorAll('.bnav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===(v==='wins'||v==='shop'?'me':v)?'page':'false'));
   if(v==='home'){if(cur!==today()){cur=today();lastN=-1;renderAll(true)}renderHome()}if(v==='insights')renderIns();if(v==='tools'){renderTools();showTools()}if(v==='me')renderMe();if(v==='wins')renderWall();if(v==='shop')renderShop();scrollTo(0,0)}
 addEventListener('hashchange',route);
+/* ===== Android back button: close what is open, else go back one screen; on Home the app exits ===== */
+const navStack=[];let navLast=VIEWS[location.hash]||'home',navBack=false;
+addEventListener('hashchange',()=>{const v=VIEWS[location.hash]||'home';if(navBack)navBack=false;else if(v!==navLast)navStack.push(navLast);navLast=v;if(v==='home')navStack.length=0});
+window.sproutBack=()=>{
+  const ov=[...document.querySelectorAll('.ov:not([hidden]),.sheet:not([hidden])')].pop();
+  if(ov){if(ov.id==='lbx')$('lbxX').click();else ov.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(!ov.hidden)ov.hidden=true;return true}
+  const v=document.body.dataset.view||'home';
+  if(v==='tools'&&toolOpen){$('tback').onclick();return true}
+  if(v==='home')return false;
+  navBack=true;location.hash='#'+(navStack.pop()||'home');return true};
 
 /* ===== profile characters: flat busts drawn from layers (hair, skin, top, extras) ===== */
 const CHARS={
