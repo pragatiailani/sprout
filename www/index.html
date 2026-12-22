@@ -1305,7 +1305,7 @@ const at=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r
 
 /* saving */
 const status=t=>$('status').textContent=t;
-function save(k){get(k).updated=Date.now();pending[k]=1;clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),600);status('Saving…')}
+function save(k){get(k).updated=Date.now();pending[k]=1;clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),600);status('Saving…');pushWidgets()}
 async function flush(k){
   if(busy[k]){timers[k]=setTimeout(()=>flush(k),300);return}
   busy[k]=1;delete pending[k];const data=JSON.parse(JSON.stringify(k==='_meta'?{...meta,date:'_meta'}:days[k]));
@@ -1337,7 +1337,7 @@ $('roll').onclick=()=>{sfx('pop');const d=get(cur);let q;do q=DICE[Math.floor(Ma
   $('diceBox').classList.remove('roll');void $('diceBox').offsetWidth;$('diceBox').classList.add('roll');$('diceQ').textContent=q;save(cur)};
 
 
-const saveMeta=()=>{meta.updated=Date.now();pending._meta=1;clearTimeout(timers._meta);timers._meta=setTimeout(()=>flush('_meta'),600);status('Saving…')};
+const saveMeta=()=>{meta.updated=Date.now();pending._meta=1;clearTimeout(timers._meta);timers._meta=setTimeout(()=>flush('_meta'),600);status('Saving…');pushWidgets()};
 $('chDone').onclick=e=>{const d=get(cur);d.challenge=!d.challenge;if(d.challenge){const[x,y]=at(e.currentTarget);burst(x,y,30);fx(x,y-30,'+15 XP');sfx('win');toast('Challenge crushed!')}renderBoost();renderXp(true);save(cur)};
 $('chSwap').onclick=()=>{const d=get(cur);d.chSwap=(d.chSwap||0)+1;$('chText').animate?.([{transform:'rotateX(90deg)'},{transform:'none'}],{duration:350});sfx('pop');renderBoost();save(cur)};
 $('qNew').onclick=()=>{sfx('pop');newQuote()};
@@ -1719,7 +1719,7 @@ function renderHome(){
   $('hQuote').textContent=$('qText').textContent;$('hQuoteBy').textContent=$('qBy').textContent;$('hFact').textContent=$('fText').textContent;
   $('hWeek').innerHTML=ks.map(k=>{const c=count(days[k]),h=8+c/T*70;return `<button class="wd ${k===today()?'t':''}" data-d="${k}"><span class="lf ${c?'':'n'}"></span><span class="st" style="height:${h}px"></span>${parse(k).toLocaleDateString(undefined,{weekday:'narrow'})}</button>`}).join('');
 }
-new MutationObserver(()=>{if(document.body.dataset.view==='home'){$('hQuote').textContent=$('qText').textContent;$('hQuoteBy').textContent=$('qBy').textContent;$('hFact').textContent=$('fText').textContent}}).observe(document.querySelector('.boost'),{subtree:true,childList:true,characterData:true});
+new MutationObserver(()=>{if(document.body.dataset.view==='home'){$('hQuote').textContent=$('qText').textContent;$('hQuoteBy').textContent=$('qBy').textContent;$('hFact').textContent=$('fText').textContent}pushWidgets()}).observe(document.querySelector('.boost'),{subtree:true,childList:true,characterData:true});
 $('hNext').onclick=e=>{const b=e.target.closest('.nq');if(!b)return;const d=tdy();d.habits[b.dataset.h]=true;const[x,y]=at(b);burst(x,y,24);fx(x,y-40,'+10 XP');sfx('pop');b.classList.add('gone');
   setTimeout(()=>{if(cur===today())renderHabits();renderHist();renderGoals();renderXp(true);renderHome();if(count(d)===HABITS.length){toast('Every quest done! Full bloom');sfx('win');burst(innerWidth/2,innerHeight/3,90)}},420);save(today())};
 $('hMood').onclick=e=>{const b=e.target.closest('.face');if(!b)return;const d=tdy();d.mood=d.mood===b.dataset.v?'':b.dataset.v;if(d.mood){const[x,y]=at(b);burst(x,y,10)}sfx('pop');renderHome();if(cur===today())renderFeel();renderHist();renderXp(true);save(today())};
@@ -2368,6 +2368,54 @@ const VIEWS={'#wins':'wins','#shop':'shop','#home':'home','#today':'today','#jou
 function route(){const v=VIEWS[location.hash]||'home';document.body.dataset.view=v;if($('pgTitle'))$('pgTitle').textContent=TITLES[v]||'Sprout';document.querySelectorAll('.bnav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===(v==='wins'||v==='shop'?'me':v)?'page':'false'));
   if(v==='home'){if(cur!==today()){cur=today();lastN=-1;renderAll(true)}renderHome()}if(v==='insights')renderIns();if(v==='tools'){renderTools();showTools()}if(v==='me')renderMe();if(v==='wins')renderWall();if(v==='shop')renderShop();scrollTo(0,0)}
 addEventListener('hashchange',route);
+
+/* ===== home screen widgets (Android): send card data, apply taps made on widgets ===== */
+function widgetPlugin(){return window.Capacitor?.Plugins?.SproutWidget}
+function widgetData(){
+  const st=S(),d=tdy(),T=HABITS.length||1,n=count(d),fl=flowerOf(today()),c=coins(),r=(meta.rewards||[]).find(x=>c>=x.c);
+  const left=HABITS.filter(h=>!d.habits?.[h[0]]),ks=lastN7(),wd=todayWord(),g=goodToday(),D=(meta.dreams||[]).filter(x=>x.t),W=allWins();
+  const face={low:'\u{1F61E}',meh:'\u{1F610}',okay:'\u{1F642}',good:'\u{1F60A}',great:'\u{1F604}'};
+  const dream=D.length?D[dayIdx(today())%D.length]:null,win=W.length?W[dayIdx(today())%W.length]:null;
+  const ch=CHAL[(dayIdx(today())+(d.chSwap||0))%CHAL.length];
+  if(!homeSpark)homeSpark=genPrompt('any');
+  const goals=GOALS.map(([id,nm])=>{const v=goalScore(id,ks);return v==null?null:nm+' '+Math.round(v*100)}).filter(Boolean).join(' \u00B7 ');
+  const q=$('qText')?.textContent?.trim(),f=$('fText')?.textContent?.trim();
+  return {date:today(),cards:{
+    today:{day:1,open:'today',title:"Today's sprout \u00B7 "+fl.name,main:n===T?'All quests done \u{1F338}':`${n} of ${T} quests \u00B7 ${STAGES[stageFor(n,T)]}`,
+      sub:`\u{1F525} ${streakNow()} day streak \u00B7 \u{1FA99} ${c} coins \u00B7 Lv ${levelOf(totalXp())}`+(r?`\n\u{1F381} ${r.n} is ready`:'')},
+    next:{day:1,open:'today',title:'Up next',main:left.length?left.slice(0,6).map(h=>'\u25CB '+h[1]).join('\n'):'All quests done today. Your plant is blooming!',sub:left.length>6?`+${left.length-6} more`:''},
+    water:{open:'water',title:'\u{1F4A7} Water',g:d.glasses||0,goal:st.water,gdate:today(),actions:[{l:'\u2212',id:'water-'},{l:'+ Glass',id:'water+'}]},
+    mood:{open:'home',title:'How are you feeling?',cur:d.mood||'',mdate:today(),labels:Object.fromEntries(MOODS.map(m=>[m[0],m[1]])),actions:MOODS.map(m=>({l:face[m[0]]||m[1],id:'mood:'+m[0]}))},
+    quote:{open:'home',title:'Quote',main:q||"Open Sprout for today's quote",sub:q?($('qBy')?.textContent||''):''},
+    fact:{open:'home',title:'Fun fact',main:f||"Open Sprout for today's fun fact"},
+    word:{open:'word',title:'Word of the day \u00B7 '+wd[1],main:wd[0],big:true,sub:wd[2]},
+    challenge:{day:1,open:'home',title:'Mini challenge',main:ch,sub:d.challenge?'Done \u2713 +15 XP':'Did it? Tick it in Sprout'},
+    good:{day:1,open:'good',title:'A good thing for today',main:g[1],sub:(d.good||[]).includes(g[0])?'Done today \u2713':g[2]},
+    spark:{open:'spark',title:'Creative spark',main:homeSpark.text,sub:'Tap to make it'},
+    focus:{day:1,open:'focus',title:'\u23F1 Quick focus',main:(d.focusMin||0)+' min',big:true,sub:'focused today \u00B7 tap to start 25 min'},
+    dreams:{open:'dreams',title:'My dreams',main:dream?dream.t:'Add your dreams in Sprout',sub:dream?.why?'Why: '+dream.why:(D.length>1?D.length+' dreams':'')},
+    jar:{open:'wins',title:'Win jar',main:win?'\u201C'+win.t+'\u201D':'Your win jar is empty. Add a win!',sub:win?`${label(win.date)} \u00B7 ${W.length} win${W.length>1?'s':''} in your jar`:''},
+    week:{day:1,open:'today',title:'This week',big:true,main:ks.map(k=>{const x=count(days[k]);return x>=T?'\u25CF':x?'\u25D0':'\u25CB'}).join(' '),
+      sub:`${ks.filter(k=>count(days[k])).length} of 7 days active`+(goals?'\n'+goals:'')}
+  }};
+}
+function pushWidgets(now){const P=widgetPlugin();if(!P||mode==='none')return;clearTimeout(pushWidgets.t);
+  const go=()=>{try{P.update({data:JSON.stringify(widgetData())})}catch(e){}};if(now)go();else pushWidgets.t=setTimeout(go,700)}
+function widgetOpen(t){
+  if(t==='today')location.hash='#today';else if(t==='wins')location.hash='#wins';else if(t==='dreams')location.hash='#me';
+  else if(t==='water')openTool('waterCard');else if(t==='word')openTool('wordCard');else if(t==='good')openTool('goodCard');
+  else if(t==='spark')$('hSparkGo').onclick();else if(t==='focus')$('hFocus').onclick();else location.hash='#home'}
+async function widgetActions(){const P=widgetPlugin();if(!P||mode==='none')return;let a=[];
+  try{a=JSON.parse((await P.takeActions()).actions||'[]')}catch(e){return}
+  if(!a.length)return;const d=tdy(),goal=S().water;let changed=false,open=null;
+  for(const x of a){
+    if(x.type==='water'&&x.date===today()){const b=d.glasses||0;d.glasses=Math.max(0,b+x.delta);changed=true;if(b<goal&&d.glasses>=goal)autoTick('water','Water goal reached! Quest ticked')}
+    else if(x.type==='mood'&&x.date===today()){d.mood=x.v||'';changed=true}
+    else if(x.type==='open')open=x.target}
+  if(changed){save(today());renderAll(false)}
+  if(open)setTimeout(()=>widgetOpen(open),100)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pushWidgets(true);else widgetActions()});
+setTimeout(()=>{widgetActions();pushWidgets(true)},1500);
 
 /* load */
 function useLocal(){if(mode!=='none')return;mode='local';try{days=JSON.parse(localStorage.getItem('sprout')||'{}')}catch(e){days={}}if(days._meta){meta=days._meta;delete days._meta}status('Saving on this device only');renderAll(true)}

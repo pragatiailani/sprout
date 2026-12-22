@@ -24,6 +24,175 @@
 
         </activity>
 
+        <!-- Home screen widgets -->
+        <receiver
+            android:name=".widget.SproutWidgets$Today"
+            android:label="@string/widget_today_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Next"
+            android:label="@string/widget_next_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Water"
+            android:label="@string/widget_water_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_water" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Mood"
+            android:label="@string/widget_mood_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mood" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Quote"
+            android:label="@string/widget_quote_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quote" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Fact"
+            android:label="@string/widget_fact_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_fact" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Word"
+            android:label="@string/widget_word_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_word" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Challenge"
+            android:label="@string/widget_challenge_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_challenge" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Good"
+            android:label="@string/widget_good_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_good" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Spark"
+            android:label="@string/widget_spark_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_spark" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Focus"
+            android:label="@string/widget_focus_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_focus" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Dreams"
+            android:label="@string/widget_dreams_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_dreams" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Jar"
+            android:label="@string/widget_jar_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_jar" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SproutWidgets$Week"
+            android:label="@string/widget_week_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_week" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
