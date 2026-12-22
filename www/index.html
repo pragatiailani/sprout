@@ -886,6 +886,13 @@ textarea{width:100%;min-height:96px;resize:vertical;border:2px solid #1A1D1A;bor
 .er .acts{display:flex;flex-direction:column;gap:4px}
 .er .acts button{width:40px;height:36px;border-radius:10px;border:2px solid var(--edge);background:var(--bg)}
 </style>
+<div class="sheet" id="updSheet" hidden><div class="card sheetIn" role="dialog" aria-labelledby="updTitle">
+  <h2 id="updTitle">A new Sprout is ready</h2>
+  <p class="mini" id="updWhat" style="margin-top:-6px"></p>
+  <p class="mini" id="updNotes" style="white-space:pre-line"></p>
+  <p class="mini">Your quests, garden and journal stay on your phone when you install it over this version.</p>
+  <div class="trow"><button class="tbtn go press" id="updGo">Update now</button><button class="tbtn press" id="updLater">Later</button></div>
+</div></div>
 <div class="sheet" id="sheet" hidden><div class="card sheetIn" role="dialog" aria-label="Edit quests">
   <h2>Edit quests</h2>
   <p class="mini" style="margin-top:-6px">Tap the icon to change it. Pick which goal each quest feeds.</p>
@@ -1015,6 +1022,7 @@ input:not([type=range]),textarea,select{border:1px solid var(--edge)!important;b
 .ffact{margin:0;font-size:16px;line-height:1.5}
 .fwiki{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--edge)}.fwiki p{margin:0 0 6px;font-size:14px;color:var(--mute)}.fwiki a{color:var(--mint);font-weight:800}
 </style>
+<script src="version.js"></script>
 <script>
 {
 const IC={
@@ -2380,6 +2388,53 @@ const fail=setTimeout(useLocal,10000);
     },()=>{clearTimeout(fail);useLocal()});
   }catch(e){clearTimeout(fail);useLocal()}
 })();
+}
+</script>
+<script>
+/* ===== update check: asks GitHub Releases whether a newer build exists ===== */
+{
+const REPO='pragatiailani/sprout',EVERY=6*36e5,SNOOZE=24*36e5;
+const me=window.SPROUT_VERSION;
+const native=!!window.Capacitor?.isNativePlatform?.();
+const el=id=>document.getElementById(id);
+let open=null;
+async function rel(path){
+  const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/'+path,{headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok)return null;const j=await r.json();
+  const code=+((j.body||'').match(/versionCode:\s*(\d+)/)||[])[1]||0;
+  const apk=(j.assets||[]).find(a=>/\.apk$/i.test(a.name));
+  const vn=((j.body||'').match(/versionName:\s*(\S+)/)||[])[1];
+  return code&&apk?{code,name:vn||(j.name||j.tag_name||'').replace(/^Sprout\s*/,''),url:apk.browser_download_url,body:j.body||''}:null;
+}
+function notes(b){
+  return b.replace(/<!--[\s\S]*?-->/g,'').split(/\r?\n/).map(l=>l.trim())
+    .filter(l=>l&&!/^download\b|^\*\*full changelog|^#+\s*what's changed|^\*\*beta /i.test(l))
+    .map(l=>l.replace(/^[*-]\s*/,'• ').replace(/\*\*|`/g,'').replace(/ by @\S+ in https:\S+/,'').replace(/https?:\/\/\S+/g,''))
+    .slice(0,6).join('\n');
+}
+async function check(force){
+  if(!native||!me||me.channel==='dev'||open)return;
+  const last=+localStorage.getItem('sproutUpdChecked')||0;
+  if(!force&&Date.now()-last<EVERY)return;
+  try{
+    const found=(await Promise.all([rel('latest'),me.channel==='beta'?rel('tags/beta'):null])).filter(Boolean);
+    localStorage.setItem('sproutUpdChecked',Date.now());
+    const best=found.sort((a,b)=>b.code-a.code)[0];
+    if(!best||best.code<=me.code)return;
+    const sn=JSON.parse(localStorage.getItem('sproutUpdSnooze')||'{}');
+    if(sn.code===best.code&&Date.now()-sn.at<SNOOZE)return;
+    open=best;
+    el('updWhat').textContent='Version '+best.name+' is available. You have '+me.name+'.';
+    el('updNotes').textContent=notes(best.body);
+    el('updSheet').hidden=false;
+  }catch(e){}
+}
+function close(){el('updSheet').hidden=true;open=null}
+el('updGo').onclick=()=>{const u=open?.url;close();if(u)location.href=u};
+el('updLater').onclick=()=>{if(open)localStorage.setItem('sproutUpdSnooze',JSON.stringify({code:open.code,at:Date.now()}));close()};
+el('updSheet').onclick=e=>{if(e.target.id==='updSheet')el('updLater').onclick()};
+setTimeout(()=>check(true),4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check(false)});
 }
 </script>
 </body>

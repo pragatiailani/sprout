@@ -1,8 +1,15 @@
 name: Build Sprout APK
 
+# main     = stable. Pushing a tag like v1.2.0 publishes a stable release.
+# develop  = beta.   Each push publishes the rolling "Sprout beta" pre-release.
+# Pull requests and other pushes only build and check the APK.
+
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
+    tags: ['v*']
+  pull_request:
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -29,29 +36,103 @@ jobs:
           # The legacy 'tools' package (in the default list) no longer exists
           packages: platform-tools
 
+      - name: Work out version and channel
+        id: v
+        run: |
+          base=$(node -p "require('./package.json').version")
+          code=${{ github.run_number }}
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            name="${GITHUB_REF_NAME#v}"
+            if [[ "$name" == *-* ]]; then channel=beta; else channel=stable; fi
+            release=tag
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" == develop ]]; then
+            name="$base-beta.$code"; channel=beta; release=beta
+          else
+            name="$base-build.$code"; channel=dev; release=none
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "Sprout $name (build $code, $channel)"
+
+      - name: Stamp version into the app
+        run: |
+          printf 'window.SPROUT_VERSION={code:%s,name:"%s",channel:"%s"};\n' \
+            "${{ steps.v.outputs.code }}" "${{ steps.v.outputs.name }}" "${{ steps.v.outputs.channel }}" > www/version.js
+
       - name: Install
         run: npm ci
 
       - name: Copy web app into Android
         run: npx cap sync android
 
+      - name: Load signing key
+        if: steps.v.outputs.release != 'none'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SPROUT_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Signing secrets are missing. Add SPROUT_KEYSTORE_BASE64, SPROUT_KEYSTORE_PASSWORD, SPROUT_KEY_ALIAS and SPROUT_KEY_PASSWORD in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/sprout-release.jks"
+          echo "SPROUT_KEYSTORE_FILE=$RUNNER_TEMP/sprout-release.jks" >> "$GITHUB_ENV"
+
       - name: Build APK
         working-directory: android
+        env:
+          SPROUT_VERSION_CODE: ${{ steps.v.outputs.code }}
+          SPROUT_VERSION_NAME: ${{ steps.v.outputs.name }}
+          SPROUT_KEYSTORE_PASSWORD: ${{ secrets.SPROUT_KEYSTORE_PASSWORD }}
+          SPROUT_KEY_ALIAS: ${{ secrets.SPROUT_KEY_ALIAS }}
+          SPROUT_KEY_PASSWORD: ${{ secrets.SPROUT_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../Sprout.apk
+          if [ "${{ steps.v.outputs.release }}" = none ]; then
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../Sprout.apk
+          else
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../Sprout.apk
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Sprout-apk
+          name: Sprout-${{ steps.v.outputs.name }}
           path: Sprout.apk
 
-      - name: Publish to the "latest" release
+      # The app reads the versionCode marker in the release notes to know an update exists.
+
+      - name: Publish stable or tagged release
+        if: steps.v.outputs.release == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Sprout (latest build)
-          body: Download Sprout.apk on your phone and open it to install.
+          name: Sprout ${{ steps.v.outputs.name }}
+          body: |
+            Download **Sprout.apk** on your Android phone and open it to install.
+            <!-- versionCode: ${{ steps.v.outputs.code }} versionName: ${{ steps.v.outputs.name }} -->
+          generate_release_notes: true
+          prerelease: ${{ steps.v.outputs.channel == 'beta' }}
+          make_latest: ${{ steps.v.outputs.channel == 'stable' }}
           files: Sprout.apk
-          make_latest: true
+
+      - name: Move the beta tag to this commit
+        if: steps.v.outputs.release == 'beta'
+        run: |
+          git tag -f beta
+          git push -f origin refs/tags/beta
+
+      - name: Publish rolling beta
+        if: steps.v.outputs.release == 'beta'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: beta
+          name: Sprout beta
+          body: |
+            **Beta ${{ steps.v.outputs.name }}**, built from the `develop` branch. It may have bugs.
+            Download **Sprout.apk** on your Android phone and open it to install.
+            <!-- versionCode: ${{ steps.v.outputs.code }} versionName: ${{ steps.v.outputs.name }} -->
+          prerelease: true
+          make_latest: false
+          files: Sprout.apk

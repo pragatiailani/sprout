@@ -41,7 +41,9 @@ Your data stays on your phone. Sprout has no account, no sign-up and no server.
 2. When Android asks, allow your browser to install unknown apps.
 3. Open Sprout and tap **Allow** for notifications so reminders work.
 
-To update, install the new APK over the old one. If Android refuses with "App not installed", the new build was signed with a different key. You would have to uninstall Sprout first, which deletes its data on the phone.
+Sprout checks for new versions when you open it. When one is ready, it shows an **Update now** dialog that downloads the new APK. Install it over the old one and your data stays.
+
+Want new features early? Install the [**beta**](https://github.com/pragatiailani/sprout/releases/tag/beta) instead. Betas may have bugs.
 
 > Sprout is not on the Play Store yet. The APK is built automatically by GitHub Actions from the code in this repo.
 
@@ -53,7 +55,7 @@ To update, install the new APK over the old one. If Android refuses with "App no
 | Native shell | [Capacitor 6](https://capacitorjs.com) for Android |
 | Plugins | Local Notifications, Haptics |
 | Storage | The device's local storage |
-| CI | GitHub Actions builds the APK on every push to `main` |
+| CI | GitHub Actions builds every push and pull request, and publishes stable and beta releases |
 
 ## Project structure
 
@@ -90,13 +92,33 @@ The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 - **Reminder times:** edit `setupNotifs()` in `www/index.html` (`hour` and `minute`).
 - **App name or id:** edit `capacitor.config.json`, then run `npx cap sync android`.
 
-## Releases
+## Branches and releases
 
-Each push to `main` triggers the [Build APK](.github/workflows/build-apk.yml) workflow. It builds a debug APK and publishes it to the [**Sprout (latest build)**](https://github.com/pragatiailani/sprout/releases/latest) release, replacing the previous file. This link always downloads the newest build:
+| Branch | Channel | What happens on push |
+| --- | --- | --- |
+| `main` | Stable | Builds and checks the APK |
+| `develop` | Beta | Publishes the [**Sprout beta**](https://github.com/pragatiailani/sprout/releases/tag/beta) pre-release |
+
+All work goes into `develop` first. When it is ready, merge `develop` into `main` and push a version tag to publish a stable release:
+
+```bash
+git checkout main
+git merge develop
+git tag v1.1.0
+git push origin main v1.1.0
+```
+
+The [Build APK](.github/workflows/build-apk.yml) workflow builds a signed APK, publishes it as **Sprout v1.1.0** with release notes generated from the merged pull requests, and marks it as the latest release. Installed copies of Sprout see it and offer the update. This link always downloads the newest stable build:
 
 ```
 https://github.com/pragatiailani/sprout/releases/latest/download/Sprout.apk
 ```
+
+The version name comes from the tag. Beta builds take theirs from `version` in `package.json`, so bump it after each stable release. Every build gets a higher version code than the last one, so Android accepts each update.
+
+### Signing
+
+Release and beta APKs are signed with one key so they install as updates over each other. The workflow reads it from these repository secrets: `SPROUT_KEYSTORE_BASE64`, `SPROUT_KEYSTORE_PASSWORD`, `SPROUT_KEY_ALIAS` and `SPROUT_KEY_PASSWORD`. Pull requests and forks build an unsigned debug APK instead.
 
 ## Privacy
 
@@ -112,9 +134,9 @@ Sprout stores everything on your device and sends no personal data anywhere. To 
 Contributions are welcome: bug reports, ideas, new flowers and fixes.
 
 1. [Open an issue](https://github.com/pragatiailani/sprout/issues) to report a bug or suggest an idea.
-2. To change code, fork the repo and create a branch, for example `fix/reminder-time`.
+2. To change code, fork the repo and create a branch from `develop`, for example `fix/reminder-time`.
 3. Keep each pull request focused on one change, and describe what you changed and how you tested it.
-4. Open a pull request against `main`.
+4. Open a pull request against `develop`. The APK build must pass before it can be merged.
 
 ## Acknowledgements
 

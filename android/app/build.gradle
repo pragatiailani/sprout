@@ -7,8 +7,9 @@ android {
         applicationId "com.pragati.sprout"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // CI passes these from the workflow; local builds use the defaults
+        versionCode (System.getenv("SPROUT_VERSION_CODE") ?: "1") as Integer
+        versionName System.getenv("SPROUT_VERSION_NAME") ?: "1.0-dev"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +17,23 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            // Set by CI from repository secrets. Without them, release builds are unsigned.
+            def ks = System.getenv("SPROUT_KEYSTORE_FILE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("SPROUT_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SPROUT_KEY_ALIAS")
+                keyPassword System.getenv("SPROUT_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("SPROUT_KEYSTORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
