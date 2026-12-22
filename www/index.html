@@ -2472,7 +2472,7 @@ function widgetData(){
     focus:{day:1,open:'focus',title:'\u23F1 Quick focus',main:(d.focusMin||0)+' min',big:true,sub:'focused today \u00B7 tap to start 25 min'},
     dreams:{open:'dreams',title:'My dreams',main:dream?dream.t:'Add your dreams in Sprout',sub:dream?.why?'Why: '+dream.why:(D.length>1?D.length+' dreams':'')},
     jar:{open:'wins',title:'Win jar',main:win?'\u201C'+win.t+'\u201D':'Your win jar is empty. Add a win!',sub:win?`${label(win.date)} \u00B7 ${W.length} win${W.length>1?'s':''} in your jar`:''},
-    week:{day:1,open:'today',title:'This week',big:true,main:ks.map(k=>{const x=count(days[k]);return x>=T?'\u25CF':x?'\u25D0':'\u25CB'}).join(' '),
+    week:{day:1,open:'today',title:'This week',size:22,main:ks.map(k=>{const x=count(days[k]);return x>=T?'\u{1F7E2}':x?'\u{1F7E1}':'\u26AA'}).join(' '),
       sub:`${ks.filter(k=>count(days[k])).length} of 7 days active`+(goals?'\n'+goals:'')}
   }};
 }

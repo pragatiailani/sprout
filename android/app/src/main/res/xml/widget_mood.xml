@@ -9,6 +9,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/sprout_widget"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/widget_preview_mood"
+    android:previewLayout="@layout/widget_preview_mood"
     android:description="@string/widget_mood_desc"
     android:widgetCategory="home_screen" />

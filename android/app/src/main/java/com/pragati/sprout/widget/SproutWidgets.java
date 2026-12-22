@@ -133,7 +133,8 @@ public final class SproutWidgets {
 
         v.setTextViewText(R.id.w_title, title);
         v.setTextViewText(R.id.w_main, main);
-        v.setTextViewTextSize(R.id.w_main, TypedValue.COMPLEX_UNIT_SP, big ? 30 : 16);
+        int size = card != null && card.has("size") && !big ? card.optInt("size", 16) : (big ? 30 : 16);
+        v.setTextViewTextSize(R.id.w_main, TypedValue.COMPLEX_UNIT_SP, size);
         v.setTextViewText(R.id.w_sub, sub);
         v.setViewVisibility(R.id.w_sub, sub.isEmpty() ? View.GONE : View.VISIBLE);
 
