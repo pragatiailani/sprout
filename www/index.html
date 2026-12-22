@@ -200,6 +200,9 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
 @keyframes float2{from{transform:translateX(-160px)}to{transform:translateX(110vw)}}
 .greet{position:absolute;left:20px;right:20px;top:calc(18px + env(safe-area-inset-top));text-shadow:0 2px 12px #0003}
 .greet small{font:700 14px DM Sans,system-ui,sans-serif;opacity:.9}
+.greet h1,.greet>small{padding-right:52px}
+.gav{position:absolute;right:0;top:0;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#FFFFFFE6;border:3px solid #FFFFFFB3;box-shadow:0 6px 18px #0003}.gav svg{width:100%;height:100%;display:block}.gav.none{background:var(--mint);display:grid;place-items:center}.gav.none svg{width:60%;height:60%}
+.bnav .navav{border-radius:50%;background:var(--bg);box-shadow:0 0 0 2px currentColor}
 .greet h1{font-size:clamp(30px,8vw,44px);margin:2px 0 4px}
 .greet p{margin:0;font:600 16px DM Sans,system-ui,sans-serif;opacity:.95}
 .hchips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -269,7 +272,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
 <section class="scene" id="scene">
   <div id="stars"></div><div class="orb"></div>
   <div class="cloud" style="top:30%;animation-duration:46s;animation-delay:-8s"></div><div class="cloud" style="top:18%;transform:scale(.7);animation-duration:60s;animation-delay:-30s"></div><div class="cloud" style="top:40%;animation-duration:52s;animation-delay:-20s;opacity:.7"></div>
-  <div class="greet"><small id="hDate"></small><h1 id="hHello">Hello</h1><p id="hSub"></p>
+  <div class="greet"><a href="#me" class="gav" id="hAvatar" aria-label="Your profile"></a><small id="hDate"></small><h1 id="hHello">Hello</h1><p id="hSub"></p>
     <div class="hchips"><span id="hcStreak"></span><span id="hcLv"></span><a href="#me" aria-label="Settings">Settings</a></div></div>
   <svg class="hills" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 90 C80 40 160 60 230 80 S350 50 400 70 V200 H0z" fill="#A6E58A"/><path d="M0 130 C90 90 200 110 260 120 S360 100 400 110 V200 H0z" fill="#2FB45A"/></svg>
   <div class="hplant" id="hPlantWrap"><div class="bubble" id="hBubble" role="status"></div><div class="gscroll" id="gScrollH"><svg id="homePlant" viewBox="0 0 400 262" aria-label="Your garden. Tap a flower to see that day."></svg></div></div>
@@ -320,12 +323,22 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-con
 .dr .t{font:700 18px DM Sans,system-ui,sans-serif}
 .dr .acts{display:flex;justify-content:space-between;align-items:center}
 .dr .acts button{min-height:40px;padding:0 12px;border-radius:12px;border:0;background:none;color:var(--tom);font:700 14px DM Sans,system-ui,sans-serif}
+.charpick{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.charpick b{display:block;font:700 20px DM Sans,system-ui,sans-serif}
+.charnow{width:88px;height:88px;flex:none;border-radius:50%;background:var(--bg);overflow:hidden;border:3px solid var(--edge);display:grid;place-items:center}
+.charnow svg{width:100%;height:100%}.charnow span{font:700 30px DM Sans,system-ui,sans-serif;color:var(--mute)}
+.chargrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-bottom:14px;border-bottom:2px dashed var(--edge)}
+.chb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--ink);font:600 12px DM Sans,system-ui,sans-serif;min-width:0}
+.chb svg{width:100%;aspect-ratio:1;border-radius:50%;background:var(--bg);border:3px solid var(--edge);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.chb.on svg{border-color:var(--mint);transform:scale(1.06)}.chb small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .swatch{display:flex;gap:6px}.dr .swatch button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:3px solid transparent}.dr .swatch button.on{border-color:var(--line)}
 </style>
 <section class="wrap me">
   <h2>Me</h2>
   <div class="card set" id="setDreams"><h3>My dreams</h3><p class="mini" style="margin-top:-6px">Write what you are working towards and why. They show on Home, and a morning notification reminds you of one each day.</p><div id="dreamList"></div><button class="tbtn go press" id="dreamAdd">+ Add a dream</button></div>
   <div class="card set"><h3>Profile and look</h3>
+    <div class="charpick"><div class="charnow" id="charNow"></div><div><small class="mini" style="margin:0">Your character</small><b id="charName"></b><div class="seg" id="charTab" style="margin-top:8px"><button data-g="female">Female</button><button data-g="male">Male</button></div></div></div>
+    <div class="chargrid" id="charGrid"></div>
     <div class="srow"><label for="sName">Your name</label><input type="text" id="sName" autocomplete="off"></div>
     <div class="srow"><span>Theme</span><div class="seg" id="sTheme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
     <div class="srow"><span>Sounds</span><button class="sw" role="switch" data-k="sound" aria-label="Sounds"></button></div>
@@ -1656,7 +1669,7 @@ function applySettings(){
 }
 function swRow(k,label,on){return `<div class="srow"><span>${esc(label)}</span><button class="sw" role="switch" aria-checked="${on}" data-vk="${k}" aria-label="${esc(label)}"></button></div>`}
 function renderMe(){
-  const st=S();
+  const st=S();renderChar();
   if(document.activeElement!==$('sName'))$('sName').value=st.name;
   if(document.activeElement!==$('sWater'))$('sWater').value=st.water;
   document.querySelectorAll('#sTheme button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.theme));
@@ -1699,7 +1712,7 @@ function renderHome(){
   $('scene').className='scene '+pod;
   if(!$('stars').childElementCount)$('stars').innerHTML=Array.from({length:40},()=>`<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*55}%;animation-delay:${-Math.random()*3}s"></i>`).join('');
   const H={night:'Good night',dawn:'Good morning',day:'Hello',eve:'Good evening'};
-  $('hHello').textContent=H[pod]+(st.name?', '+st.name:'');
+  $('hHello').textContent=H[pod]+(st.name?', '+st.name:'');renderChar();
   $('hDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   $('hSub').textContent=n===0?'Your plant is waiting for its first quest.':n<T?`${T-n} quest${T-n>1?'s':''} left today. You've got this.`:'Every quest done. Legend!';
   $('hcStreak').textContent=streakNow()+' day streak';const xp=totalXp(),lv=levelOf(xp);$('hcLv').textContent='Lv '+lv+' '+LV[Math.min(lv-1,LV.length-1)];
@@ -2368,6 +2381,60 @@ const VIEWS={'#wins':'wins','#shop':'shop','#home':'home','#today':'today','#jou
 function route(){const v=VIEWS[location.hash]||'home';document.body.dataset.view=v;if($('pgTitle'))$('pgTitle').textContent=TITLES[v]||'Sprout';document.querySelectorAll('.bnav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===(v==='wins'||v==='shop'?'me':v)?'page':'false'));
   if(v==='home'){if(cur!==today()){cur=today();lastN=-1;renderAll(true)}renderHome()}if(v==='insights')renderIns();if(v==='tools'){renderTools();showTools()}if(v==='me')renderMe();if(v==='wins')renderWall();if(v==='shop')renderShop();scrollTo(0,0)}
 addEventListener('hashchange',route);
+
+/* ===== profile characters: flat busts drawn from layers (hair, skin, top, extras) ===== */
+const CHARS={
+ female:[
+  {id:'f1',n:'Asha',skin:'#C68863',hair:'#2B1B14',top:'#2FB45A',style:'long'},
+  {id:'f2',n:'Zuri',skin:'#7A4A33',hair:'#1E1410',top:'#FFCE3A',style:'puff'},
+  {id:'f3',n:'Mia',skin:'#F7D7C4',hair:'#B5532E',top:'#FF8FB8',style:'bob'},
+  {id:'f4',n:'Amina',skin:'#D9A27C',hair:'#1E1410',top:'#4DA3FF',style:'hijab',wrap:'#2BA39A'},
+  {id:'f5',n:'Kiara',skin:'#EDC09E',hair:'#1E1410',top:'#8B5CF6',style:'pony',glasses:1}],
+ male:[
+  {id:'m1',n:'Arjun',skin:'#A86B4C',hair:'#1E1410',top:'#4DA3FF',style:'part'},
+  {id:'m2',n:'Kofi',skin:'#7A4A33',hair:'#1E1410',top:'#FF9F1C',style:'curls'},
+  {id:'m3',n:'Leo',skin:'#EDC09E',hair:'#5A3A22',top:'#2FB45A',style:'quiff',beard:1},
+  {id:'m4',n:'Gurpreet',skin:'#C68863',hair:'#1E1410',top:'#FFFFFF',style:'turban',wrap:'#FF6B2C',beard:1},
+  {id:'m5',n:'Sam',skin:'#F7D7C4',hair:'#7A5232',top:'#FF6B6B',style:'messy',glasses:1}]};
+const charById=id=>[...CHARS.female,...CHARS.male].find(c=>c.id===id);
+function charSvg(c,cls){if(!c)return '';
+  const K='stroke="#1A1D1A" stroke-width="2.6" stroke-linejoin="round"',H=`fill="${c.hair}" ${K}`,S2=`fill="${c.skin}" ${K}`,s=c.style;
+  const back={long:`<path d="M27 44C26 22 38 15 50 15S74 22 73 44L75 78C68 83 32 83 25 78Z" ${H}/>`,
+    puff:`<circle cx="50" cy="20" r="14" ${H}/>`,
+    bob:`<path d="M26 48C24 24 37 17 50 17S76 24 74 48V64C68 66 63 62 62 60H38C37 62 32 66 26 64Z" ${H}/>`,
+    pony:`<path d="M64 24C84 18 90 40 82 60C80 46 75 36 64 33Z" ${H}/>`}[s]||'';
+  const ears=s==='hijab'||s==='turban'||s==='bob'?'':`<circle cx="30" cy="47" r="4.5" ${S2}/><circle cx="70" cy="47" r="4.5" ${S2}/>`;
+  const front={long:`<path d="M29 42C29 24 39 19 50 19S71 24 71 42C63 34 55 29 46 30C39 31 33 36 29 42Z" ${H}/>`,
+    puff:`<path d="M30 42C30 27 39 22 50 22S70 27 70 42C66 34 58 30 50 30S34 34 30 42Z" ${H}/>`,
+    bob:`<path d="M30 39C30 25 39 20 50 20S70 25 70 39Z" ${H}/>`,
+    pony:`<path d="M30 42C29 25 39 18 50 18S71 25 70 42C66 31 58 27 50 27S34 31 30 42Z" ${H}/>`,
+    part:`<path d="M29 42C28 23 40 17 52 18S72 27 71 42C68 33 62 29 56 28L46 31C38 31 32 35 29 42Z" ${H}/>`,
+    curls:`<g ${H}><circle cx="33" cy="33" r="7"/><circle cx="41" cy="26" r="8"/><circle cx="50" cy="23" r="8"/><circle cx="59" cy="26" r="8"/><circle cx="67" cy="33" r="7"/></g><path d="M31 36C36 30 64 30 69 36L69 31H31Z" fill="${c.hair}"/>`,
+    quiff:`<path d="M30 40C29 23 41 15 54 16S73 27 70 40C65 31 57 28 49 29S35 34 30 40Z" ${H}/>`,
+    messy:`<path d="M29 41L30 27L36 30L39 19L45 25L50 15L55 24L61 17L63 27L70 25L71 41C64 33 57 30 50 30S35 34 29 41Z" ${H}/>`}[s]||'';
+  const face=s==='hijab'?`<ellipse cx="50" cy="47" rx="16" ry="18" ${S2}/>`:`<ellipse cx="50" cy="45" rx="20" ry="22" ${S2}/>`;
+  const wrap=s==='hijab'?`<path d="M24 50C22 24 36 13 50 13S78 24 76 50C78 70 72 84 50 88C28 84 22 70 24 50Z" fill="${c.wrap}" ${K}/>`:'';
+  const turban=s==='turban'?`<path d="M27 41C25 20 38 11 50 11S75 20 73 41C66 33 58 31 50 35C42 31 34 33 27 41Z" fill="${c.wrap}" ${K}/><path d="M50 35C52 25 59 17 68 19" fill="none" stroke="#1A1D1A" stroke-width="2.2" stroke-linecap="round"/>`:'';
+  const beard=c.beard?`<path d="M30 48C30 68 40 73 50 73S70 68 70 48C68 56 64 62 58 63Q50 60 42 63C36 62 32 56 30 48Z" ${H}/>`:'';
+  const eyes=`<circle cx="42" cy="47" r="2.5" fill="#1A1D1A"/><circle cx="58" cy="47" r="2.5" fill="#1A1D1A"/><path d="M38 41Q42 39 46 41M54 41Q58 39 62 41" fill="none" stroke="#1A1D1A" stroke-width="2" stroke-linecap="round"/>`;
+  const glasses=c.glasses?`<g fill="none" stroke="#1A1D1A" stroke-width="2.2"><circle cx="42" cy="47" r="6.5"/><circle cx="58" cy="47" r="6.5"/><path d="M48.5 47H51.5"/></g>`:'';
+  const mouth=`<path d="M44 56Q50 61 56 56" fill="none" stroke="#1A1D1A" stroke-width="2.4" stroke-linecap="round"/>`;
+  const cheeks=c.beard?'':`<circle cx="36" cy="54" r="3" fill="#FF6B2C" opacity=".35"/><circle cx="64" cy="54" r="3" fill="#FF6B2C" opacity=".35"/>`;
+  const body=`<path d="M13 100C13 80 30 71 50 71S87 80 87 100Z" fill="${c.top}" ${K}/>`,neck=`<path d="M43 60H57V73C54 76 46 76 43 73Z" ${S2}/>`;
+  return `<svg viewBox="0 0 100 100" class="${cls||''}" role="img" aria-label="${c.n}">${body}${back}${wrap}${neck}${ears}${face}${front}${turban}${beard}${eyes}${glasses}${mouth}${cheeks}</svg>`}
+
+let charTab=null;
+function renderChar(){const c=charById(S().char);
+  if(!charTab)charTab=c&&c.id[0]==='m'?'male':'female';
+  if($('charNow'))$('charNow').innerHTML=c?charSvg(c):'<span>?</span>';
+  if($('charName'))$('charName').textContent=c?c.n:'Pick one below';
+  document.querySelectorAll('#charTab button').forEach(b=>b.classList.toggle('on',b.dataset.g===charTab));
+  if($('charGrid'))$('charGrid').innerHTML=CHARS[charTab].map(x=>`<button class="chb ${c&&c.id===x.id?'on':''}" data-c="${x.id}" aria-label="${x.n}" aria-pressed="${!!(c&&c.id===x.id)}">${charSvg(x)}<small>${x.n}</small></button>`).join('');
+  $('hAvatar').innerHTML=c?charSvg(c):'<svg viewBox="0 0 24 24"><path d="M11 22V13S6 13 4 9C3 7 3 4 3 4S8 3.5 10.5 6.5C11.3 7.4 11.7 8.6 11.9 9.6 12.4 7.2 14 5 17 4.2 19.5 3.5 21 4 21 4S21 7.5 19 9.5C17.2 11.3 14.5 11.5 13 11.5V22Z" fill="#fff"/></svg>';
+  $('hAvatar').classList.toggle('none',!c);
+  const nav=document.querySelector('.bnav a[data-v="me"]');if(nav){if(!nav.dataset.icon)nav.dataset.icon=nav.querySelector('svg').outerHTML;nav.querySelector('svg').outerHTML=c?charSvg(c,'navav'):nav.dataset.icon}}
+$('charTab').onclick=e=>{const b=e.target.closest('button');if(!b)return;charTab=b.dataset.g;sfx('pop');renderChar()};
+$('charGrid').onclick=e=>{const b=e.target.closest('.chb');if(!b)return;const c=charById(b.dataset.c);setS({char:c.id});sfx('pop');const[x,y]=at(b);burst(x,y,16);toast(`Hi, I'm ${c.n}!`);renderChar()};
 
 /* ===== home screen widgets (Android): send card data, apply taps made on widgets ===== */
 function widgetPlugin(){return window.Capacitor?.Plugins?.SproutWidget}
