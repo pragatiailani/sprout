@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sprout launcher icon: green hill and seedling -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#2FB45A" android:pathData="M0,78Q54,60 108,78V108H0Z"/>
+    <path android:strokeColor="#1F7A45" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,72V50"/>
+    <path android:fillColor="#5CD07A" android:pathData="M54,56C54,44 46,37 34,36C34,48 42,56 54,56Z"/>
+    <path android:fillColor="#45C065" android:pathData="M54,52C54,40 62,33 74,32C74,44 66,52 54,52Z"/>
+</vector>

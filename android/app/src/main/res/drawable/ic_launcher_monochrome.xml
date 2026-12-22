@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): seedling and hill as one silhouette -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M22,80Q54,66 86,80V84Q54,72 22,84Z"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,72V50"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,56C54,44 46,37 34,36C34,48 42,56 54,56Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,52C54,40 62,33 74,32C74,44 66,52 54,52Z"/>
+</vector>
