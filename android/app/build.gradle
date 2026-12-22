@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI passes these from the workflow; local builds use the defaults
-        versionCode (System.getenv("SPROUT_VERSION_CODE") ?: "1") as Integer
+        versionCode Integer.parseInt(System.getenv("SPROUT_VERSION_CODE") ?: "1")
         versionName System.getenv("SPROUT_VERSION_NAME") ?: "1.0-dev"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
